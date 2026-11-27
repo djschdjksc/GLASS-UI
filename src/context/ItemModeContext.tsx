@@ -188,7 +188,7 @@ export const ItemModeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     >
       {children}
 
-      {/* Floating Apple-Style Glass HUD Pill when Mode Changes via Shortcut or Click */}
+      {/* Floating Apple Liquid Glass HUD Pill (iOS 26 / macOS Tahoe) */}
       {hud.visible && (
         <div
           style={{
@@ -201,36 +201,38 @@ export const ItemModeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             display: 'flex',
             alignItems: 'center',
             gap: '12px',
-            padding: '8px 18px',
-            background: 'rgba(15, 23, 42, 0.88)',
-            backdropFilter: 'blur(16px)',
-            WebkitBackdropFilter: 'blur(16px)',
-            border: '1px solid rgba(56, 189, 248, 0.4)',
+            padding: '10px 20px',
+            background: 'linear-gradient(145deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.06) 55%, rgba(255, 255, 255, 0.12) 100%)',
+            backdropFilter: 'blur(34px) saturate(200%) brightness(1.12)',
+            WebkitBackdropFilter: 'blur(34px) saturate(200%) brightness(1.12)',
+            border: '1px solid rgba(255, 255, 255, 0.32)',
             borderRadius: '9999px',
-            boxShadow: '0 12px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(56, 189, 248, 0.25)',
-            animation: 'fadeInSlideDown 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+            boxShadow: '0 20px 48px rgba(0, 0, 0, 0.48), inset 0 1.5px 1px rgba(255, 255, 255, 0.55), inset 0 -1px 1px rgba(255, 255, 255, 0.12)',
+            animation: 'fadeInSlideDown 0.2s cubic-bezier(0.22, 1, 0.36, 1)',
             color: '#ffffff'
           }}
         >
-          {/* Animated Indicator dot */}
+          {/* Glossy 3D Indicator orb */}
           <div
             style={{
-              width: '10px',
-              height: '10px',
+              width: '11px',
+              height: '11px',
               borderRadius: '50%',
+              flexShrink: 0,
               background:
                 hud.mode === 'CONVERSION'
-                  ? '#38bdf8'
+                  ? 'linear-gradient(135deg, #7dd3fc 0%, #0a84ff 100%)'
                   : hud.mode === 'AUTO_ITEM'
-                  ? '#34d399'
-                  : '#f59e0b',
-              boxShadow: `0 0 10px ${
+                  ? 'linear-gradient(135deg, #6ee7b7 0%, #10b981 100%)'
+                  : 'linear-gradient(135deg, #fcd34d 0%, #f59e0b 100%)',
+              border: '1px solid rgba(255, 255, 255, 0.55)',
+              boxShadow: `0 0 14px ${
                 hud.mode === 'CONVERSION'
-                  ? '#38bdf8'
+                  ? 'rgba(56, 189, 248, 0.75)'
                   : hud.mode === 'AUTO_ITEM'
-                  ? '#34d399'
-                  : '#f59e0b'
-              }`
+                  ? 'rgba(52, 211, 153, 0.75)'
+                  : 'rgba(245, 158, 11, 0.75)'
+              }, inset 0 1px 2px rgba(255, 255, 255, 0.7)`
             }}
           />
 
@@ -240,7 +242,8 @@ export const ItemModeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                 fontSize: '12px',
                 fontWeight: 700,
                 letterSpacing: '0.06em',
-                color: '#f8fafc',
+                color: '#ffffff',
+                textShadow: '0 1px 2px rgba(0, 0, 0, 0.45)',
                 textTransform: 'uppercase',
                 display: 'flex',
                 alignItems: 'center',
@@ -251,22 +254,25 @@ export const ItemModeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
               <span
                 style={{
                   fontSize: '10px',
-                  padding: '1px 6px',
-                  borderRadius: '4px',
-                  background: 'rgba(255, 255, 255, 0.1)',
-                  color: '#94a3b8',
-                  fontWeight: 500
+                  padding: '2px 8px',
+                  borderRadius: '9999px',
+                  background: 'rgba(255, 255, 255, 0.14)',
+                  border: '1px solid rgba(255, 255, 255, 0.24)',
+                  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.32)',
+                  color: '#ffffff',
+                  fontWeight: 600
                 }}
               >
-                Numpad [*]
+                Numpad *
               </span>
             </div>
             <div
               style={{
-                fontSize: '10.5px',
-                color: '#94a3b8',
-                fontWeight: 400,
-                marginTop: '1px'
+                fontSize: '11px',
+                color: 'rgba(248, 250, 252, 0.88)',
+                textShadow: '0 1px 2px rgba(0, 0, 0, 0.4)',
+                fontWeight: 500,
+                marginTop: '2px'
               }}
             >
               {hud.subtitle}

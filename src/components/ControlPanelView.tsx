@@ -17,7 +17,6 @@ import {
   TableHead,
   TableCell
 } from './ui/shadcn';
-import { RotateCcw } from 'lucide-react';
 
 import {
   Plus,
@@ -151,6 +150,20 @@ export const ControlPanelView: React.FC = () => {
 
   // Active Tab: 4 Root Tabs
   const [activeTab, setActiveTab] = useState<ControlTab>('MANAGE_GROUPS');
+  const tabBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [lensStyle, setLensStyle] = useState<{ left: number; width: number }>({ left: 3, width: 120 });
+
+  useEffect(() => {
+    const updateLens = () => {
+      const btn = tabBtnRefs.current[activeTab];
+      if (btn) {
+        setLensStyle({ left: btn.offsetLeft, width: btn.offsetWidth });
+      }
+    };
+    updateLens();
+    window.addEventListener('resize', updateLens);
+    return () => window.removeEventListener('resize', updateLens);
+  }, [activeTab]);
 
   // Per-tab search state
   const [tabSearch, setTabSearch] = useState<{ [key in ControlTab]: string }>({
@@ -199,20 +212,6 @@ export const ControlPanelView: React.FC = () => {
   const [skipItemsList, setSkipItemsList] = useState<any[]>([]);
   const [billItemsList, setBillItemsList] = useState<any[]>([]);
   const [conversionsList, setConversionsList] = useState<any[]>([]);
-  const [showRestoreModalGlobal, setShowRestoreModalGlobal] = useState(false);
-
-  const handleRestoreConversionsGlobal = async () => {
-    try {
-      macAudio.playSuccess();
-      await saveConversionsBulk(SQLITE_CONTROL_CONVERSIONS, 'replace');
-      setConversionsList(SQLITE_CONTROL_CONVERSIONS);
-      window.dispatchEvent(new CustomEvent('billapp_conversions_updated'));
-      toast.success('Defaults Restored', '56 default conversions restored successfully.');
-      setShowRestoreModalGlobal(false);
-    } catch (e: any) {
-      toast.error('Failed to restore conversions');
-    }
-  };
 
   // Fetch true database state on mount and keep synced from SQLite backend (Port 5006)
   useEffect(() => {
@@ -1154,36 +1153,28 @@ export const ControlPanelView: React.FC = () => {
   };
 
   return (
-    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, gap: '8px', overflow: 'hidden', background: '#09090b', padding: '8px' }}>
+    <div
+      className="apple-liquid-panel apple-liquid-control-scope"
+      style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, overflow: 'hidden' }}
+    >
 
       {/* ======================================================== */}
-      {/* TOOLBAR: Shadcn-style tab row + search + action buttons  */}
+      {/* TOOLBAR: Floating macOS Tahoe Glass Capsule + Sliding Lens */}
       {/* ======================================================== */}
       <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '10px',
-          padding: '8px 12px',
-          background: '#18181b',
-          border: '1px solid #27272a',
-          borderRadius: '8px',
-          flexShrink: 0
+        className="apple-liquid-floating-toolbar"
+        onMouseMove={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+          e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
         }}
       >
-        {/* Shadcn TabsList — left side */}
-        <div
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            background: '#09090b',
-            border: '1px solid #27272a',
-            borderRadius: '8px',
-            padding: '3px',
-            gap: '2px'
-          }}
-        >
+        {/* Sliding Liquid Lens TabsList — left side */}
+        <div className="apple-liquid-sliding-switcher">
+          <div
+            className="apple-liquid-sliding-lens"
+            style={{ left: `${lensStyle.left}px`, width: `${lensStyle.width}px` }}
+          />
           {(
             [
               { key: 'MANAGE_GROUPS' as ControlTab, label: 'Manage Groups', icon: Layers },
@@ -1196,26 +1187,10 @@ export const ControlPanelView: React.FC = () => {
             return (
               <Tooltip key={key} title={`Switch to ${label}`} side="bottom">
                 <button
+                  ref={(el) => { tabBtnRefs.current[key] = el; }}
                   type="button"
                   onClick={() => { macAudio.playClick(); setActiveTab(key); }}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    padding: '5px 13px',
-                    borderRadius: '6px',
-                    fontSize: '12px',
-                    fontWeight: isActive ? 600 : 500,
-                    color: isActive ? '#f4f4f5' : '#71717a',
-                    background: isActive ? '#18181b' : 'transparent',
-                    border: isActive ? '1px solid #27272a' : '1px solid transparent',
-                    boxShadow: isActive ? '0 1px 3px rgba(0,0,0,0.4)' : 'none',
-                    cursor: 'pointer',
-                    outline: 'none',
-                    transition: 'all 0.15s ease',
-                    whiteSpace: 'nowrap',
-                    fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
-                  }}
+                  className={`apple-liquid-sliding-tab ${isActive ? 'active' : ''}`}
                 >
                   <Icon size={13} />
                   {label}
@@ -1229,12 +1204,13 @@ export const ControlPanelView: React.FC = () => {
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           {/* Search */}
           <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-            <Search size={13} style={{ position: 'absolute', left: '10px', color: '#71717a', pointerEvents: 'none' }} />
+            <Search size={13} style={{ position: 'absolute', left: '11px', color: 'rgba(241, 245, 249, 0.78)', pointerEvents: 'none', zIndex: 2 }} />
             <ShadcnInput
               type="text"
+              className="apple-liquid-search-input"
               value={currentSearch}
               onChange={(e) => handleSearchChange(e.target.value)}
-              style={{ width: '220px', height: '32px', paddingLeft: '30px', fontSize: '12px' }}
+              style={{ width: '230px' }}
             />
           </div>
 
@@ -1244,8 +1220,20 @@ export const ControlPanelView: React.FC = () => {
               type="button"
               variant="default"
               size="sm"
+              className="apple-liquid-pill-btn"
               onClick={handleAddForActiveTab}
-              style={{ height: '32px', fontSize: '12px', fontWeight: 600, gap: '5px', whiteSpace: 'nowrap' }}
+              style={{
+                height: '32px',
+                padding: '0 14px',
+                borderRadius: '9999px',
+                background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.48) 0%, rgba(10, 132, 255, 0.72) 100%)',
+                border: '1px solid rgba(186, 230, 253, 0.5)',
+                color: '#ffffff',
+                fontSize: '12px',
+                fontWeight: 600,
+                gap: '5px',
+                whiteSpace: 'nowrap'
+              }}
             >
               <Plus size={13} />
               {getTabConfig(activeTab).addButtonText}
@@ -1260,6 +1248,7 @@ export const ControlPanelView: React.FC = () => {
               columns={groupColumns}
               data={groups}
               onImport={handleImportGroups}
+              liquidGlass
             />
           )}
           {activeTab === 'SKIP_ITEM_NAME' && (
@@ -1269,6 +1258,7 @@ export const ControlPanelView: React.FC = () => {
               columns={skipItemColumns}
               data={getActiveTabData()}
               onImport={handleImportSkipItems}
+              liquidGlass
               replaceModeTitle="Replace (Imported Groups Only)"
               replaceModeDescription="Excel me jo Group Names hain, sirf unke items replace honge; baaki sabhi groups safe rahenge."
               appendModeDescription="Existing groups aur items ke sath naye items add honge."
@@ -1287,30 +1277,18 @@ export const ControlPanelView: React.FC = () => {
               columns={billItemColumns}
               data={getActiveTabData()}
               onImport={handleImportBillItems}
+              liquidGlass
             />
           )}
           {activeTab === 'MANAGE_CONVERSIONS' && (
-            <>
-              <Tooltip title="Restore 56 original conversions into database" side="bottom">
-                <ShadcnButton
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setShowRestoreModalGlobal(true)}
-                  style={{ height: '32px', fontSize: '12px', fontWeight: 600, gap: '5px', borderColor: '#3f3f46', color: '#e4e4e7' }}
-                >
-                  <RotateCcw size={13} />
-                  Restore Defaults
-                </ShadcnButton>
-              </Tooltip>
-              <ExcelCsvActions<any>
-                entityName="Conversions Matrix"
-                filenamePrefix="Control_Conversions"
-                columns={conversionColumns}
-                data={getActiveTabData()}
-                onImport={handleImportConversions}
-              />
-            </>
+            <ExcelCsvActions<any>
+              entityName="Conversions Matrix"
+              filenamePrefix="Control_Conversions"
+              columns={conversionColumns}
+              data={getActiveTabData()}
+              onImport={handleImportConversions}
+              liquidGlass
+            />
           )}
         </div>
       </div>
@@ -1324,20 +1302,18 @@ export const ControlPanelView: React.FC = () => {
           style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}
           onPaste={handleGroupPaste}
         >
-          {/* GROUPS DATA TABLE */}
+          {/* GROUPS DATA TABLE — Apple Liquid Glass */}
           <Table
             containerStyle={{
               flex: 1,
               minHeight: 0,
               height: '100%',
               overflow: 'auto',
-              borderRadius: '8px',
-              border: '1px solid #27272a',
-              background: '#09090b'
+              background: 'transparent'
             }}
           >
-            <TableHeader style={{ position: 'sticky', top: 0, zIndex: 10, background: '#18181b' }}>
-              <TableRow style={{ borderBottom: '1px solid #27272a' }}>
+            <TableHeader className="apple-liquid-thead">
+              <TableRow style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.14)', background: 'transparent' }}>
                 <TableHead style={{ width: `${colWidths.srNo}px`, textAlign: 'center', position: 'relative', userSelect: 'none' }}>
                   #
                   <div className="th-resizer" onMouseDown={(e) => startColResize('srNo', e)} title="Drag to resize column" />
@@ -1385,23 +1361,26 @@ export const ControlPanelView: React.FC = () => {
                 const isEditing = editingGroupId === grp.id;
                 const cellInput: React.CSSProperties = {
                   width: '100%',
-                  background: '#18181b',
-                  border: '1px solid #3f3f46',
+                  background: 'rgba(255, 255, 255, 0.1)',
+                  backdropFilter: 'blur(12px)',
+                  WebkitBackdropFilter: 'blur(12px)',
+                  border: '1px solid rgba(125, 211, 252, 0.65)',
                   outline: 'none',
-                  color: '#f4f4f5',
+                  color: '#ffffff',
                   fontSize: '12px',
-                  padding: '2px 6px',
-                  fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-                  borderRadius: '4px',
+                  padding: '3px 8px',
+                  fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif',
+                  borderRadius: '8px',
+                  boxShadow: '0 0 12px rgba(56, 189, 248, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.28)',
                   fontWeight: 500
                 };
                 const cellText: React.CSSProperties = {
                   padding: '3px 8px',
                   display: 'block',
                   userSelect: 'text',
-                  color: '#f4f4f5',
+                  color: '#ffffff',
                   fontSize: '12px',
-                  fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+                  fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif',
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
@@ -1413,22 +1392,15 @@ export const ControlPanelView: React.FC = () => {
                     ref={el => { rowRefs.current[grp.id] = el; }}
                     isSelected={isSelected}
                     tabIndex={isSelected ? 0 : -1}
+                    className={`apple-liquid-tr ${isSelected ? 'is-selected' : ''}`}
                     style={{
                       height: `${activeRowHeight}px`,
-                      background: isSelected
-                        ? 'rgba(56, 189, 248, 0.16)'
-                        : idx % 2 === 0
-                        ? 'rgba(24, 24, 27, 0.4)'
-                        : 'transparent',
-                      outline: isSelected ? '2px solid rgba(56, 189, 248, 0.75)' : 'none',
-                      outlineOffset: '-2px',
-                      boxShadow: isSelected ? 'inset 0 0 0 1px rgba(56, 189, 248, 0.3)' : 'none',
                       cursor: 'pointer'
                     }}
                     onClick={() => setSelectedGroupId(grp.id)}
                     onDoubleClick={() => setEditingGroupId(grp.id)}
                   >
-                    <TableCell style={{ textAlign: 'center', color: '#71717a', fontSize: '11px', userSelect: 'none', padding: '3px 4px' }}>
+                    <TableCell style={{ textAlign: 'center', color: '#ffffff', fontSize: '11px', fontWeight: 600, userSelect: 'none', padding: '3px 4px' }}>
                       {idx + 1}
                     </TableCell>
                     <TableCell style={{ padding: '2px 4px' }}>
@@ -1447,40 +1419,50 @@ export const ControlPanelView: React.FC = () => {
                     </TableCell>
                     <TableCell style={{ padding: '2px 4px' }}>
                       {isEditing ? (
-                        <input type="number" step="any" style={{ ...cellInput, textAlign: 'right' }} value={grp.weightPerPc} onChange={e => handleCellChange(grp.id, 'weightPerPc', parseFloat(e.target.value) || 0)} />
+                        <input type="number" step="any" style={{ ...cellInput, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }} value={grp.weightPerPc} onChange={e => handleCellChange(grp.id, 'weightPerPc', parseFloat(e.target.value) || 0)} />
                       ) : (
-                        <span style={{ ...cellText, textAlign: 'right' }}>{grp.weightPerPc}</span>
+                        <span style={{ ...cellText, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{grp.weightPerPc}</span>
                       )}
                     </TableCell>
                     <TableCell style={{ padding: '2px 4px' }}>
                       {isEditing ? (
-                        <input type="number" style={{ ...cellInput, textAlign: 'center' }} value={grp.pcsPerBox} onChange={e => handleCellChange(grp.id, 'pcsPerBox', parseInt(e.target.value, 10) || 1)} />
+                        <input type="number" style={{ ...cellInput, textAlign: 'center', fontVariantNumeric: 'tabular-nums' }} value={grp.pcsPerBox} onChange={e => handleCellChange(grp.id, 'pcsPerBox', parseInt(e.target.value, 10) || 1)} />
                       ) : (
-                        <span style={{ ...cellText, textAlign: 'center' }}>{grp.pcsPerBox}</span>
+                        <span style={{ ...cellText, textAlign: 'center', fontVariantNumeric: 'tabular-nums' }}>{grp.pcsPerBox}</span>
                       )}
                     </TableCell>
                     <TableCell style={{ padding: '2px 4px' }}>
                       {isEditing ? (
-                        <input type="number" step="any" style={{ ...cellInput, textAlign: 'center' }} value={grp.multiplication} onChange={e => handleCellChange(grp.id, 'multiplication', parseFloat(e.target.value) || 1)} />
+                        <input type="number" step="any" style={{ ...cellInput, textAlign: 'center', fontVariantNumeric: 'tabular-nums' }} value={grp.multiplication} onChange={e => handleCellChange(grp.id, 'multiplication', parseFloat(e.target.value) || 1)} />
                       ) : (
-                        <span style={{ ...cellText, textAlign: 'center' }}>{grp.multiplication}</span>
+                        <span style={{ ...cellText, textAlign: 'center', fontVariantNumeric: 'tabular-nums' }}>{grp.multiplication}</span>
                       )}
                     </TableCell>
                     <TableCell style={{ padding: '2px 4px' }}>
                       {isEditing ? (
                         <input style={cellInput} value={grp.realItemName} onChange={e => handleCellChange(grp.id, 'realItemName', e.target.value)} />
                       ) : (
-                        <span style={{ ...cellText, color: grp.realItemName ? '#f4f4f5' : '#52525b' }}>{grp.realItemName || '—'}</span>
+                        <span style={{ ...cellText, color: grp.realItemName ? '#ffffff' : 'rgba(241, 245, 249, 0.45)' }}>{grp.realItemName || '—'}</span>
                       )}
                     </TableCell>
                     <TableCell style={{ textAlign: 'center', padding: '2px' }}>
-                      <input
-                        type="checkbox"
-                        checked={grp.skipEq}
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={grp.skipEq}
                         disabled={!isEditing}
-                        onChange={e => handleCellChange(grp.id, 'skipEq', e.target.checked)}
-                        style={{ cursor: isEditing ? 'pointer' : 'default', accentColor: '#38bdf8', width: '14px', height: '14px' }}
-                      />
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (isEditing) {
+                            macAudio.playClick();
+                            handleCellChange(grp.id, 'skipEq', !grp.skipEq);
+                          }
+                        }}
+                        className={`apple-liquid-toggle ${grp.skipEq ? 'is-on' : ''} ${!isEditing ? 'is-disabled' : ''}`}
+                        title={isEditing ? 'Toggle Skip Equation' : 'Double-click row to edit'}
+                      >
+                        <span className="apple-liquid-toggle-thumb" />
+                      </button>
                     </TableCell>
                     <TableCell style={{ padding: '2px 4px' }}>
                       {isEditing ? (
@@ -1494,14 +1476,9 @@ export const ControlPanelView: React.FC = () => {
                         <Tooltip title="Save Group" side="left">
                           <button
                             type="button"
+                            className="apple-liquid-action-save"
                             onClick={(e) => { e.stopPropagation(); macAudio.playSuccess(); setEditingGroupId(null); }}
-                            style={{
-                              display: 'inline-flex', alignItems: 'center', gap: '4px',
-                              padding: '2px 10px', height: '22px', borderRadius: '4px',
-                              background: '#f4f4f5', color: '#09090b',
-                              border: 'none', fontSize: '11px', fontWeight: 600,
-                              cursor: 'pointer', margin: '0 auto'
-                            }}
+                            style={{ margin: '0 auto' }}
                           >
                             <Check size={11} /> Save
                           </button>
@@ -1510,16 +1487,8 @@ export const ControlPanelView: React.FC = () => {
                         <Tooltip title="Delete Group" side="left">
                           <button
                             type="button"
+                            className="apple-liquid-action-icon is-danger"
                             onClick={(e) => { e.stopPropagation(); handleDeleteGroup(grp.id); }}
-                            style={{
-                              display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                              width: '24px', height: '24px', borderRadius: '4px',
-                              background: 'transparent', color: '#71717a',
-                              border: '1px solid transparent', cursor: 'pointer',
-                              transition: 'all 0.12s ease'
-                            }}
-                            onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.color = '#ef4444'; (e.currentTarget as HTMLButtonElement).style.borderColor = '#3f3f46'; }}
-                            onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.color = '#71717a'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'transparent'; }}
                           >
                             <Trash2 size={12} />
                           </button>
@@ -1586,17 +1555,6 @@ export const ControlPanelView: React.FC = () => {
             macAudio.playSuccess();
           }}
           onCancel={() => setGroupToDelete(null)}
-        />
-      )}
-
-      {/* Restore Defaults Global Confirmation Modal */}
-      {showRestoreModalGlobal && (
-        <UnsavedChangesModal
-          titleText="Restore Default Conversions?"
-          descText="Kya aap default conversions (56 original rules) restore karna chahte hain? Database me default conversions replace ho jayengi."
-          discardLabel="Haan, Restore Karo"
-          onDiscard={handleRestoreConversionsGlobal}
-          onCancel={() => setShowRestoreModalGlobal(false)}
         />
       )}
     </div>

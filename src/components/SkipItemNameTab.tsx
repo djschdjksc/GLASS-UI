@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { macAudio } from '../utils/macAudio';
-import { Plus, Check, RotateCcw, Layers, Tag, FolderPlus, Folder, Trash2, Edit2, X, ArrowRightLeft, PackagePlus, SlidersHorizontal } from 'lucide-react';
+import { Plus, Check, RotateCcw, Layers, Tag, FolderPlus, Folder, Trash2, Edit2, X, ArrowRightLeft, PackagePlus, SlidersHorizontal, AlertTriangle } from 'lucide-react';
 import { SQLITE_SKIP_MAIN_GROUPS, SQLITE_SKIP_SUB_GROUPS, SQLITE_SKIP_ITEMS } from '../data/sqliteSkipData';
 import type { SkipMainGroupSeed, SkipSubGroupSeed, SkipItemSeed } from '../data/sqliteSkipData';
 import {
@@ -807,42 +807,44 @@ export const SkipItemNameTab: React.FC<SkipItemNameTabProps> = ({
           LEFT — Sub Groups Configuration Table
       ══════════════════════════════════════════ */}
       <div
-        style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, borderRadius: '8px', border: '1px solid #27272a', background: '#09090b', overflow: 'hidden' }}
+        style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, borderRadius: '18px', border: '1px solid rgba(255, 255, 255, 0.14)', background: 'rgba(255, 255, 255, 0.02)', overflow: 'hidden' }}
       >
-        {/* Header — clean shadcn zinc */}
-        <div style={{ padding: '8px 12px', borderBottom: '1px solid #27272a', background: '#18181b', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
-          <span style={{ fontSize: '13px', fontWeight: 600, color: '#f4f4f5' }}>
+        {/* Header — Apple Liquid Glass */}
+        <div style={{ padding: '8px 12px', borderBottom: '1px solid rgba(255, 255, 255, 0.12)', background: 'transparent', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
+          <span style={{ fontSize: '13px', fontWeight: 600, color: '#ffffff', textShadow: '0 1px 2px rgba(0, 0, 0, 0.45)' }}>
             Sub Groups Configuration ({subGroups.length})
           </span>
-          <div style={{ display: 'flex', gap: '6px' }}>
+          <div style={{ display: 'flex', gap: '7px' }}>
             <Tooltip title="Add or Manage Main Groups" side="bottom">
               <button
                 type="button"
+                className="apple-liquid-pill-btn"
                 onClick={() => setIsMainGroupModalOpen(true)}
                 style={{
-                  display: 'inline-flex', alignItems: 'center', gap: '5px',
-                  height: '28px', padding: '0 9px', borderRadius: '5px',
-                  background: 'transparent', border: '1px solid #27272a',
-                  color: '#f4f4f5', fontSize: '11.5px', fontWeight: 500,
+                  display: 'inline-flex', alignItems: 'center', gap: '6px',
+                  height: '28px', padding: '0 12px', borderRadius: '9999px',
+                  background: 'rgba(255, 255, 255, 0.1)',
+                  border: '1px solid rgba(255, 255, 255, 0.22)',
+                  color: '#ffffff', fontSize: '11.5px', fontWeight: 600,
                   cursor: 'pointer'
                 }}
               >
-                <FolderPlus size={13} color="#a1a1aa" />
+                <FolderPlus size={13} color="#bae6fd" />
                 <span>Main Groups ({mainGroups.length})</span>
               </button>
             </Tooltip>
 
-
-
             <Tooltip title="Add New Group (Insert)" side="bottom">
               <button
                 type="button"
+                className="apple-liquid-pill-btn"
                 onClick={handleAddSubGroup}
                 style={{
-                  display: 'inline-flex', alignItems: 'center', gap: '4px',
-                  height: '28px', padding: '0 10px', borderRadius: '5px',
-                  background: '#f4f4f5', border: 'none',
-                  color: '#09090b', fontSize: '11.5px', fontWeight: 600,
+                  display: 'inline-flex', alignItems: 'center', gap: '5px',
+                  height: '28px', padding: '0 12px', borderRadius: '9999px',
+                  background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.5) 0%, rgba(10, 132, 255, 0.74) 100%)',
+                  border: '1px solid rgba(186, 230, 253, 0.5)',
+                  color: '#ffffff', fontSize: '11.5px', fontWeight: 600,
                   cursor: 'pointer'
                 }}
               >
@@ -853,8 +855,11 @@ export const SkipItemNameTab: React.FC<SkipItemNameTabProps> = ({
         </div>
 
         {/* Table */}
-        <div style={{ flex: 1, overflow: 'auto', minHeight: 0 }}>
-          <Table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
+        <div style={{ flex: 1, overflow: 'hidden', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+          <Table
+            containerStyle={{ flex: 1, minHeight: 0, height: '100%', overflow: 'auto', background: 'transparent' }}
+            style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}
+          >
             <TableHeader style={{ position: 'sticky', top: 0, zIndex: 10, background: '#18181b' }}>
               <TableRow style={{ borderBottom: '1px solid #27272a' }}>
                 <TableHead style={{ width: DEFAULT_MAIN_COLS.srNo, padding: '8px 8px', textAlign: 'center', color: '#a1a1aa', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase' }}>#</TableHead>
@@ -894,17 +899,15 @@ export const SkipItemNameTab: React.FC<SkipItemNameTabProps> = ({
                     }}
                     style={{
                       height: '28px',
-                      borderBottom: '1px solid #27272a',
+                      borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
                       background: isSelected
-                        ? 'rgba(56, 189, 248, 0.16)'
-                        : idx % 2 === 0
-                        ? 'rgba(24, 24, 27, 0.4)'
+                        ? 'rgba(56, 189, 248, 0.2)'
                         : 'transparent',
-                      outline: isSelected ? '2px solid rgba(56, 189, 248, 0.75)' : 'none',
+                      outline: isSelected ? '2px solid rgba(125, 211, 252, 0.7)' : 'none',
                       outlineOffset: '-2px',
-                      boxShadow: isSelected ? 'inset 0 0 0 1px rgba(56, 189, 248, 0.3)' : 'none',
+                      boxShadow: isSelected ? 'inset 0 0 0 1px rgba(125, 211, 252, 0.3)' : 'none',
                       cursor: 'pointer',
-                      transition: 'background 0.1s ease'
+                      transition: 'background 0.15s ease'
                     }}
                     onClick={() => {
                       setActivePanel('subgroups');
@@ -913,7 +916,7 @@ export const SkipItemNameTab: React.FC<SkipItemNameTabProps> = ({
                     }}
                     onDoubleClick={() => setEditingGroupId(sg.id)}
                   >
-                    <td style={{ textAlign: 'center', color: '#52525b', fontSize: '11px', userSelect: 'none', padding: '4px 6px' }}>
+                    <td style={{ textAlign: 'center', color: '#ffffff', fontSize: '11px', fontWeight: 600, userSelect: 'none', padding: '4px 6px' }}>
                       {idx + 1}
                     </td>
 
@@ -987,23 +990,24 @@ export const SkipItemNameTab: React.FC<SkipItemNameTabProps> = ({
                       {itemCount > 0 ? (
                         <span
                           style={{
-                            background: groupDupeCount > 0 ? 'rgba(239, 68, 68, 0.2)' : 'rgba(255,255,255,0.12)',
-                            color: groupDupeCount > 0 ? '#ff4d4f' : '#ffffff',
-                            border: groupDupeCount > 0 ? '1px solid rgba(239, 68, 68, 0.45)' : '1px solid transparent',
-                            padding: '1px 6px',
-                            borderRadius: '10px',
-                            fontSize: '9.5px',
+                            background: groupDupeCount > 0 ? 'rgba(244, 63, 94, 0.22)' : 'rgba(255, 255, 255, 0.12)',
+                            color: groupDupeCount > 0 ? '#ffe4e6' : '#ffffff',
+                            border: groupDupeCount > 0 ? '1px solid rgba(253, 164, 175, 0.45)' : '1px solid rgba(255, 255, 255, 0.18)',
+                            boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.25)',
+                            padding: '1px 7px',
+                            borderRadius: '9999px',
+                            fontSize: '10px',
                             fontWeight: 700,
                             display: 'inline-flex',
                             alignItems: 'center',
                             gap: '3px'
                           }}
-                          title={groupDupeCount > 0 ? `⚠️ ${groupDupeCount} duplicate item(s) found in this group` : undefined}
+                          title={groupDupeCount > 0 ? `${groupDupeCount} duplicate item(s) found in this group` : undefined}
                         >
                           {itemCount}
-                          {groupDupeCount > 0 && <span style={{ fontSize: '9px' }}>⚠️</span>}
+                          {groupDupeCount > 0 && <AlertTriangle size={9} color="#fda4af" />}
                         </span>
-                      ) : <span style={{ color: '#475569', fontSize: '9.5px' }}>0</span>}
+                      ) : <span style={{ color: '#ffffff', fontSize: '10px', opacity: 0.7 }}>0</span>}
                     </td>
 
                     {/* ACTION */}
@@ -1012,16 +1016,7 @@ export const SkipItemNameTab: React.FC<SkipItemNameTabProps> = ({
                         {isEditing ? (
                           <button
                             type="button"
-                            style={{
-                              display: 'inline-flex', alignItems: 'center', gap: '4px',
-                              padding: '2px 10px', height: '24px', borderRadius: '5px',
-                              background: 'linear-gradient(135deg, #38bdf8 0%, #0284c7 100%)',
-                              color: '#ffffff',
-                              border: 'none', fontSize: '11px', fontWeight: 700,
-                              cursor: 'pointer',
-                              boxShadow: '0 2px 6px rgba(56, 189, 248, 0.35)',
-                              transition: 'all 0.15s ease'
-                            }}
+                            className="apple-liquid-action-save"
                             onClick={e => { e.stopPropagation(); macAudio.playSuccess(); setEditingGroupId(null); }}
                           >
                             <Check size={11} strokeWidth={2.5} /> Save
@@ -1030,15 +1025,7 @@ export const SkipItemNameTab: React.FC<SkipItemNameTabProps> = ({
                           <>
                             <button
                               type="button"
-                              style={{
-                                display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                                width: '24px', height: '24px', borderRadius: '4px',
-                                background: 'transparent', color: '#a1a1aa',
-                                border: '1px solid transparent', cursor: 'pointer',
-                                transition: 'all 0.12s ease'
-                              }}
-                              onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = '#3f3f46'; (e.currentTarget as HTMLButtonElement).style.color = '#f4f4f5'; }}
-                              onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'transparent'; (e.currentTarget as HTMLButtonElement).style.color = '#a1a1aa'; }}
+                              className="apple-liquid-action-icon"
                               onClick={e => { e.stopPropagation(); setEditingGroupId(sg.id); }}
                               title="Edit Sub Group"
                             >
@@ -1046,15 +1033,7 @@ export const SkipItemNameTab: React.FC<SkipItemNameTabProps> = ({
                             </button>
                             <button
                               type="button"
-                              style={{
-                                display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                                width: '24px', height: '24px', borderRadius: '4px',
-                                background: 'transparent', color: '#52525b',
-                                border: '1px solid transparent', cursor: 'pointer',
-                                transition: 'all 0.12s ease'
-                              }}
-                              onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = '#3f3f46'; (e.currentTarget as HTMLButtonElement).style.color = '#ef4444'; }}
-                              onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'transparent'; (e.currentTarget as HTMLButtonElement).style.color = '#52525b'; }}
+                              className="apple-liquid-action-icon is-danger"
                               onClick={e => { e.stopPropagation(); promptDeleteSubGroup(sg); }}
                               title="Delete Sub Group"
                             >
@@ -1077,32 +1056,36 @@ export const SkipItemNameTab: React.FC<SkipItemNameTabProps> = ({
           RIGHT — Skip Items Table
       ══════════════════════════════════════════ */}
       <div
-        style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, borderRadius: '8px', border: '1px solid #27272a', background: '#09090b', overflow: 'hidden' }}
+        style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, borderRadius: '18px', border: '1px solid rgba(255, 255, 255, 0.14)', background: 'rgba(255, 255, 255, 0.02)', overflow: 'hidden' }}
         onPaste={handleItemPaste}
       >
-        {/* Header */}
-        <div style={{ padding: '8px 12px', borderBottom: '1px solid #27272a', background: '#18181b', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
+        {/* Header — Apple Liquid Glass */}
+        <div style={{ padding: '8px 12px', borderBottom: '1px solid rgba(255, 255, 255, 0.12)', background: 'transparent', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '13px', fontWeight: 600, color: '#f4f4f5' }}>
+            <span style={{ fontSize: '13px', fontWeight: 600, color: '#ffffff', textShadow: '0 1px 2px rgba(0, 0, 0, 0.45)' }}>
               {curSub ? `${curSub.groupName} (${itemsForSelectedGroup.length})` : 'Select a Group'}
             </span>
             {curSub && curSubDupeCount > 0 && (
               <span
                 style={{
                   fontSize: '11px',
-                  fontWeight: 700,
-                  color: '#ff4d4f',
-                  background: 'rgba(239, 68, 68, 0.15)',
-                  border: '1px solid rgba(239, 68, 68, 0.35)',
-                  padding: '1px 6px',
-                  borderRadius: '4px',
+                  fontWeight: 600,
+                  color: '#ffe4e6',
+                  background: 'rgba(244, 63, 94, 0.2)',
+                  backdropFilter: 'blur(12px)',
+                  WebkitBackdropFilter: 'blur(12px)',
+                  border: '1px solid rgba(253, 164, 175, 0.42)',
+                  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.25)',
+                  padding: '2px 10px',
+                  borderRadius: '9999px',
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '4px'
+                  gap: '5px'
                 }}
-                title={`⚠️ ${curSubDupeCount} duplicate item(s) found in this group`}
+                title={`${curSubDupeCount} duplicate item(s) found in this group`}
               >
-                ⚠️ {curSubDupeCount} Duplicate{curSubDupeCount > 1 ? 's' : ''}
+                <AlertTriangle size={11} color="#fda4af" />
+                <span>{curSubDupeCount} Duplicate{curSubDupeCount > 1 ? 's' : ''}</span>
               </span>
             )}
             {externalSearch === undefined && curSub && (
@@ -1126,17 +1109,21 @@ export const SkipItemNameTab: React.FC<SkipItemNameTabProps> = ({
                     macAudio.playClick();
                     handleToggle('autoConvert');
                   }}
-                  className={`apple-box-btn ${autoConvert ? 'active' : ''}`}
+                  className={`apple-liquid-pill-btn ${autoConvert ? 'active' : ''}`}
                   style={{
                     width: '28px',
                     height: '28px',
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    borderRadius: '5px',
-                    background: autoConvert ? 'rgba(56, 189, 248, 0.2)' : '#27272a',
-                    border: autoConvert ? '1px solid #38bdf8' : '1px solid #3f3f46',
-                    color: autoConvert ? '#38bdf8' : '#a1a1aa',
+                    borderRadius: '9999px',
+                    background: autoConvert
+                      ? 'linear-gradient(135deg, rgba(56, 189, 248, 0.45) 0%, rgba(10, 132, 255, 0.65) 100%)'
+                      : 'rgba(255, 255, 255, 0.08)',
+                    border: autoConvert
+                      ? '1px solid rgba(186, 230, 253, 0.55)'
+                      : '1px solid rgba(255, 255, 255, 0.18)',
+                    color: '#ffffff',
                     cursor: 'pointer'
                   }}
                 >
@@ -1153,17 +1140,21 @@ export const SkipItemNameTab: React.FC<SkipItemNameTabProps> = ({
                     macAudio.playClick();
                     handleToggle('autoItem');
                   }}
-                  className={`apple-box-btn ${autoItem ? 'active' : ''}`}
+                  className={`apple-liquid-pill-btn ${autoItem ? 'active' : ''}`}
                   style={{
                     width: '28px',
                     height: '28px',
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    borderRadius: '5px',
-                    background: autoItem ? 'rgba(56, 189, 248, 0.2)' : '#27272a',
-                    border: autoItem ? '1px solid #38bdf8' : '1px solid #3f3f46',
-                    color: autoItem ? '#38bdf8' : '#a1a1aa',
+                    borderRadius: '9999px',
+                    background: autoItem
+                      ? 'linear-gradient(135deg, rgba(56, 189, 248, 0.45) 0%, rgba(10, 132, 255, 0.65) 100%)'
+                      : 'rgba(255, 255, 255, 0.08)',
+                    border: autoItem
+                      ? '1px solid rgba(186, 230, 253, 0.55)'
+                      : '1px solid rgba(255, 255, 255, 0.18)',
+                    color: '#ffffff',
                     cursor: 'pointer'
                   }}
                 >
@@ -1180,17 +1171,21 @@ export const SkipItemNameTab: React.FC<SkipItemNameTabProps> = ({
                     macAudio.playClick();
                     handleToggle('simpleMode');
                   }}
-                  className={`apple-box-btn ${simpleMode ? 'active' : ''}`}
+                  className={`apple-liquid-pill-btn ${simpleMode ? 'active' : ''}`}
                   style={{
                     width: '28px',
                     height: '28px',
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    borderRadius: '5px',
-                    background: simpleMode ? 'rgba(56, 189, 248, 0.2)' : '#27272a',
-                    border: simpleMode ? '1px solid #38bdf8' : '1px solid #3f3f46',
-                    color: simpleMode ? '#38bdf8' : '#a1a1aa',
+                    borderRadius: '9999px',
+                    background: simpleMode
+                      ? 'linear-gradient(135deg, rgba(56, 189, 248, 0.45) 0%, rgba(10, 132, 255, 0.65) 100%)'
+                      : 'rgba(255, 255, 255, 0.08)',
+                    border: simpleMode
+                      ? '1px solid rgba(186, 230, 253, 0.55)'
+                      : '1px solid rgba(255, 255, 255, 0.18)',
+                    color: '#ffffff',
                     cursor: 'pointer'
                   }}
                 >
@@ -1200,14 +1195,16 @@ export const SkipItemNameTab: React.FC<SkipItemNameTabProps> = ({
 
               <button
                 type="button"
+                className="apple-liquid-pill-btn"
                 onClick={handleAddItem}
                 title="Add Item (or press Insert)"
                 style={{
-                  display: 'inline-flex', alignItems: 'center', gap: '4px',
-                  height: '28px', padding: '0 10px', borderRadius: '5px',
-                  background: '#f4f4f5', border: 'none',
-                  color: '#09090b', fontSize: '11.5px', fontWeight: 600,
-                  cursor: 'pointer', marginLeft: '4px'
+                  display: 'inline-flex', alignItems: 'center', gap: '5px',
+                  height: '28px', padding: '0 12px', borderRadius: '9999px',
+                  background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.5) 0%, rgba(10, 132, 255, 0.74) 100%)',
+                  border: '1px solid rgba(186, 230, 253, 0.5)',
+                  color: '#ffffff', fontSize: '11.5px', fontWeight: 600,
+                  cursor: 'pointer', marginLeft: '2px'
                 }}
               >
                 <Plus size={13} /> Add Item
@@ -1217,9 +1214,12 @@ export const SkipItemNameTab: React.FC<SkipItemNameTabProps> = ({
         </div>
 
         {/* Table */}
-        <div style={{ flex: 1, overflow: 'auto', minHeight: 0 }}>
+        <div style={{ flex: 1, overflow: 'hidden', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
           {curSub ? (
-            <Table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
+            <Table
+              containerStyle={{ flex: 1, minHeight: 0, height: '100%', overflow: 'auto', background: 'transparent' }}
+              style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}
+            >
               <TableHeader style={{ position: 'sticky', top: 0, zIndex: 10, background: '#18181b' }}>
                 <TableRow style={{ borderBottom: '1px solid #27272a' }}>
                   <TableHead style={{ width: DEFAULT_SUB_COLS.srNo, padding: '8px 8px', textAlign: 'center', color: '#a1a1aa', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase' }}>#</TableHead>
@@ -1254,15 +1254,15 @@ export const SkipItemNameTab: React.FC<SkipItemNameTabProps> = ({
                       }}
                       style={{
                         height: '28px',
-                        borderBottom: '1px solid #27272a',
+                        borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
                         background: isDuplicate
-                          ? (isSel ? 'rgba(239, 68, 68, 0.22)' : 'rgba(239, 68, 68, 0.1)')
-                          : (isSel ? 'rgba(56, 189, 248, 0.16)' : idx % 2 === 0 ? 'rgba(24, 24, 27, 0.4)' : 'transparent'),
-                        outline: isSel ? '2px solid rgba(56, 189, 248, 0.75)' : 'none',
+                          ? (isSel ? 'rgba(244, 63, 94, 0.24)' : 'rgba(244, 63, 94, 0.1)')
+                          : (isSel ? 'rgba(56, 189, 248, 0.2)' : 'transparent'),
+                        outline: isSel ? '2px solid rgba(125, 211, 252, 0.7)' : 'none',
                         outlineOffset: '-2px',
-                        boxShadow: isSel ? 'inset 0 0 0 1px rgba(56, 189, 248, 0.3)' : isDuplicate ? 'inset 3px 0 0 #ff4d4f' : undefined,
+                        boxShadow: isSel ? 'inset 0 0 0 1px rgba(125, 211, 252, 0.3)' : isDuplicate ? 'inset 3px 0 0 rgba(251, 113, 133, 0.85)' : undefined,
                         cursor: 'pointer',
-                        transition: 'background 0.1s ease'
+                        transition: 'background 0.15s ease'
                       }}
                       onClick={() => {
                         setActivePanel('items');
@@ -1270,13 +1270,12 @@ export const SkipItemNameTab: React.FC<SkipItemNameTabProps> = ({
                       }}
                       onDoubleClick={() => setEditingItemId(si.id)}
                     >
-                      <td style={{ textAlign: 'center', color: isDuplicate ? '#ff4d4f' : '#52525b', fontSize: '11px', fontWeight: isDuplicate ? 700 : 500, userSelect: 'none', padding: '4px 6px' }}>
+                      <td style={{ textAlign: 'center', color: isDuplicate ? '#fda4af' : '#ffffff', fontSize: '11px', fontWeight: isDuplicate ? 700 : 600, userSelect: 'none', padding: '4px 6px' }}>
                         {idx + 1}
                       </td>
                       <td 
                         style={{ 
-                          padding: '2px 4px',
-                          background: isDuplicate ? 'rgba(239, 68, 68, 0.08)' : undefined
+                          padding: '2px 4px'
                         }}
                       >
                         {isEdit ? (
@@ -1284,8 +1283,7 @@ export const SkipItemNameTab: React.FC<SkipItemNameTabProps> = ({
                             style={{ 
                               ...cellInput, 
                               fontWeight: isDuplicate ? 700 : 600,
-                              color: isDuplicate ? '#ff4d4f' : '#f4f4f5',
-                              textShadow: isDuplicate ? '0 0 8px rgba(255, 77, 79, 0.45)' : undefined
+                              color: isDuplicate ? '#ffe4e6' : '#ffffff'
                             }}
                             value={si.itemPrefix}
                             onChange={e => handleItemChange(si.id, e.target.value)}
@@ -1309,11 +1307,13 @@ export const SkipItemNameTab: React.FC<SkipItemNameTabProps> = ({
                             side="top"
                             showArrow={true}
                             style={{
-                              background: '#18181b',
-                              border: '1px solid rgba(239, 68, 68, 0.4)',
-                              borderRadius: '8px',
-                              padding: '6px 10px',
-                              boxShadow: '0 8px 24px rgba(0, 0, 0, 0.75), 0 0 15px rgba(239, 68, 68, 0.25)',
+                              background: 'rgba(22, 30, 46, 0.88)',
+                              backdropFilter: 'blur(24px) saturate(190%)',
+                              WebkitBackdropFilter: 'blur(24px) saturate(190%)',
+                              border: '1px solid rgba(253, 164, 175, 0.42)',
+                              borderRadius: '14px',
+                              padding: '8px 12px',
+                              boxShadow: '0 14px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.32)',
                               height: 'auto',
                               whiteSpace: 'normal',
                               maxWidth: '320px',
@@ -1322,27 +1322,27 @@ export const SkipItemNameTab: React.FC<SkipItemNameTabProps> = ({
                               gap: '4px'
                             }}
                             content={
-                              <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', fontSize: '11px', textAlign: 'left' }}>
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px', textAlign: 'left' }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                  <span style={{ color: '#ef4444', fontWeight: 700 }}>⚠️ DUPLICATE ITEM</span>
-                                  <span style={{ color: '#71717a', fontSize: '10px' }}>({totalOccurrences} times)</span>
+                                  <AlertTriangle size={12} color="#fda4af" />
+                                  <span style={{ color: '#ffe4e6', fontWeight: 700 }}>Duplicate Item</span>
+                                  <span style={{ color: 'rgba(241, 245, 249, 0.78)', fontSize: '10px' }}>({totalOccurrences} times)</span>
                                 </div>
-                                <div style={{ color: '#e4e4e7', fontWeight: 600 }}>
+                                <div style={{ color: '#ffffff', fontWeight: 600 }}>
                                   "{si.itemPrefix}"
                                 </div>
-                                <div style={{ fontSize: '10.5px', color: '#a1a1aa', borderTop: '1px dashed #27272a', paddingTop: '3px', marginTop: '2px' }}>
-                                  Groups: <span style={{ color: '#38bdf8', fontWeight: 600 }}>{otherGroups.join(', ')}</span>
+                                <div style={{ fontSize: '10.5px', color: 'rgba(241, 245, 249, 0.85)', borderTop: '1px solid rgba(255, 255, 255, 0.14)', paddingTop: '4px', marginTop: '2px' }}>
+                                  Groups: <span style={{ color: '#7dd3fc', fontWeight: 600 }}>{otherGroups.join(', ')}</span>
                                 </div>
                               </div>
                             }
                           >
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingRight: '6px', width: '100%' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingRight: '6px', width: '100%', gap: '6px' }}>
                               <span 
                                 style={{ 
                                   ...cellText, 
-                                  fontWeight: 700,
-                                  color: '#ff4d4f',
-                                  textShadow: '0 0 8px rgba(255, 77, 79, 0.45)'
+                                  fontWeight: 600,
+                                  color: '#ffe4e6'
                                 }}
                               >
                                 {si.itemPrefix || '—'}
@@ -1351,18 +1351,20 @@ export const SkipItemNameTab: React.FC<SkipItemNameTabProps> = ({
                                 style={{
                                   fontSize: '9.5px',
                                   fontWeight: 700,
-                                  color: '#ff4d4f',
-                                  background: 'rgba(239, 68, 68, 0.2)',
-                                  border: '1px solid rgba(239, 68, 68, 0.35)',
-                                  padding: '1px 5px',
-                                  borderRadius: '3px',
+                                  color: '#ffe4e6',
+                                  background: 'rgba(244, 63, 94, 0.24)',
+                                  border: '1px solid rgba(253, 164, 175, 0.45)',
+                                  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.25)',
+                                  padding: '1px 7px',
+                                  borderRadius: '9999px',
                                   letterSpacing: '0.2px',
                                   display: 'inline-flex',
                                   alignItems: 'center',
+                                  gap: '3px',
                                   flexShrink: 0
                                 }}
                               >
-                                DUPLICATE
+                                ×{totalOccurrences}
                               </span>
                             </div>
                           </Tooltip>
@@ -1385,16 +1387,7 @@ export const SkipItemNameTab: React.FC<SkipItemNameTabProps> = ({
                           {isEdit ? (
                             <button
                               type="button"
-                              style={{
-                                display: 'inline-flex', alignItems: 'center', gap: '4px',
-                                padding: '2px 10px', height: '24px', borderRadius: '5px',
-                                background: 'linear-gradient(135deg, #38bdf8 0%, #0284c7 100%)',
-                                color: '#ffffff',
-                                border: 'none', fontSize: '11px', fontWeight: 700,
-                                cursor: 'pointer',
-                                boxShadow: '0 2px 6px rgba(56, 189, 248, 0.35)',
-                                transition: 'all 0.15s ease'
-                              }}
+                              className="apple-liquid-action-save"
                               onClick={e => {
                                 e.stopPropagation();
                                 commitItemPrefix(si.id, si.itemPrefix, idx);
@@ -1408,15 +1401,7 @@ export const SkipItemNameTab: React.FC<SkipItemNameTabProps> = ({
                             <>
                               <button
                                 type="button"
-                                style={{
-                                  display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                                  width: '24px', height: '24px', borderRadius: '4px',
-                                  background: 'transparent', color: '#a1a1aa',
-                                  border: '1px solid transparent', cursor: 'pointer',
-                                  transition: 'all 0.12s ease'
-                                }}
-                                onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = '#3f3f46'; (e.currentTarget as HTMLButtonElement).style.color = '#f4f4f5'; }}
-                                onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'transparent'; (e.currentTarget as HTMLButtonElement).style.color = '#a1a1aa'; }}
+                                className="apple-liquid-action-icon"
                                 onClick={e => { e.stopPropagation(); setEditingItemId(si.id); }}
                                 title="Edit item"
                               >
@@ -1424,15 +1409,7 @@ export const SkipItemNameTab: React.FC<SkipItemNameTabProps> = ({
                               </button>
                               <button
                                 type="button"
-                                style={{
-                                  display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                                  width: '24px', height: '24px', borderRadius: '4px',
-                                  background: 'transparent', color: '#52525b',
-                                  border: '1px solid transparent', cursor: 'pointer',
-                                  transition: 'all 0.12s ease'
-                                }}
-                                onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = '#3f3f46'; (e.currentTarget as HTMLButtonElement).style.color = '#ef4444'; }}
-                                onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'transparent'; (e.currentTarget as HTMLButtonElement).style.color = '#52525b'; }}
+                                className="apple-liquid-action-icon is-danger"
                                 onClick={e => { e.stopPropagation(); promptDeleteItem(si); }}
                                 title="Delete item"
                               >

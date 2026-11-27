@@ -1004,6 +1004,7 @@ export const EquationTabView: React.FC = () => {
 
   return (
     <div
+      className="apple-liquid-panel apple-liquid-equation-scope"
       style={{
         flex: 1,
         display: 'flex',
@@ -1011,85 +1012,72 @@ export const EquationTabView: React.FC = () => {
         gap: '10px',
         height: '100%',
         minHeight: 0,
+        padding: '10px 12px',
         overflow: 'hidden',
-        background: '#09090b',
-        color: '#f4f4f5',
+        color: '#ffffff',
         fontFamily: "'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif"
       }}
     >
       {/* ─────────────────────────────────────────────────────────────────── */}
-      {/* 1. TOP HEADER & QUICK ACTIONS BAR (MAC-GLASS / SHADCN STYLE)        */}
+      {/* 1. FLOATING APPLE LIQUID GLASS HEADER & ACTIONS BAR                 */}
       {/* ─────────────────────────────────────────────────────────────────── */}
       <div
-        className="glass-panel"
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '6px 12px',
-          borderRadius: '8px',
-          flexShrink: 0,
-          gap: '12px'
+        className="apple-liquid-floating-toolbar"
+        style={{ margin: 0, borderRadius: '20px', padding: '8px 14px' }}
+        onMouseMove={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+          e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <div
+            className="apple-liquid-avatar"
             style={{
-              width: '28px',
-              height: '28px',
-              borderRadius: '7px',
-              background: 'rgba(56, 189, 248, 0.12)',
-              border: '1px solid rgba(56, 189, 248, 0.25)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#38bdf8'
+              width: '30px',
+              height: '30px',
+              borderRadius: '10px',
+              background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.5) 0%, rgba(10, 132, 255, 0.78) 100%)'
             }}
           >
-            <Calculator size={15} />
+            <Calculator size={15} color="#ffffff" />
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '13px', fontWeight: 600, color: '#f4f4f5', letterSpacing: '-0.2px' }}>
+            <span style={{ fontSize: '13.5px', fontWeight: 700, color: '#ffffff', letterSpacing: '-0.2px', textShadow: '0 1px 2px rgba(0,0,0,0.4)' }}>
               Equation & Multi-Party Distribution
             </span>
             <span
-              style={{
-                background: '#27272a',
-                color: '#94a3b8',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
-                fontSize: '10px',
-                fontWeight: 700,
-                padding: '1px 6px',
-                borderRadius: '4px'
-              }}
+              className="apple-liquid-counter-pill"
+              style={{ fontSize: '10px', padding: '2px 8px' }}
             >
               F3
             </span>
           </div>
 
           {loadedBillParty && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginLeft: '6px' }}>
-              <span style={{ height: '14px', width: '1px', background: 'rgba(255, 255, 255, 0.12)' }} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginLeft: '4px' }}>
+              <span style={{ height: '14px', width: '1px', background: 'rgba(255, 255, 255, 0.2)' }} />
               <span
                 style={{
                   fontSize: '11px',
                   fontWeight: 600,
-                  color: '#38bdf8',
-                  background: 'rgba(56, 189, 248, 0.08)',
-                  padding: '2px 8px',
-                  borderRadius: '6px',
-                  border: '1px solid rgba(56, 189, 248, 0.2)',
+                  color: '#ffffff',
+                  background: 'rgba(56, 189, 248, 0.2)',
+                  padding: '3px 10px',
+                  borderRadius: '9999px',
+                  border: '1px solid rgba(125, 211, 252, 0.4)',
+                  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.28)',
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '6px'
                 }}
               >
-                <span>#{loadedBillToken || selectedBillId}</span>
-                <span style={{ color: '#64748b' }}>•</span>
+                <span style={{ color: '#bae6fd' }}>#{loadedBillToken || selectedBillId}</span>
+                <span style={{ color: 'rgba(255, 255, 255, 0.45)' }}>•</span>
                 <span>{loadedBillParty}</span>
-                <span style={{ color: '#64748b' }}>•</span>
-                <span style={{ color: '#34d399' }}>{formatINR(loadedBillTotal)}</span>
+                <span style={{ color: 'rgba(255, 255, 255, 0.45)' }}>•</span>
+                <span style={{ color: '#6ee7b7' }}>{formatINR(loadedBillTotal)}</span>
               </span>
             </div>
           )}
@@ -1102,38 +1090,43 @@ export const EquationTabView: React.FC = () => {
               style={{
                 fontSize: '11px',
                 fontWeight: 600,
-                padding: '3px 9px',
-                borderRadius: '6px',
-                background: statusMsg.type === 'success' ? 'rgba(16, 185, 129, 0.15)' : statusMsg.type === 'error' ? 'rgba(239, 68, 68, 0.15)' : 'rgba(56, 189, 248, 0.15)',
-                color: statusMsg.type === 'success' ? '#34d399' : statusMsg.type === 'error' ? '#f87171' : '#38bdf8',
-                border: `1px solid ${statusMsg.type === 'success' ? 'rgba(16, 185, 129, 0.3)' : statusMsg.type === 'error' ? 'rgba(239, 68, 68, 0.3)' : 'rgba(56, 189, 248, 0.3)'}`
+                padding: '4px 11px',
+                borderRadius: '9999px',
+                background: statusMsg.type === 'success' ? 'rgba(16, 185, 129, 0.22)' : statusMsg.type === 'error' ? 'rgba(244, 63, 94, 0.22)' : 'rgba(56, 189, 248, 0.22)',
+                color: statusMsg.type === 'success' ? '#6ee7b7' : statusMsg.type === 'error' ? '#ffe4e6' : '#bae6fd',
+                border: `1px solid ${statusMsg.type === 'success' ? 'rgba(110, 231, 183, 0.45)' : statusMsg.type === 'error' ? 'rgba(253, 164, 175, 0.45)' : 'rgba(125, 211, 252, 0.45)'}`
               }}
             >
               {statusMsg.text}
             </div>
           )}
 
-          {/* Print Button (Mac-glass style with Tooltip) */}
+          {/* Print Button */}
           <Tooltip title="Print Distribution Report (Ctrl+P)" side="bottom">
             <button
               type="button"
-              className="mac-btn"
+              className="apple-liquid-pill-btn"
               onClick={() => {
                 macAudio.playPop();
                 setIsPrintModalOpen(true);
               }}
               onMouseEnter={() => macAudio.playHover()}
               style={{
-                height: '28px',
-                padding: '0 10px',
+                height: '30px',
+                padding: '0 13px',
+                borderRadius: '9999px',
+                background: 'rgba(255, 255, 255, 0.1)',
+                border: '1px solid rgba(255, 255, 255, 0.22)',
+                color: '#ffffff',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '5px',
+                gap: '6px',
                 fontSize: '11.5px',
-                fontWeight: 500
+                fontWeight: 600,
+                cursor: 'pointer'
               }}
             >
-              <Printer size={13} color="#38bdf8" />
+              <Printer size={13} color="#7dd3fc" />
               <span>Print</span>
             </button>
           </Tooltip>
@@ -1142,22 +1135,25 @@ export const EquationTabView: React.FC = () => {
           <Tooltip title="Copy Table for Excel (Ctrl+E)" side="bottom">
             <button
               type="button"
-              className="mac-btn"
+              className="apple-liquid-pill-btn"
               onClick={handleCopyTableForExcel}
               onMouseEnter={() => macAudio.playHover()}
               style={{
-                height: '28px',
-                padding: '0 10px',
+                height: '30px',
+                padding: '0 13px',
+                borderRadius: '9999px',
+                background: copiedExcel ? 'rgba(16, 185, 129, 0.24)' : 'rgba(255, 255, 255, 0.1)',
+                border: copiedExcel ? '1px solid rgba(110, 231, 183, 0.5)' : '1px solid rgba(255, 255, 255, 0.22)',
+                color: copiedExcel ? '#6ee7b7' : '#ffffff',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '5px',
+                gap: '6px',
                 fontSize: '11.5px',
-                fontWeight: 500,
-                borderColor: copiedExcel ? 'rgba(16, 185, 129, 0.4)' : undefined,
-                color: copiedExcel ? '#34d399' : undefined
+                fontWeight: 600,
+                cursor: 'pointer'
               }}
             >
-              {copiedExcel ? <Check size={13} color="#34d399" /> : <Copy size={13} />}
+              {copiedExcel ? <Check size={13} color="#6ee7b7" /> : <Copy size={13} />}
               <span>{copiedExcel ? 'Copied!' : 'Copy Excel'}</span>
             </button>
           </Tooltip>
@@ -1169,6 +1165,7 @@ export const EquationTabView: React.FC = () => {
             columns={equationCsvColumns}
             data={results}
             compact={true}
+            liquidGlass
           />
         </div>
       </div>
@@ -1197,24 +1194,26 @@ export const EquationTabView: React.FC = () => {
             overflow: 'hidden'
           }}
         >
-          {/* Card 1: Bill Selection */}
+          {/* Card 1: Bill Selection — Apple Liquid Glass */}
           <div
-            className="glass-panel"
             style={{
-              borderRadius: '8px',
-              padding: '10px 12px',
+              borderRadius: '20px',
+              padding: '12px 14px',
               display: 'flex',
               flexDirection: 'column',
-              gap: '8px',
+              gap: '9px',
               flexShrink: 0,
-              background: '#121215',
-              border: '1px solid #27272a'
+              background: 'linear-gradient(145deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.07) 100%)',
+              backdropFilter: 'blur(26px) saturate(190%)',
+              WebkitBackdropFilter: 'blur(26px) saturate(190%)',
+              border: '1px solid rgba(255, 255, 255, 0.2)',
+              boxShadow: '0 12px 30px -8px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.38)'
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <FileText size={13} color="#38bdf8" />
-                <span style={{ fontSize: '11px', fontWeight: 600, color: '#e4e4e7', letterSpacing: '0.02em' }}>
+                <FileText size={13} color="#7dd3fc" />
+                <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#ffffff', letterSpacing: '0.02em' }}>
                   Source Bill
                 </span>
               </div>
@@ -1260,14 +1259,17 @@ export const EquationTabView: React.FC = () => {
                   }}
                   style={{
                     width: '100%',
-                    height: '28px',
-                    background: '#09090b',
-                    border: billDropdownOpen ? '1px solid #38bdf8' : '1px solid #27272a',
-                    borderRadius: '6px',
-                    paddingLeft: '26px',
-                    paddingRight: '8px',
-                    color: '#f4f4f5',
+                    height: '30px',
+                    background: 'rgba(255, 255, 255, 0.08)',
+                    backdropFilter: 'blur(16px)',
+                    WebkitBackdropFilter: 'blur(16px)',
+                    border: billDropdownOpen ? '1px solid rgba(125, 211, 252, 0.7)' : '1px solid rgba(255, 255, 255, 0.18)',
+                    borderRadius: '9999px',
+                    paddingLeft: '28px',
+                    paddingRight: '10px',
+                    color: '#ffffff',
                     fontSize: '12px',
+                    boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.22)',
                     outline: 'none',
                     boxSizing: 'border-box'
                   }}
@@ -1277,22 +1279,22 @@ export const EquationTabView: React.FC = () => {
               <Tooltip title="Load Selected Bill (Enter)" side="bottom">
                 <button
                   type="button"
-                  className="mac-btn"
+                  className="apple-liquid-pill-btn"
                   onClick={() => {
                     setBillDropdownOpen(false);
                     loadBillData();
                   }}
                   style={{
-                    width: '28px',
-                    height: '28px',
+                    width: '30px',
+                    height: '30px',
                     padding: 0,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    borderRadius: '6px',
-                    background: '#27272a',
-                    border: '1px solid #3f3f46',
-                    color: '#38bdf8',
+                    borderRadius: '9999px',
+                    background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.45) 0%, rgba(10, 132, 255, 0.7) 100%)',
+                    border: '1px solid rgba(186, 230, 253, 0.5)',
+                    color: '#ffffff',
                     cursor: 'pointer',
                     flexShrink: 0
                   }}
@@ -1329,11 +1331,11 @@ export const EquationTabView: React.FC = () => {
                       style={{
                         fontSize: '9.5px',
                         fontWeight: 600,
-                        color: '#38bdf8',
-                        background: 'rgba(56, 189, 248, 0.12)',
-                        border: '1px solid rgba(56, 189, 248, 0.25)',
-                        padding: '1px 5px',
-                        borderRadius: '4px',
+                        color: '#bae6fd',
+                        background: 'rgba(56, 189, 248, 0.2)',
+                        border: '1px solid rgba(125, 211, 252, 0.4)',
+                        padding: '1px 7px',
+                        borderRadius: '9999px',
                         flexShrink: 0
                       }}
                     >
@@ -1342,15 +1344,15 @@ export const EquationTabView: React.FC = () => {
                   )}
                 </div>
                 {/* Meta details row */}
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: '#a1a1aa', fontSize: '10.5px', marginTop: '2px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: 'rgba(241, 245, 249, 0.85)', fontSize: '10.5px', marginTop: '3px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <span style={{ color: '#38bdf8', fontWeight: 700 }}>#{loadedBillToken || selectedBillId}</span>
+                    <span style={{ color: '#7dd3fc', fontWeight: 700 }}>#{loadedBillToken || selectedBillId}</span>
                     <span>•</span>
                     <span>{loadedBillDate || '—'}</span>
                     <span>•</span>
                     <span>{baseItems.length} Mould</span>
                   </div>
-                  <span style={{ fontWeight: 700, color: '#34d399', fontSize: '11.5px' }}>
+                  <span style={{ fontWeight: 700, color: '#6ee7b7', fontSize: '11.5px' }}>
                     {formatINR(loadedBillTotal)}
                   </span>
                 </div>
@@ -1358,33 +1360,39 @@ export const EquationTabView: React.FC = () => {
             )}
           </div>
 
-          {/* Card 2: Contributor Parties & Allocation (Flex 1) */}
+          {/* Card 2: Contributor Parties & Allocation — Apple Liquid Glass (Flex 1) */}
           <div
-            className="glass-panel"
             style={{
               flex: 1,
-              borderRadius: '8px',
-              padding: '10px 12px',
+              borderRadius: '20px',
+              padding: '12px 14px',
               display: 'flex',
               flexDirection: 'column',
-              gap: '8px',
+              gap: '9px',
               minHeight: 0,
               overflow: 'hidden',
-              background: '#121215',
-              border: '1px solid #27272a'
+              background: 'linear-gradient(145deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.07) 100%)',
+              backdropFilter: 'blur(26px) saturate(190%)',
+              WebkitBackdropFilter: 'blur(26px) saturate(190%)',
+              border: '1px solid rgba(255, 255, 255, 0.2)',
+              boxShadow: '0 14px 36px -10px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.38)'
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Users size={13} color="#38bdf8" />
-                <span style={{ fontSize: '11px', fontWeight: 600, color: '#e4e4e7', letterSpacing: '0.02em' }}>
+                <Users size={13} color="#7dd3fc" />
+                <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#ffffff', letterSpacing: '0.02em' }}>
                   Contributors
                 </span>
                 <span
                   style={{
                     fontSize: '10.5px',
                     fontWeight: 600,
-                    color: '#c084fc',
+                    color: '#e9d5ff',
+                    background: 'rgba(192, 132, 252, 0.18)',
+                    border: '1px solid rgba(216, 180, 254, 0.35)',
+                    padding: '1px 8px',
+                    borderRadius: '9999px',
                     marginLeft: '4px'
                   }}
                 >
@@ -1392,20 +1400,20 @@ export const EquationTabView: React.FC = () => {
                 </span>
               </div>
 
-              {/* Clean + icon button to add another party */}
+              {/* Clean + pill button to add another party */}
               <Tooltip title="Add Another Party ( + )" side="bottom">
                 <button
                   type="button"
-                  className="mac-btn"
+                  className="apple-liquid-pill-btn"
                   onClick={handleAddContributor}
                   style={{
-                    width: '24px',
-                    height: '24px',
+                    width: '26px',
+                    height: '26px',
                     padding: 0,
-                    borderRadius: '6px',
-                    background: '#27272a',
-                    border: '1px solid #3f3f46',
-                    color: '#38bdf8',
+                    borderRadius: '9999px',
+                    background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.48) 0%, rgba(10, 132, 255, 0.72) 100%)',
+                    border: '1px solid rgba(186, 230, 253, 0.5)',
+                    color: '#ffffff',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -1425,7 +1433,7 @@ export const EquationTabView: React.FC = () => {
                 overflowY: 'auto',
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '6px',
+                gap: '8px',
                 paddingRight: '2px'
               }}
             >
@@ -1440,13 +1448,16 @@ export const EquationTabView: React.FC = () => {
                   <div
                     key={c.id}
                     style={{
-                      background: '#18181b',
-                      border: '1px solid #27272a',
-                      borderRadius: '8px',
-                      padding: '8px 10px',
+                      background: 'rgba(255, 255, 255, 0.065)',
+                      backdropFilter: 'blur(16px)',
+                      WebkitBackdropFilter: 'blur(16px)',
+                      border: '1px solid rgba(255, 255, 255, 0.16)',
+                      boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 16px rgba(0, 0, 0, 0.25)',
+                      borderRadius: '16px',
+                      padding: '10px 11px',
                       display: 'flex',
                       flexDirection: 'column',
-                      gap: '7px',
+                      gap: '8px',
                       transition: 'border-color 0.15s ease'
                     }}
                   >
@@ -1456,10 +1467,11 @@ export const EquationTabView: React.FC = () => {
                         style={{
                           fontSize: '10.5px',
                           fontWeight: 700,
-                          color: '#71717a',
-                          background: '#27272a',
-                          borderRadius: '4px',
-                          padding: '1px 5px'
+                          color: '#ffffff',
+                          background: 'rgba(255, 255, 255, 0.14)',
+                          border: '1px solid rgba(255, 255, 255, 0.22)',
+                          borderRadius: '9999px',
+                          padding: '1px 7px'
                         }}
                       >
                         #{idx + 1}
@@ -1633,19 +1645,15 @@ export const EquationTabView: React.FC = () => {
 
                     {/* Bottom Row: Net GST Share preview */}
                     <div
+                      className="apple-liquid-well"
                       style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        padding: '3px 6px',
-                        background: '#121215',
-                        border: '1px solid rgba(255, 255, 255, 0.04)',
-                        borderRadius: '4px',
+                        padding: '4px 9px',
+                        borderRadius: '10px',
                         fontSize: '10.5px'
                       }}
                     >
-                      <span style={{ color: '#71717a' }}>Net (+18% GST):</span>
-                      <strong style={{ color: '#38bdf8', fontSize: '11px', fontWeight: 600 }}>
+                      <span style={{ color: 'rgba(241, 245, 249, 0.82)' }}>Net (+18% GST):</span>
+                      <strong style={{ color: '#7dd3fc', fontSize: '11px', fontWeight: 700 }}>
                         {formatINR(calculatedBillTotal)}
                       </strong>
                     </div>
@@ -1656,37 +1664,27 @@ export const EquationTabView: React.FC = () => {
               {/* + Add Another Party inline button */}
               <button
                 type="button"
-                className="mac-btn"
+                className="apple-liquid-pill-btn"
                 onClick={handleAddContributor}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: '6px',
-                  padding: '7px 10px',
-                  borderRadius: '6px',
-                  background: 'rgba(255, 255, 255, 0.03)',
-                  border: '1px dashed #3f3f46',
-                  color: '#94a3b8',
-                  fontSize: '11px',
+                  padding: '8px 12px',
+                  borderRadius: '9999px',
+                  background: 'rgba(255, 255, 255, 0.07)',
+                  border: '1px solid rgba(255, 255, 255, 0.18)',
+                  color: '#ffffff',
+                  fontSize: '11.5px',
                   fontWeight: 600,
                   cursor: 'pointer',
                   transition: 'all 0.15s ease',
                   marginTop: '4px',
                   flexShrink: 0
                 }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = '#38bdf8';
-                  e.currentTarget.style.color = '#38bdf8';
-                  e.currentTarget.style.background = 'rgba(56, 189, 248, 0.08)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = '#3f3f46';
-                  e.currentTarget.style.color = '#94a3b8';
-                  e.currentTarget.style.background = 'rgba(255, 255, 255, 0.03)';
-                }}
               >
-                <Plus size={13} />
+                <Plus size={13} color="#7dd3fc" />
                 <span>Add Another Party</span>
               </button>
             </div>
@@ -1698,13 +1696,17 @@ export const EquationTabView: React.FC = () => {
       {/* ─────────────────────────────────────────────────────────────────── */}
         {/* ── RIGHT PANEL: Unified Goods Distribution Grid (Flex 1) ─────── */}
         <div
-          className="glass-panel"
           style={{
             flex: 1,
             minWidth: 0,
             display: 'flex',
             flexDirection: 'column',
-            borderRadius: '8px',
+            borderRadius: '20px',
+            background: 'linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.025) 55%, rgba(255, 255, 255, 0.05) 100%)',
+            backdropFilter: 'blur(26px) saturate(190%)',
+            WebkitBackdropFilter: 'blur(26px) saturate(190%)',
+            border: '1px solid rgba(255, 255, 255, 0.18)',
+            boxShadow: '0 16px 40px -10px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.32)',
             overflow: 'hidden',
             minHeight: 0
           }}
@@ -1715,52 +1717,44 @@ export const EquationTabView: React.FC = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              padding: '7px 12px',
-              borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-              background: 'rgba(24, 24, 27, 0.6)',
+              padding: '8px 14px',
+              borderBottom: '1px solid rgba(255, 255, 255, 0.12)',
+              background: 'rgba(255, 255, 255, 0.04)',
               flexShrink: 0,
               gap: '10px'
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '12px', fontWeight: 600, color: '#f4f4f5' }}>
+              <span style={{ fontSize: '12.5px', fontWeight: 700, color: '#ffffff' }}>
                 Distribution & GST Calculation Grid
               </span>
-              <span
-                style={{
-                  fontSize: '10.5px',
-                  fontWeight: 600,
-                  background: 'rgba(255, 255, 255, 0.05)',
-                  color: '#94a3b8',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
-                  padding: '2px 7px',
-                  borderRadius: '4px'
-                }}
-              >
+              <span className="apple-liquid-counter-pill" style={{ padding: '2px 9px' }}>
                 {filteredResults.length} Distributed Rows
               </span>
             </div>
 
             <div style={{ position: 'relative' }}>
-              <Search size={12} style={{ position: 'absolute', left: '8px', top: '7px', color: '#71717a' }} />
+              <Search size={12} style={{ position: 'absolute', left: '10px', top: '8px', color: 'rgba(241, 245, 249, 0.78)', zIndex: 2 }} />
               <input
                 type="text"
-                placeholder="Filter party, item or amount..."
                 value={tableSearchQuery}
                 onChange={(e) => {
                   setTableSearchQuery(e.target.value);
                   setCurrentPage(1);
                 }}
                 style={{
-                  height: '26px',
+                  height: '28px',
                   width: '220px',
-                  background: 'rgba(0, 0, 0, 0.4)',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
-                  borderRadius: '5px',
-                  paddingLeft: '24px',
-                  paddingRight: '8px',
-                  fontSize: '11px',
-                  color: '#f4f4f5',
+                  background: 'rgba(255, 255, 255, 0.08)',
+                  backdropFilter: 'blur(14px)',
+                  WebkitBackdropFilter: 'blur(14px)',
+                  border: '1px solid rgba(255, 255, 255, 0.18)',
+                  borderRadius: '9999px',
+                  paddingLeft: '28px',
+                  paddingRight: '10px',
+                  fontSize: '11.5px',
+                  color: '#ffffff',
+                  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.22)',
                   outline: 'none'
                 }}
               />
@@ -1775,12 +1769,17 @@ export const EquationTabView: React.FC = () => {
           style={{
             flex: 1,
             minHeight: 0,
-            overflow: 'auto',
-            background: '#09090b',
+            overflow: 'hidden',
+            display: 'flex',
+            flexDirection: 'column',
+            background: 'transparent',
             outline: 'none'
           }}
         >
-          <Table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '11.5px' }}>
+          <Table
+            containerStyle={{ flex: 1, minHeight: 0, height: '100%', overflow: 'auto', background: 'transparent' }}
+            style={{ width: '100%', borderCollapse: 'collapse', fontSize: '11.5px' }}
+          >
             <TableHeader style={{ position: 'sticky', top: 0, zIndex: 10, background: '#18181b' }}>
               <TableRow style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.08)' }}>
                 <TableHead style={{ width: '36px', padding: '8px 6px', textAlign: 'center', color: '#94a3b8', fontSize: '10.5px', fontWeight: 600 }}>#</TableHead>
@@ -1825,22 +1824,13 @@ export const EquationTabView: React.FC = () => {
                         setSelectedRowId(r.id);
                         macAudio.playClick();
                       }}
+                      className={`apple-liquid-tr ${isSelected ? 'is-selected' : ''}`}
                       style={{
                         height: '31px',
-                        borderBottom: '1px solid rgba(255, 255, 255, 0.04)',
-                        background: isSelected
-                          ? 'rgba(56, 189, 248, 0.16)'
-                          : idx % 2 === 0
-                          ? 'rgba(24, 24, 27, 0.4)'
-                          : 'transparent',
-                        outline: isSelected ? '2px solid rgba(56, 189, 248, 0.75)' : 'none',
-                        outlineOffset: '-2px',
-                        boxShadow: isSelected ? 'inset 0 0 0 1px rgba(56, 189, 248, 0.3)' : 'none',
-                        cursor: 'pointer',
-                        transition: 'background 0.12s ease'
+                        cursor: 'pointer'
                       }}
                     >
-                      <td style={{ textAlign: 'center', color: '#52525b', fontSize: '11px', fontFamily: "'JetBrains Mono', monospace" }}>{globalIdx}</td>
+                      <td style={{ textAlign: 'center', color: '#ffffff', fontSize: '11px', fontWeight: 600, fontFamily: "'JetBrains Mono', monospace" }}>{globalIdx}</td>
 
                       {/* Party Name */}
                       <td style={{ padding: '4px 10px', fontWeight: 600, color: '#f4f4f5', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>

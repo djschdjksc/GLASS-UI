@@ -112,19 +112,19 @@ export const ShadcnDashboardView: React.FC<Props> = ({
 
   const isDark = themeMode === 'dark';
 
-  // Palette matching shadcn/ui (zinc-950 / zinc-900 / zinc-800 / zinc-100)
+  // Apple Liquid Glass Palette (iOS 26 / macOS Tahoe)
   const colors = {
-    bg: isDark ? '#09090b' : 'rgba(9, 9, 11, 0.75)',
-    card: isDark ? '#0c0a09' : 'rgba(18, 18, 24, 0.75)',
-    cardBorder: isDark ? '#27272a' : 'rgba(255, 255, 255, 0.12)',
-    foreground: '#f4f4f5',
-    muted: '#71717a',
-    mutedForeground: '#a1a1aa',
-    border: isDark ? '#27272a' : 'rgba(255, 255, 255, 0.12)',
-    accent: isDark ? '#27272a' : 'rgba(255, 255, 255, 0.08)',
-    primary: '#ffffff',
-    primaryForeground: '#09090b',
-    barFill: isDark ? '#f4f4f5' : '#ffffff',
+    bg: 'transparent',
+    card: 'linear-gradient(145deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 48%, rgba(255, 255, 255, 0.08) 100%)',
+    cardBorder: 'rgba(255, 255, 255, 0.22)',
+    foreground: '#ffffff',
+    muted: 'rgba(226, 232, 240, 0.72)',
+    mutedForeground: 'rgba(241, 245, 249, 0.85)',
+    border: 'rgba(255, 255, 255, 0.16)',
+    accent: 'rgba(255, 255, 255, 0.12)',
+    primary: 'linear-gradient(135deg, rgba(56, 189, 248, 0.5) 0%, rgba(10, 132, 255, 0.75) 100%)',
+    primaryForeground: '#ffffff',
+    barFill: 'rgba(255, 255, 255, 0.88)',
     barHover: '#38bdf8'
   };
 
@@ -321,6 +321,7 @@ export const ShadcnDashboardView: React.FC<Props> = ({
 
   return (
     <div
+      className="apple-liquid-dashboard"
       style={{
         flex: 1,
         display: 'flex',
@@ -331,7 +332,7 @@ export const ShadcnDashboardView: React.FC<Props> = ({
         overflowX: 'hidden',
         background: colors.bg,
         color: colors.foreground,
-        fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+        fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif'
       }}
     >
       {/* ========================================================================= */}
@@ -353,15 +354,16 @@ export const ShadcnDashboardView: React.FC<Props> = ({
           <div style={{ position: 'relative' }}>
             <button
               type="button"
+              className="apple-liquid-pill-btn"
               onClick={() => setIsTeamMenuOpen(!isTeamMenuOpen)}
               style={{
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px',
-                padding: '6px 10px',
-                borderRadius: '8px',
+                padding: '5px 12px 5px 6px',
+                borderRadius: '9999px',
                 border: `1px solid ${colors.border}`,
-                background: 'transparent',
+                background: 'rgba(255, 255, 255, 0.08)',
                 color: colors.foreground,
                 cursor: 'pointer',
                 fontSize: '13px',
@@ -369,17 +371,14 @@ export const ShadcnDashboardView: React.FC<Props> = ({
               }}
             >
               <div
+                className="apple-liquid-avatar"
                 style={{
-                  width: '20px',
-                  height: '20px',
-                  borderRadius: '50%',
-                  background: '#27272a',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center'
+                  width: '22px',
+                  height: '22px',
+                  background: 'linear-gradient(135deg, #0a84ff 0%, #5e5ce6 100%)'
                 }}
               >
-                <Building size={12} color="#f4f4f5" />
+                <Building size={12} color="#ffffff" />
               </div>
               <span>Aluminium ERP</span>
               <ChevronsUpDown size={13} color={colors.muted} />
@@ -572,20 +571,20 @@ export const ShadcnDashboardView: React.FC<Props> = ({
             {/* Download Button */}
             <button
               type="button"
+              className="apple-liquid-pill-btn"
               onClick={handleExportCSV}
               style={{
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px',
-                padding: '8px 16px',
-                borderRadius: '6px',
-                border: 'none',
+                padding: '8px 18px',
+                borderRadius: '9999px',
+                border: '1px solid rgba(186, 230, 253, 0.5)',
                 background: colors.primary,
                 color: colors.primaryForeground,
                 fontSize: '13px',
                 fontWeight: 600,
-                cursor: 'pointer',
-                boxShadow: '0 1px 2px rgba(0,0,0,0.2)'
+                cursor: 'pointer'
               }}
             >
               <Download size={14} />
@@ -595,17 +594,7 @@ export const ShadcnDashboardView: React.FC<Props> = ({
         </div>
 
         {/* Tab Switcher (Overview, Analytics, Reports, Notifications) */}
-        <div
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            background: isDark ? '#18181b' : 'rgba(0,0,0,0.3)',
-            padding: '3px',
-            borderRadius: '8px',
-            width: 'fit-content',
-            border: `1px solid ${colors.border}`
-          }}
-        >
+        <div className="apple-liquid-switcher" style={{ width: 'fit-content' }}>
           {[
             { id: 'overview', label: 'Overview' },
             { id: 'analytics', label: 'Analytics' },
@@ -621,18 +610,8 @@ export const ShadcnDashboardView: React.FC<Props> = ({
                   setActiveTab(tab.id as DashboardTab);
                   macAudio.playClick();
                 }}
-                style={{
-                  padding: '6px 16px',
-                  borderRadius: '6px',
-                  border: 'none',
-                  background: isActive ? (isDark ? '#09090b' : 'rgba(255,255,255,0.15)') : 'transparent',
-                  color: isActive ? colors.foreground : colors.mutedForeground,
-                  fontSize: '13px',
-                  fontWeight: isActive ? 600 : 500,
-                  cursor: 'pointer',
-                  transition: 'all 0.15s ease',
-                  boxShadow: isActive ? '0 1px 3px rgba(0,0,0,0.4)' : 'none'
-                }}
+                className={`apple-liquid-tab-btn ${isActive ? 'active' : ''}`}
+                style={{ height: '30px', padding: '0 16px', fontSize: '13px' }}
               >
                 {tab.label}
               </button>

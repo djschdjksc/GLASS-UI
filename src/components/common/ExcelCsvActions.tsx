@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   FileSpreadsheet,
   Download,
@@ -39,6 +40,7 @@ export interface ExcelCsvActionsProps<T = any> {
   compact?: boolean;
   buttonLabel?: string;
   style?: React.CSSProperties;
+  liquidGlass?: boolean;
   replaceModeTitle?: string;
   replaceModeDescription?: string;
   appendModeDescription?: string;
@@ -70,6 +72,7 @@ export function ExcelCsvActions<T = any>({
   compact = false,
   buttonLabel = 'Excel / CSV',
   style,
+  liquidGlass = false,
   replaceModeTitle,
   replaceModeDescription,
   appendModeDescription,
@@ -84,16 +87,40 @@ export function ExcelCsvActions<T = any>({
   const [isConfirming, setIsConfirming]       = useState(false);
 
   const menuRef      = useRef<HTMLDivElement>(null);
+  const dropdownRef  = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [menuPos, setMenuPos] = useState<{ top: number; right: number }>({ top: 0, right: 16 });
 
   useEffect(() => {
+    const updatePos = () => {
+      if (menuRef.current) {
+        const rect = menuRef.current.getBoundingClientRect();
+        setMenuPos({
+          top: rect.bottom + 8,
+          right: Math.max(8, window.innerWidth - rect.right),
+        });
+      }
+    };
     const handleClickOutside = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (
+        menuRef.current && !menuRef.current.contains(target) &&
+        (!dropdownRef.current || !dropdownRef.current.contains(target))
+      ) {
         setIsMenuOpen(false);
       }
     };
-    if (isMenuOpen) document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    if (isMenuOpen) {
+      updatePos();
+      document.addEventListener('mousedown', handleClickOutside);
+      window.addEventListener('resize', updatePos);
+      window.addEventListener('scroll', updatePos, true);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('resize', updatePos);
+      window.removeEventListener('scroll', updatePos, true);
+    };
   }, [isMenuOpen]);
 
   const handleExport = () => {
@@ -214,12 +241,35 @@ export function ExcelCsvActions<T = any>({
         onChange={handleFileChange}
       />
 
-      {/* Trigger button - shadcn outline variant */}
+      {/* Trigger button */}
       <Tooltip title={`${resolvedEntityName} (CSV / Excel Data Center)`} side="bottom">
         <button
           type="button"
           onClick={() => { macAudio.playHover(); setIsMenuOpen(p => !p); }}
-          style={{
+          style={liquidGlass ? {
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            padding: compact ? '4px 10px' : '5px 13px',
+            height: compact ? '26px' : '32px',
+            background: isMenuOpen
+              ? 'linear-gradient(145deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.12) 100%)'
+              : 'linear-gradient(145deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.06) 100%)',
+            backdropFilter: 'blur(20px) saturate(190%)',
+            WebkitBackdropFilter: 'blur(20px) saturate(190%)',
+            color: '#ffffff',
+            border: `1px solid ${isMenuOpen ? 'rgba(255, 255, 255, 0.42)' : 'rgba(255, 255, 255, 0.24)'}`,
+            borderRadius: '9999px',
+            boxShadow: '0 4px 14px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.36)',
+            textShadow: '0 1px 2px rgba(0, 0, 0, 0.4)',
+            fontSize: '12px',
+            fontWeight: 600,
+            cursor: 'pointer',
+            userSelect: 'none',
+            fontFamily: 'inherit',
+            transition: 'all 0.2s cubic-bezier(0.22, 1, 0.36, 1)',
+            whiteSpace: 'nowrap',
+          } : {
             display:      'inline-flex',
             alignItems:   'center',
             gap:          '5px',
@@ -238,78 +288,112 @@ export function ExcelCsvActions<T = any>({
             whiteSpace:   'nowrap',
           }}
           onMouseEnter={e => {
-            (e.currentTarget as HTMLButtonElement).style.background = Z.surface;
-            (e.currentTarget as HTMLButtonElement).style.borderColor = Z.muted;
+            if (liquidGlass) {
+              (e.currentTarget as HTMLButtonElement).style.background = 'linear-gradient(145deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.1) 100%)';
+              (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(255, 255, 255, 0.38)';
+            } else {
+              (e.currentTarget as HTMLButtonElement).style.background = Z.surface;
+              (e.currentTarget as HTMLButtonElement).style.borderColor = Z.muted;
+            }
           }}
           onMouseLeave={e => {
             if (!isMenuOpen) {
-              (e.currentTarget as HTMLButtonElement).style.background = 'transparent';
-              (e.currentTarget as HTMLButtonElement).style.borderColor = Z.border;
+              if (liquidGlass) {
+                (e.currentTarget as HTMLButtonElement).style.background = 'linear-gradient(145deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.06) 100%)';
+                (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(255, 255, 255, 0.24)';
+              } else {
+                (e.currentTarget as HTMLButtonElement).style.background = 'transparent';
+                (e.currentTarget as HTMLButtonElement).style.borderColor = Z.border;
+              }
             }
           }}
         >
-          <FileSpreadsheet size={13} color={Z.dim} />
+          <FileSpreadsheet size={13} color={liquidGlass ? '#ffffff' : Z.dim} />
           {!compact && <span>{buttonLabel}</span>}
           <ChevronDown
             size={11}
-            color={Z.ghost}
+            color={liquidGlass ? 'rgba(255, 255, 255, 0.85)' : Z.ghost}
             style={{ transform: isMenuOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s' }}
           />
         </button>
       </Tooltip>
 
-      {/* Dropdown menu */}
-      {isMenuOpen && (
-        <div style={{
-          position:      'absolute',
-          top:           'calc(100% + 4px)',
-          right:         0,
-          zIndex:        9999,
-          minWidth:      '200px',
-          background:    Z.bg,
-          border:        `1px solid ${Z.border}`,
-          borderRadius:  '8px',
-          padding:       '4px',
-          boxShadow:     '0 8px 24px rgba(0,0,0,0.55), 0 2px 6px rgba(0,0,0,0.25)',
-          display:       'flex',
-          flexDirection: 'column',
-          gap:           '1px',
-        }}>
+      {/* Dropdown menu — portaled to document.body so it always sits in front of all panels */}
+      {isMenuOpen && createPortal(
+        <div
+          ref={dropdownRef}
+          style={liquidGlass ? {
+            position: 'fixed',
+            top: `${menuPos.top}px`,
+            right: `${menuPos.right}px`,
+            zIndex: 99999,
+            minWidth: '230px',
+            background: 'linear-gradient(155deg, rgba(30, 41, 59, 0.72) 0%, rgba(15, 23, 42, 0.64) 50%, rgba(30, 41, 59, 0.68) 100%)',
+            backdropFilter: 'blur(34px) saturate(200%) brightness(1.1)',
+            WebkitBackdropFilter: 'blur(34px) saturate(200%) brightness(1.1)',
+            border: '1px solid rgba(255, 255, 255, 0.28)',
+            borderRadius: '18px',
+            padding: '6px',
+            boxShadow: '0 24px 56px rgba(0, 0, 0, 0.62), inset 0 1.5px 1px rgba(255, 255, 255, 0.48), inset 0 -1px 1px rgba(255, 255, 255, 0.12)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '2px',
+          } : {
+            position:      'fixed',
+            top:           `${menuPos.top}px`,
+            right:         `${menuPos.right}px`,
+            zIndex:        99999,
+            minWidth:      '200px',
+            background:    Z.bg,
+            border:        `1px solid ${Z.border}`,
+            borderRadius:  '8px',
+            padding:       '4px',
+            boxShadow:     '0 8px 24px rgba(0,0,0,0.55), 0 2px 6px rgba(0,0,0,0.25)',
+            display:       'flex',
+            flexDirection: 'column',
+            gap:           '1px',
+          }}
+        >
           <div style={{
-            padding:        '5px 8px 4px',
+            padding:        liquidGlass ? '6px 10px 5px' : '5px 8px 4px',
             fontSize:       '11px',
-            fontWeight:     500,
-            color:          Z.ghost,
+            fontWeight:     600,
+            color:          liquidGlass ? '#ffffff' : Z.ghost,
+            textShadow:     liquidGlass ? '0 1px 2px rgba(0,0,0,0.4)' : 'none',
             display:        'flex',
             alignItems:     'center',
             justifyContent: 'space-between',
           }}>
             <span>{resolvedEntityName}</span>
-            <span style={{ color: Z.subtle }}>{data.length} rows</span>
+            <span style={{ color: liquidGlass ? 'rgba(241, 245, 249, 0.85)' : Z.subtle }}>{data.length} rows</span>
           </div>
-          <div style={{ height: '1px', background: Z.border, margin: '1px 0 3px' }} />
+          <div style={{ height: '1px', background: liquidGlass ? 'rgba(255, 255, 255, 0.16)' : Z.border, margin: '2px 4px 4px' }} />
           <DropdownItem
-            icon={<Download size={14} color={Z.dim} />}
+            icon={<Download size={14} color={liquidGlass ? '#7dd3fc' : Z.dim} />}
             label="Export CSV"
             sub={`Download current ${data.length} records`}
             onClick={handleExport}
+            liquidGlass={liquidGlass}
           />
           {onImport && (
             <DropdownItem
-              icon={<Upload size={14} color={Z.dim} />}
+              icon={<Upload size={14} color={liquidGlass ? '#6ee7b7' : Z.dim} />}
               label="Import from CSV"
               sub="Upload a .csv file to add rows"
               onClick={handleTriggerUpload}
+              liquidGlass={liquidGlass}
             />
           )}
-          <div style={{ height: '1px', background: Z.border, margin: '3px 0' }} />
+          <div style={{ height: '1px', background: liquidGlass ? 'rgba(255, 255, 255, 0.16)' : Z.border, margin: '3px 4px' }} />
           <DropdownItem
-            icon={<FileDown size={14} color={Z.dim} />}
+            icon={<FileDown size={14} color={liquidGlass ? '#c4b5fd' : Z.dim} />}
             label="Download Template"
             sub="Ready-to-fill sample with headers"
             onClick={handleDownloadTemplate}
+            liquidGlass={liquidGlass}
           />
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* Import confirmation dialog */}
@@ -518,14 +602,24 @@ export function ExcelCsvActions<T = any>({
 }
 
 function DropdownItem({
-  icon, label, sub, onClick,
-}: { icon: React.ReactNode; label: string; sub: string; onClick: () => void }) {
+  icon, label, sub, onClick, liquidGlass = false,
+}: { icon: React.ReactNode; label: string; sub: string; onClick: () => void; liquidGlass?: boolean }) {
   const [hovered, setHovered] = useState(false);
   return (
     <button
       type="button"
       onClick={onClick}
-      style={{
+      style={liquidGlass ? {
+        display: 'flex', alignItems: 'center', gap: '10px',
+        width: '100%', padding: '8px 10px',
+        background: hovered ? 'rgba(255, 255, 255, 0.16)' : 'transparent',
+        border: hovered ? '1px solid rgba(255, 255, 255, 0.24)' : '1px solid transparent',
+        borderRadius: '11px',
+        boxShadow: hovered ? 'inset 0 1px 0 rgba(255, 255, 255, 0.32)' : 'none',
+        color: '#ffffff', fontSize: '13px', fontWeight: 500,
+        cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit',
+        transition: 'all 0.15s cubic-bezier(0.22, 1, 0.36, 1)',
+      } : {
         display: 'flex', alignItems: 'center', gap: '8px',
         width: '100%', padding: '6px 8px',
         background: hovered ? Z.surface : 'transparent',
@@ -539,8 +633,18 @@ function DropdownItem({
     >
       <span style={{ flexShrink: 0, display: 'flex', alignItems: 'center' }}>{icon}</span>
       <span style={{ display: 'flex', flexDirection: 'column' }}>
-        <span style={{ fontSize: '13px', color: Z.fgStrong, lineHeight: 1.3 }}>{label}</span>
-        <span style={{ fontSize: '11px', color: Z.ghost, lineHeight: 1.4 }}>{sub}</span>
+        <span style={{
+          fontSize: '13px',
+          fontWeight: liquidGlass ? 600 : 400,
+          color: liquidGlass ? '#ffffff' : Z.fgStrong,
+          textShadow: liquidGlass ? '0 1px 2px rgba(0, 0, 0, 0.4)' : 'none',
+          lineHeight: 1.3
+        }}>{label}</span>
+        <span style={{
+          fontSize: '11px',
+          color: liquidGlass ? 'rgba(241, 245, 249, 0.82)' : Z.ghost,
+          lineHeight: 1.4
+        }}>{sub}</span>
       </span>
     </button>
   );

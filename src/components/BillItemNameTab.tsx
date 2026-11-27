@@ -655,11 +655,9 @@ export const BillItemNameTab: React.FC<BillItemNameTabProps> = ({
                 <TableCell style={{ textAlign: 'center', padding: '2px 4px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
                     {isEditing ? (
-                      <ShadcnButton
+                      <button
                         type="button"
-                        variant="default"
-                        size="sm"
-                        style={{ height: '22px', fontSize: '10px', padding: '0 6px', gap: '3px' }}
+                        className="apple-liquid-action-save"
                         onClick={e => {
                           e.stopPropagation();
                           macAudio.playSuccess();
@@ -668,31 +666,11 @@ export const BillItemNameTab: React.FC<BillItemNameTabProps> = ({
                         title="Save Row"
                       >
                         <Check size={11} /> Save
-                      </ShadcnButton>
+                      </button>
                     ) : (
                       <button
                         type="button"
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          width: '24px',
-                          height: '24px',
-                          borderRadius: '4px',
-                          background: 'transparent',
-                          color: '#71717a',
-                          border: '1px solid transparent',
-                          cursor: 'pointer',
-                          transition: 'all 0.12s ease'
-                        }}
-                        onMouseEnter={e => {
-                          (e.currentTarget as HTMLButtonElement).style.color = '#ef4444';
-                          (e.currentTarget as HTMLButtonElement).style.borderColor = '#3f3f46';
-                        }}
-                        onMouseLeave={e => {
-                          (e.currentTarget as HTMLButtonElement).style.color = '#71717a';
-                          (e.currentTarget as HTMLButtonElement).style.borderColor = 'transparent';
-                        }}
+                        className="apple-liquid-action-icon is-danger"
                         onClick={e => {
                           e.stopPropagation();
                           promptDeleteRow(m, originalIndex);

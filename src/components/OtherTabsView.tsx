@@ -2131,37 +2131,24 @@ export const OtherTabsView: React.FC<Props> = ({
       {/* ========================================================================= */}
       {activeTab === 'F5' && (
         <div
+          className="apple-liquid-panel"
           style={{
             flex: 1,
             display: 'flex',
             flexDirection: 'column',
             minHeight: 0,
-            borderRadius: '8px',
-            border: '1px solid #27272a',
-            background: '#09090b',
             overflow: 'hidden'
           }}
           onPaste={handleBulkPartyPaste}
         >
-          {/* Search & Action Bar — clean shadcn zinc */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '10px',
-              padding: '8px 12px',
-              background: '#18181b',
-              borderBottom: '1px solid #27272a',
-              flexShrink: 0
-            }}
-          >
+          {/* Search & Action Bar — Apple Liquid Glass */}
+          <div className="apple-liquid-toolbar">
             {/* Search Input */}
             <div style={{ position: 'relative', display: 'flex', alignItems: 'center', flex: 1, maxWidth: '300px' }}>
-              <Search size={13} style={{ position: 'absolute', left: '10px', color: '#71717a', pointerEvents: 'none' }} />
+              <Search size={13} style={{ position: 'absolute', left: '11px', color: 'rgba(226, 232, 240, 0.72)', pointerEvents: 'none', zIndex: 2 }} />
               <ShadcnInput
                 type="text"
-                placeholder="Search party, phone, city..."
+                className="apple-liquid-search-input"
                 value={partySearchQuery}
                 onChange={(e) => {
                   const v = e.target.value;
@@ -2169,75 +2156,36 @@ export const OtherTabsView: React.FC<Props> = ({
                   setPartySearchQuery(formatted);
                   setPartyCurrentPage(1);
                 }}
-                style={{ width: '100%', height: '32px', paddingLeft: '30px', fontSize: '12px', textTransform: 'capitalize' }}
               />
             </div>
 
             {/* Right Actions */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               {/* Total counter badge */}
-              <span style={{ fontSize: '12px', color: '#71717a', padding: '0 4px', whiteSpace: 'nowrap' }}>
+              <span className="apple-liquid-counter-pill">
                 {filteredParties.length === parties.length
                   ? `${parties.length.toLocaleString('en-IN')} Parties`
                   : `${filteredParties.length.toLocaleString('en-IN')} / ${parties.length.toLocaleString('en-IN')}`}
               </span>
 
               {/* View Mode Switcher: Cards vs Table */}
-              <div
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  background: '#09090b',
-                  border: '1px solid #27272a',
-                  borderRadius: '6px',
-                  padding: '2px',
-                  gap: '2px'
-                }}
-              >
-                <Tooltip title="Standard Table View" side="bottom">
+              <div className="apple-liquid-switcher">
+                <Tooltip title="Apple Liquid Glass Table View" side="bottom">
                   <button
                     type="button"
                     onClick={() => handleTogglePartyViewMode('table')}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      height: '24px',
-                      padding: '0 8px',
-                      fontSize: '11px',
-                      fontWeight: partyViewMode === 'table' ? 600 : 500,
-                      borderRadius: '4px',
-                      border: 'none',
-                      cursor: 'pointer',
-                      background: partyViewMode === 'table' ? '#18181b' : 'transparent',
-                      color: partyViewMode === 'table' ? '#f4f4f5' : '#71717a',
-                      transition: 'all 0.12s ease'
-                    }}
+                    className={`apple-liquid-tab-btn ${partyViewMode === 'table' ? 'active' : ''}`}
                   >
                     <List size={12} />
                     <span>Table</span>
                   </button>
                 </Tooltip>
 
-                <Tooltip title="Cards View" side="bottom">
+                <Tooltip title="Apple Liquid Glass Cards View" side="bottom">
                   <button
                     type="button"
                     onClick={() => handleTogglePartyViewMode('cards')}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      height: '24px',
-                      padding: '0 8px',
-                      fontSize: '11px',
-                      fontWeight: partyViewMode === 'cards' ? 600 : 500,
-                      borderRadius: '4px',
-                      border: 'none',
-                      cursor: 'pointer',
-                      background: partyViewMode === 'cards' ? '#18181b' : 'transparent',
-                      color: partyViewMode === 'cards' ? '#f4f4f5' : '#71717a',
-                      transition: 'all 0.12s ease'
-                    }}
+                    className={`apple-liquid-tab-btn ${partyViewMode === 'cards' ? 'active' : ''}`}
                   >
                     <Grid size={12} />
                     <span>Cards</span>
@@ -2252,6 +2200,7 @@ export const OtherTabsView: React.FC<Props> = ({
                 data={filteredParties}
                 columns={partyCsvColumns}
                 onImport={handleImportParties}
+                liquidGlass
               />
 
               {/* New Party Button */}
@@ -2260,11 +2209,23 @@ export const OtherTabsView: React.FC<Props> = ({
                   type="button"
                   variant="default"
                   size="sm"
+                  className="apple-liquid-pill-btn"
                   onClick={() => {
                     macAudio.playClick();
                     handleStartNewParty();
                   }}
-                  style={{ height: '32px', fontSize: '12px', fontWeight: 600, gap: '5px', whiteSpace: 'nowrap' }}
+                  style={{
+                    height: '32px',
+                    padding: '0 14px',
+                    borderRadius: '9999px',
+                    background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.48) 0%, rgba(10, 132, 255, 0.72) 100%)',
+                    border: '1px solid rgba(186, 230, 253, 0.5)',
+                    color: '#ffffff',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    gap: '5px',
+                    whiteSpace: 'nowrap'
+                  }}
                 >
                   <Plus size={13} /> Add Party Row
                 </ShadcnButton>
@@ -2273,235 +2234,212 @@ export const OtherTabsView: React.FC<Props> = ({
           </div>
 
 
-          {/* Table / iPhone Cards View Area */}
+          {/* Table / Apple Liquid Glass Cards View Area */}
           <div style={{ flex: 1, minHeight: 0, overflow: 'auto', borderRadius: '4px' }}>
             {partyViewMode === 'cards' ? (
-              /* ===== iPHONE CARD DECK GRID VIEW ===== */
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-                gap: '12px',
-                padding: '4px 2px 14px 2px'
-              }}>
-                {paginatedParties.length === 0 ? (
-                  <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '40px 10px', color: '#94a3b8', fontSize: '13px' }}>
-                    No parties match "{partySearchQuery}". Click "Add Party Row" or paste Excel rows (Ctrl+V).
-                  </div>
-                ) : (
-                  paginatedParties.map((p, idx) => {
-                    const pNameKey = (p.name || '').trim().toLowerCase();
-                    const stat = partyBillStats[pNameKey] || { count: 0, total: 0 };
-                    const isSelected = selectedPartyId === p.id;
-                    const bal = Number(p.balance || 0);
+              /* ===== APPLE LIQUID GLASS CARDS VIEW ===== */
+              <div className="apple-liquid-stage" style={{ minHeight: '100%' }}>
+                <div className="apple-liquid-stage-orbs" />
+                <div style={{
+                  position: 'relative',
+                  zIndex: 1,
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+                  gap: '14px',
+                  padding: '4px 2px 14px 2px'
+                }}>
+                  {paginatedParties.length === 0 ? (
+                    <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '40px 10px', color: '#94a3b8', fontSize: '13px' }}>
+                      No parties match "{partySearchQuery}". Click "Add Party Row" or paste Excel rows (Ctrl+V).
+                    </div>
+                  ) : (
+                    paginatedParties.map((p, idx) => {
+                      const pNameKey = (p.name || '').trim().toLowerCase();
+                      const stat = partyBillStats[pNameKey] || { count: 0, total: 0 };
+                      const isSelected = selectedPartyId === p.id;
+                      const bal = Number(p.balance || 0);
 
-                    const initials = (p.name || 'P')
-                      .split(' ')
-                      .filter(Boolean)
-                      .slice(0, 2)
-                      .map(w => w[0].toUpperCase())
-                      .join('');
+                      const initials = (p.name || 'P')
+                        .split(' ')
+                        .filter(Boolean)
+                        .slice(0, 2)
+                        .map(w => w[0].toUpperCase())
+                        .join('');
 
-                    // Consistent avatar color gradient based on name hash
-                    const colors = [
-                      'linear-gradient(135deg, #0a84ff 0%, #0066cc 100%)',
-                      'linear-gradient(135deg, #bf5af2 0%, #893dc7 100%)',
-                      'linear-gradient(135deg, #30d158 0%, #20993e 100%)',
-                      'linear-gradient(135deg, #ff9f0a 0%, #d97706 100%)',
-                      'linear-gradient(135deg, #ff375f 0%, #d6244a 100%)',
-                      'linear-gradient(135deg, #64d2ff 0%, #0284c7 100%)'
-                    ];
-                    const colorIdx = (p.name || '').split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0) % colors.length;
+                      // Consistent avatar color gradient based on name hash
+                      const colors = [
+                        'linear-gradient(135deg, #0a84ff 0%, #0066cc 100%)',
+                        'linear-gradient(135deg, #bf5af2 0%, #893dc7 100%)',
+                        'linear-gradient(135deg, #30d158 0%, #20993e 100%)',
+                        'linear-gradient(135deg, #ff9f0a 0%, #d97706 100%)',
+                        'linear-gradient(135deg, #ff375f 0%, #d6244a 100%)',
+                        'linear-gradient(135deg, #64d2ff 0%, #0284c7 100%)'
+                      ];
+                      const colorIdx = (p.name || '').split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0) % colors.length;
 
-                    return (
-                      <div
-                        key={p.id || idx}
-                        className="glass-panel"
-                        style={{
-                          background: isSelected ? 'rgba(30, 41, 68, 0.85)' : 'rgba(24, 27, 40, 0.75)',
-                          backdropFilter: 'blur(20px)',
-                          WebkitBackdropFilter: 'blur(20px)',
-                          borderRadius: '16px',
-                          border: isSelected ? '1.5px solid rgba(56, 189, 248, 0.7)' : '1px solid rgba(255, 255, 255, 0.1)',
-                          boxShadow: isSelected
-                            ? '0 12px 30px rgba(0, 100, 255, 0.35), inset 0 0 12px rgba(56, 189, 248, 0.15)'
-                            : '0 8px 24px rgba(0, 0, 0, 0.45)',
-                          padding: '14px 15px',
-                          display: 'flex',
-                          flexDirection: 'column',
-                          gap: '10px',
-                          cursor: 'pointer',
-                          transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
-                          position: 'relative'
-                        }}
-                        onClick={() => {
-                          macAudio.playClick();
-                          setSelectedPartyId(p.id);
-                        }}
-                        onDoubleClick={() => handleOpenPartyStack(p)}
-                      >
-                        {/* Top: Avatar, Name & Stack Open Button */}
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '11px' }}>
+                      return (
+                        <div
+                          key={p.id || idx}
+                          className={`apple-liquid-card ${isSelected ? 'is-selected' : ''}`}
+                          onMouseMove={(e) => {
+                            const rect = e.currentTarget.getBoundingClientRect();
+                            e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+                            e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+                          }}
+                          onClick={() => {
+                            macAudio.playClick();
+                            setSelectedPartyId(p.id);
+                          }}
+                          onDoubleClick={() => handleOpenPartyStack(p)}
+                        >
+                          {/* Top: Liquid Glass Avatar & Name */}
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                            <div
+                              className="apple-liquid-avatar"
+                              style={{ background: colors[colorIdx] }}
+                            >
+                              {initials}
+                            </div>
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                              <div style={{
+                                fontSize: '14.5px',
+                                fontWeight: 700,
+                                color: '#ffffff',
+                                whiteSpace: 'nowrap',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                letterSpacing: '-0.015em',
+                                textShadow: '0 1px 2px rgba(0, 0, 0, 0.35)'
+                              }}>
+                                {p.name}
+                              </div>
+                              <div style={{
+                                fontSize: '11.5px',
+                                color: 'rgba(226, 232, 240, 0.72)',
+                                whiteSpace: 'nowrap',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                marginTop: '1px'
+                              }}>
+                                {p.station || p.city || 'No Station'} {p.district ? `• ${p.district}` : ''}
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Mid Info Well: Phone & Bills */}
+                          <div className="apple-liquid-well">
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#e2e8f0' }}>
+                              <Phone size={12} color="#7dd3fc" />
+                              <span>{p.phone || 'No Phone'}</span>
+                            </div>
+                            <div style={{
+                              background: stat.count > 0 ? 'rgba(56, 189, 248, 0.22)' : 'rgba(255, 255, 255, 0.08)',
+                              color: stat.count > 0 ? '#bae6fd' : '#94a3b8',
+                              border: stat.count > 0 ? '1px solid rgba(125, 211, 252, 0.35)' : '1px solid rgba(255, 255, 255, 0.1)',
+                              padding: '2px 8px',
+                              borderRadius: '9999px',
+                              fontWeight: 700,
+                              fontSize: '10px',
+                              boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.25)'
+                            }}>
+                              {stat.count} Bills
+                            </div>
+                          </div>
+
+                          {/* Bottom Row: Balance & Liquid Pill Actions */}
                           <div style={{
-                            width: '42px',
-                            height: '42px',
-                            borderRadius: '50%',
-                            background: colors[colorIdx],
-                            color: '#ffffff',
-                            fontWeight: 700,
-                            fontSize: '15px',
                             display: 'flex',
                             alignItems: 'center',
-                            justifyContent: 'center',
-                            flexShrink: 0,
-                            boxShadow: '0 4px 14px rgba(0, 0, 0, 0.4)',
-                            border: '1.5px solid rgba(255, 255, 255, 0.2)'
+                            justifyContent: 'space-between',
+                            paddingTop: '6px',
+                            borderTop: '1px solid rgba(255, 255, 255, 0.1)'
                           }}>
-                            {initials}
-                          </div>
-                          <div style={{ flex: 1, minWidth: 0 }}>
-                            <div style={{
-                              fontSize: '14.5px',
-                              fontWeight: 700,
-                              color: '#ffffff',
-                              whiteSpace: 'nowrap',
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              letterSpacing: '-0.01em'
-                            }}>
-                              {p.name}
+                            <div>
+                              <div style={{ fontSize: '9.5px', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'rgba(203, 213, 225, 0.65)', fontWeight: 600 }}>Balance</div>
+                              <div style={{
+                                fontSize: '15.5px',
+                                fontWeight: 700,
+                                letterSpacing: '-0.01em',
+                                color: bal > 0 ? '#6ee7b7' : bal < 0 ? '#fda4af' : '#e2e8f0',
+                                textShadow: '0 1px 4px rgba(0, 0, 0, 0.35)'
+                              }}>
+                                ₹{bal.toLocaleString('en-IN')}
+                              </div>
                             </div>
-                            <div style={{
-                              fontSize: '11.5px',
-                              color: '#94a3b8',
-                              whiteSpace: 'nowrap',
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              marginTop: '1px'
-                            }}>
-                              {p.station || p.city || 'No Station'} {p.district ? `• ${p.district}` : ''}
-                            </div>
-                          </div>
-                        </div>
 
-
-                        {/* Mid Info Row: Phone & GSTIN/Bills */}
-                        <div style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          background: 'rgba(255, 255, 255, 0.04)',
-                          padding: '6px 10px',
-                          borderRadius: '8px',
-                          fontSize: '11px',
-                          border: '1px solid rgba(255, 255, 255, 0.05)'
-                        }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#cbd5e1' }}>
-                            <Phone size={12} color="#38bdf8" />
-                            <span>{p.phone || 'No Phone'}</span>
-                          </div>
-                          <div style={{
-                            background: stat.count > 0 ? 'rgba(56, 189, 248, 0.15)' : 'rgba(255, 255, 255, 0.06)',
-                            color: stat.count > 0 ? '#38bdf8' : '#64748b',
-                            padding: '1px 7px',
-                            borderRadius: '9999px',
-                            fontWeight: 700,
-                            fontSize: '10px'
-                          }}>
-                            {stat.count} Bills
-                          </div>
-                        </div>
-
-                        {/* Bottom Row: Balance & Action Chips */}
-                        <div style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          paddingTop: '4px',
-                          borderTop: '1px solid rgba(255, 255, 255, 0.06)'
-                        }}>
-                          <div>
-                            <div style={{ fontSize: '9.5px', textTransform: 'uppercase', color: '#64748b', fontWeight: 600 }}>Balance</div>
-                            <div style={{
-                              fontSize: '15px',
-                              fontWeight: 700,
-                              color: bal > 0 ? '#34d399' : bal < 0 ? '#ff375f' : '#cbd5e1'
-                            }}>
-                              ₹{bal.toLocaleString('en-IN')}
-                            </div>
-                          </div>
-
-                          {/* Quick Actions in Card */}
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                            {p.phone && (
-                              <Tooltip title="Send WhatsApp Message" side="bottom">
-                                <a
-                                  href={`https://wa.me/${p.phone.replace(/[^0-9]/g, '')}`}
-                                  target="_blank"
-                                  rel="noreferrer"
+                            {/* Quick Actions in Card */}
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                              {p.phone && (
+                                <Tooltip title="Send WhatsApp Message" side="bottom">
+                                  <a
+                                    href={`https://wa.me/${p.phone.replace(/[^0-9]/g, '')}`}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="apple-liquid-pill-btn"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      macAudio.playClick();
+                                    }}
+                                    style={{
+                                      padding: '5px 10px',
+                                      background: 'rgba(52, 211, 153, 0.18)',
+                                      border: '1px solid rgba(110, 231, 183, 0.42)',
+                                      color: '#6ee7b7',
+                                      fontSize: '10.5px',
+                                      fontWeight: 600,
+                                      textDecoration: 'none',
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      gap: '3px'
+                                    }}
+                                  >
+                                    <MessageCircle size={11} />
+                                    <span>WA</span>
+                                  </a>
+                                </Tooltip>
+                              )}
+                              <Tooltip title="Create Sale Bill for this Party (F1)" side="bottom">
+                                <button
+                                  type="button"
+                                  className="apple-liquid-pill-btn"
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    macAudio.playClick();
+                                    macAudio.playSuccess();
+                                    if (onSelectPartyForBill) {
+                                      onSelectPartyForBill(p.name);
+                                    }
                                   }}
                                   style={{
-                                    padding: '4px 8px',
-                                    borderRadius: '6px',
-                                    background: 'rgba(52, 211, 153, 0.12)',
-                                    border: '1px solid rgba(52, 211, 153, 0.3)',
-                                    color: '#34d399',
+                                    padding: '5px 11px',
+                                    background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.45) 0%, rgba(10, 132, 255, 0.65) 100%)',
+                                    border: '1px solid rgba(186, 230, 253, 0.5)',
+                                    color: '#ffffff',
                                     fontSize: '10.5px',
                                     fontWeight: 600,
-                                    textDecoration: 'none',
                                     display: 'flex',
                                     alignItems: 'center',
-                                    gap: '3px'
+                                    gap: '3px',
+                                    cursor: 'pointer'
                                   }}
                                 >
-                                  <MessageCircle size={11} />
-                                  <span>WA</span>
-                                </a>
+                                  <Plus size={11} />
+                                  <span>Bill</span>
+                                </button>
                               </Tooltip>
-                            )}
-                            <Tooltip title="Create Sale Bill for this Party (F1)" side="bottom">
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  macAudio.playSuccess();
-                                  if (onSelectPartyForBill) {
-                                    onSelectPartyForBill(p.name);
-                                  }
-                                }}
-                                style={{
-                                  padding: '4px 9px',
-                                  borderRadius: '6px',
-                                  background: 'linear-gradient(135deg, #0a84ff 0%, #0066cc 100%)',
-                                  border: '1px solid rgba(10, 132, 255, 0.5)',
-                                  color: '#ffffff',
-                                  fontSize: '10.5px',
-                                  fontWeight: 600,
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  gap: '3px',
-                                  cursor: 'pointer'
-                                }}
-                              >
-                                <Plus size={11} />
-                                <span>Bill</span>
-                              </button>
-                            </Tooltip>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    );
-                  })
-                )}
+                      );
+                    })
+                  )}
+                </div>
               </div>
             ) : (
-              /* ===== CLASSIC TABLE VIEW — PURE SHADCN DARK ZINC ===== */
-              <div style={{ flex: 1, minHeight: 0, overflow: 'auto' }}>
-                <Table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
-                  <TableHeader style={{ position: 'sticky', top: 0, zIndex: 10, background: '#18181b' }}>
-                    <TableRow style={{ borderBottom: '1px solid #27272a' }}>
+              /* ===== APPLE LIQUID GLASS TABLE VIEW ===== */
+              <div className="apple-liquid-table-wrap">
+                <Table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', background: 'transparent' }}>
+                  <TableHeader className="apple-liquid-thead">
+                    <TableRow style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.14)', background: 'transparent' }}>
                       <TableHead style={{ width: `${tableCols.f5Parties.index}px`, padding: '8px 8px', textAlign: 'center', color: '#a1a1aa', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', position: 'relative', userSelect: 'none' }}>
                         #
                         <div className="th-resizer" onMouseDown={(e) => startResizeCol('f5Parties', 'index', e)} title="Drag to resize" />
@@ -2561,14 +2499,17 @@ export const OtherTabsView: React.FC<Props> = ({
 
                         const cellInputStyle: React.CSSProperties = {
                           width: '100%',
-                          background: '#18181b',
-                          border: '1px solid #38bdf8',
+                          background: 'rgba(255, 255, 255, 0.1)',
+                          backdropFilter: 'blur(12px)',
+                          WebkitBackdropFilter: 'blur(12px)',
+                          border: '1px solid rgba(125, 211, 252, 0.65)',
                           outline: 'none',
-                          color: '#f4f4f5',
+                          color: '#ffffff',
                           fontSize: '12px',
-                          padding: '3px 8px',
-                          fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-                          borderRadius: '4px',
+                          padding: '4px 9px',
+                          fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif',
+                          borderRadius: '8px',
+                          boxShadow: '0 0 12px rgba(56, 189, 248, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.28)',
                           fontWeight: 500
                         };
 
@@ -2576,9 +2517,9 @@ export const OtherTabsView: React.FC<Props> = ({
                           padding: '4px 10px',
                           display: 'block',
                           userSelect: 'text',
-                          color: '#f4f4f5',
+                          color: '#f1f5f9',
                           fontSize: '12px',
-                          fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+                          fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif',
                           whiteSpace: 'nowrap',
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
@@ -2592,22 +2533,15 @@ export const OtherTabsView: React.FC<Props> = ({
                             id={`party-row-${p.id}`}
                             isSelected={isSelected}
                             tabIndex={isSelected ? 0 : -1}
+                            className={`apple-liquid-tr ${isSelected ? 'is-selected' : ''}`}
                             style={{
                               height: `${activeRowHeight}px`,
-                              borderBottom: '1px solid #27272a',
-                              background: isSelected
-                                ? 'rgba(56, 189, 248, 0.16)'
-                                : (idx % 2 === 0 ? 'rgba(24, 24, 27, 0.4)' : 'transparent'),
-                              outline: isSelected ? '2px solid rgba(56, 189, 248, 0.75)' : 'none',
-                              outlineOffset: '-2px',
-                              boxShadow: isSelected ? 'inset 0 0 0 1px rgba(56, 189, 248, 0.3)' : 'none',
-                              cursor: 'pointer',
-                              transition: 'background 0.1s ease'
+                              cursor: 'pointer'
                             }}
                             onClick={() => setSelectedPartyId(p.id)}
                             onDoubleClick={() => startInlineEdit(p, 'name')}
                           >
-                            <TableCell style={{ textAlign: 'center', color: '#52525b', fontSize: '11px', userSelect: 'none', padding: '4px 6px', position: 'relative' }}>
+                            <TableCell style={{ textAlign: 'center', color: '#ffffff', fontSize: '11px', fontWeight: 600, userSelect: 'none', padding: '4px 6px', position: 'relative' }}>
                               {globalIdx}
                               <div className="row-resizer" onMouseDown={handleRowResizeMouseDown} title="Drag to resize row height" />
                             </TableCell>
@@ -2728,11 +2662,20 @@ export const OtherTabsView: React.FC<Props> = ({
                             </TableCell>
                             <TableCell style={{ textAlign: 'center', padding: '4px 6px' }}>
                               {stat.count > 0 ? (
-                                <span style={{ background: '#27272a', border: '1px solid #3f3f46', color: '#f4f4f5', padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 500 }}>
+                                <span style={{
+                                  background: 'rgba(56, 189, 248, 0.2)',
+                                  border: '1px solid rgba(125, 211, 252, 0.35)',
+                                  color: '#bae6fd',
+                                  padding: '2px 9px',
+                                  borderRadius: '9999px',
+                                  fontSize: '11px',
+                                  fontWeight: 600,
+                                  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.25)'
+                                }}>
                                   {stat.count}
                                 </span>
                               ) : (
-                                <span style={{ color: '#52525b', fontSize: '11px' }}>0</span>
+                                <span style={{ color: 'rgba(148, 163, 184, 0.55)', fontSize: '11px' }}>0</span>
                               )}
                             </TableCell>
                             <TableCell style={{ padding: '2px 4px', textAlign: 'right' }}>
@@ -2750,7 +2693,12 @@ export const OtherTabsView: React.FC<Props> = ({
                                 />
                               ) : (
                                 <span
-                                  style={{ ...cellTextStyle, textAlign: 'right', fontWeight: 600, color: (p.balance || 0) < 0 ? '#ef4444' : '#f4f4f5' }}
+                                  style={{
+                                    ...cellTextStyle,
+                                    textAlign: 'right',
+                                    fontWeight: 600,
+                                    color: (p.balance || 0) > 0 ? '#6ee7b7' : (p.balance || 0) < 0 ? '#fda4af' : '#f1f5f9'
+                                  }}
                                   onDoubleClick={() => startInlineEdit(p, 'balance')}
                                 >
                                   {(p.balance !== undefined ? p.balance : 0).toLocaleString('en-IN')}
@@ -2758,17 +2706,19 @@ export const OtherTabsView: React.FC<Props> = ({
                               )}
                             </TableCell>
                             <TableCell style={{ textAlign: 'center', padding: '2px 6px' }}>
-                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px' }}>
                                 {isEditing ? (
                                   <>
                                     <Tooltip title="Save Party (Enter)" side="bottom">
                                       <button
                                         type="button"
+                                        className="apple-liquid-pill-btn"
                                         style={{
                                           display: 'inline-flex', alignItems: 'center', gap: '4px',
-                                          padding: '2px 10px', height: '24px', borderRadius: '4px',
-                                          background: '#38bdf8', color: '#09090b',
-                                          border: 'none', fontSize: '11px', fontWeight: 600,
+                                          padding: '2px 10px', height: '24px',
+                                          background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.55) 0%, rgba(10, 132, 255, 0.78) 100%)',
+                                          color: '#ffffff',
+                                          border: '1px solid rgba(186, 230, 253, 0.5)', fontSize: '11px', fontWeight: 600,
                                           cursor: 'pointer'
                                         }}
                                         onClick={(e) => {
@@ -2782,11 +2732,12 @@ export const OtherTabsView: React.FC<Props> = ({
                                     <Tooltip title="Cancel Edit (Esc)" side="bottom">
                                       <button
                                         type="button"
+                                        className="apple-liquid-pill-btn"
                                         style={{
                                           display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                                          width: '24px', height: '24px', borderRadius: '4px',
-                                          background: '#27272a', color: '#a1a1aa',
-                                          border: '1px solid #3f3f46', cursor: 'pointer'
+                                          width: '24px', height: '24px',
+                                          background: 'rgba(255, 255, 255, 0.1)', color: '#e2e8f0',
+                                          border: '1px solid rgba(255, 255, 255, 0.2)', cursor: 'pointer'
                                         }}
                                         onClick={(e) => {
                                           e.stopPropagation();
@@ -2801,15 +2752,13 @@ export const OtherTabsView: React.FC<Props> = ({
                                   <Tooltip title="Edit Party Details (Enter)" side="bottom">
                                     <button
                                       type="button"
+                                      className="apple-liquid-pill-btn"
                                       style={{
                                         display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                                        width: '24px', height: '24px', borderRadius: '4px',
-                                        background: 'transparent', color: '#a1a1aa',
-                                        border: '1px solid transparent', cursor: 'pointer',
-                                        transition: 'all 0.12s ease'
+                                        width: '26px', height: '24px',
+                                        background: 'rgba(255, 255, 255, 0.06)', color: 'rgba(226, 232, 240, 0.8)',
+                                        border: '1px solid rgba(255, 255, 255, 0.14)', cursor: 'pointer'
                                       }}
-                                      onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = '#3f3f46'; (e.currentTarget as HTMLButtonElement).style.color = '#f4f4f5'; }}
-                                      onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'transparent'; (e.currentTarget as HTMLButtonElement).style.color = '#a1a1aa'; }}
                                       onClick={(e) => {
                                         e.stopPropagation();
                                         startInlineEdit(p, 'name');
@@ -2832,41 +2781,43 @@ export const OtherTabsView: React.FC<Props> = ({
             )}
           </div>
 
-          {/* Shadcn Pagination Footer */}
-          <ShadcnPagination
-            idPrefix="parties-pagination"
-            totalCount={filteredParties.length}
-            pageSize={PARTIES_PER_PAGE}
-            currentPage={partyCurrentPage}
-            onPageChange={(newPage, targetRow) => {
-              setPartyCurrentPage(newPage);
-              setTimeout(() => {
-                const nextList = filteredParties.slice((newPage - 1) * PARTIES_PER_PAGE, newPage * PARTIES_PER_PAGE);
-                if (nextList.length > 0) {
-                  const targetIdx = targetRow === 'last' ? nextList.length - 1 : 0;
-                  setSelectedPartyId(nextList[targetIdx].id);
-                  const el = partyRowRefs.current[nextList[targetIdx].id] || document.getElementById(`party-row-${nextList[targetIdx].id}`);
-                  if (el) {
-                    el.scrollIntoView({ block: 'nearest', behavior: 'auto' });
-                    el.focus({ preventScroll: true });
+          {/* Apple Liquid Glass Pagination Footer */}
+          <div className="apple-liquid-pagination">
+            <ShadcnPagination
+              idPrefix="parties-pagination"
+              totalCount={filteredParties.length}
+              pageSize={PARTIES_PER_PAGE}
+              currentPage={partyCurrentPage}
+              onPageChange={(newPage, targetRow) => {
+                setPartyCurrentPage(newPage);
+                setTimeout(() => {
+                  const nextList = filteredParties.slice((newPage - 1) * PARTIES_PER_PAGE, newPage * PARTIES_PER_PAGE);
+                  if (nextList.length > 0) {
+                    const targetIdx = targetRow === 'last' ? nextList.length - 1 : 0;
+                    setSelectedPartyId(nextList[targetIdx].id);
+                    const el = partyRowRefs.current[nextList[targetIdx].id] || document.getElementById(`party-row-${nextList[targetIdx].id}`);
+                    if (el) {
+                      el.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+                      el.focus({ preventScroll: true });
+                    }
                   }
+                }, 20);
+              }}
+              onFocusTableFirstRow={() => {
+                if (paginatedParties.length > 0) {
+                  setSelectedPartyId(paginatedParties[0].id);
+                  document.getElementById(`party-row-${paginatedParties[0].id}`)?.scrollIntoView({ block: 'nearest' });
                 }
-              }, 20);
-            }}
-            onFocusTableFirstRow={() => {
-              if (paginatedParties.length > 0) {
-                setSelectedPartyId(paginatedParties[0].id);
-                document.getElementById(`party-row-${paginatedParties[0].id}`)?.scrollIntoView({ block: 'nearest' });
-              }
-            }}
-            onFocusTableLastRow={() => {
-              if (paginatedParties.length > 0) {
-                setSelectedPartyId(paginatedParties[paginatedParties.length - 1].id);
-                document.getElementById(`party-row-${paginatedParties[paginatedParties.length - 1].id}`)?.scrollIntoView({ block: 'nearest' });
-              }
-            }}
-            style={{ borderRadius: '0' }}
-          />
+              }}
+              onFocusTableLastRow={() => {
+                if (paginatedParties.length > 0) {
+                  setSelectedPartyId(paginatedParties[paginatedParties.length - 1].id);
+                  document.getElementById(`party-row-${paginatedParties[paginatedParties.length - 1].id}`)?.scrollIntoView({ block: 'nearest' });
+                }
+              }}
+              style={{ borderRadius: '0', background: 'transparent', borderTop: 'none' }}
+            />
+          </div>
         </div>
       )}
 

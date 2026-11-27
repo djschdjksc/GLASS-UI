@@ -1388,13 +1388,15 @@ export const Pagination: React.FC<PaginationProps> = ({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        padding: '7px 12px',
-        background: '#18181b',
-        borderTop: '1px solid #27272a',
-        borderRadius: '0 0 8px 8px',
+        padding: '7px 14px',
+        background: 'rgba(255, 255, 255, 0.04)',
+        backdropFilter: 'blur(20px) saturate(185%)',
+        WebkitBackdropFilter: 'blur(20px) saturate(185%)',
+        borderTop: '1px solid rgba(255, 255, 255, 0.14)',
+        borderRadius: '0 0 16px 16px',
         gap: '12px',
         flexShrink: 0,
-        fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif',
+        fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Inter", sans-serif',
         ...style
       }}
     >
@@ -1402,7 +1404,7 @@ export const Pagination: React.FC<PaginationProps> = ({
       <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
         {onPageSizeChange && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '7px', whiteSpace: 'nowrap' }}>
-            <span style={{ fontSize: '12px', color: '#71717a' }}>Rows per page</span>
+            <span style={{ fontSize: '12px', color: '#ffffff', fontWeight: 500, textShadow: '0 1px 2px rgba(0,0,0,0.45)' }}>Rows per page</span>
             <Select
               value={String(pageSize)}
               onValueChange={(v: string) => {
@@ -1410,11 +1412,11 @@ export const Pagination: React.FC<PaginationProps> = ({
                 onPageChange(1);
               }}
               options={pageSizeOptions.map((n) => ({ value: String(n), label: String(n) }))}
-              style={{ width: '64px', height: '26px', fontSize: '12px', minWidth: '64px' }}
+              style={{ width: '64px', height: '26px', fontSize: '12px', minWidth: '64px', borderRadius: '9999px' }}
             />
           </div>
         )}
-        <span style={{ fontSize: '12px', color: '#52525b', whiteSpace: 'nowrap' }}>
+        <span style={{ fontSize: '12px', color: '#ffffff', fontWeight: 500, whiteSpace: 'nowrap', textShadow: '0 1px 2px rgba(0,0,0,0.45)' }}>
           {selectedCount > 0
             ? `${selectedCount} of ${totalCount} selected`
             : totalCount === 0
@@ -1425,7 +1427,7 @@ export const Pagination: React.FC<PaginationProps> = ({
 
       {/* RIGHT: Page nav */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '5px', whiteSpace: 'nowrap' }}>
-        <span style={{ fontSize: '12px', color: '#52525b', marginRight: '6px' }}>
+        <span style={{ fontSize: '12px', color: '#ffffff', fontWeight: 500, marginRight: '6px', textShadow: '0 1px 2px rgba(0,0,0,0.45)' }}>
           Page {currentPage} of {totalPages}
         </span>
         {navBtn('first', currentPage === 1, () => onPageChange(1, 'first'), 'First page', <ChevronsLeft size={13} />)}

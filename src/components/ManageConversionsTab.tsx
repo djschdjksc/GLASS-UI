@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { macAudio } from '../utils/macAudio';
 import { CosmicSearchInput } from './common/CosmicSearchInput';
-import { Plus, Trash2, Check, RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { Plus, Trash2, Check, SlidersHorizontal } from 'lucide-react';
 import { SQLITE_CONTROL_CONVERSIONS } from '../data/sqliteControlPanel';
 import type { SqliteControlRow } from '../data/sqliteControlPanel';
 import { getConversions, saveConversionsBulk, deleteConversion } from '../services/db/sqliteDb';
@@ -52,7 +52,6 @@ export const ManageConversionsTab: React.FC<ManageConversionsTabProps> = ({
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [editingIdx, setEditingIdx] = useState<number | null>(null);
   const [rowToDelete, setRowToDelete] = useState<{ item: SqliteControlRow; index: number } | null>(null);
-  const [showRestoreModal, setShowRestoreModal] = useState(false);
 
   // Pagination state
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -187,21 +186,6 @@ export const ManageConversionsTab: React.FC<ManageConversionsTabProps> = ({
       setEditingIdx(null);
     }
     setRowToDelete(null);
-  };
-
-  const confirmRestoreDefaults = async () => {
-    try {
-      macAudio.playSuccess();
-      const restored = [...SQLITE_CONTROL_CONVERSIONS];
-      syncConversions(restored, true);
-      toast.success('Defaults Restored', `Restored ${restored.length} default conversion rules successfully.`);
-      setShowRestoreModal(false);
-      setSelectedIdx(0);
-      setEditingIdx(null);
-    } catch (err) {
-      console.error('Failed to restore default conversions:', err);
-      toast.error('Restore Failed', 'Could not restore default conversions.');
-    }
   };
 
   const handlePaste = (e: React.ClipboardEvent) => {
@@ -523,50 +507,25 @@ export const ManageConversionsTab: React.FC<ManageConversionsTabProps> = ({
       onPaste={handlePaste}
     >
       {/* Top Bar for Standalone / Sub-toolbar */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexShrink: 0,
-          gap: '8px'
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          {externalSearch === undefined && (
+      {externalSearch === undefined && (
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexShrink: 0,
+            gap: '8px'
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <CosmicSearchInput
               value={search}
               onChange={setInternalSearch}
               width={260}
             />
-          )}
-          <span style={{ fontSize: '11px', color: '#94a3b8' }}>
-            {filtered.length} conversion rules • In-Table Fast Edit • Press <kbd style={{ padding: '1px 4px', background: '#27272a', borderRadius: '3px', border: '1px solid #3f3f46' }}>Insert</kbd> to add row
-          </span>
-        </div>
+          </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Tooltip title="Restore 56 original conversions if rows were wiped or deleted">
-            <ShadcnButton
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setShowRestoreModal(true)}
-              style={{
-                height: '28px',
-                fontSize: '11px',
-                fontWeight: 600,
-                gap: '5px',
-                borderColor: '#3f3f46',
-                color: '#e4e4e7'
-              }}
-            >
-              <RotateCcw size={12} />
-              Restore Defaults
-            </ShadcnButton>
-          </Tooltip>
-
-          {externalSearch === undefined && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <ShadcnButton
               type="button"
               variant="default"
@@ -582,9 +541,9 @@ export const ManageConversionsTab: React.FC<ManageConversionsTabProps> = ({
               <Plus size={12} />
               Add Row
             </ShadcnButton>
-          )}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Official Shadcn UI Table */}
       <Table
@@ -916,11 +875,9 @@ export const ManageConversionsTab: React.FC<ManageConversionsTabProps> = ({
                 <TableCell style={{ textAlign: 'center', padding: '2px 4px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
                     {isEditing ? (
-                      <ShadcnButton
+                      <button
                         type="button"
-                        variant="default"
-                        size="sm"
-                        style={{ height: '22px', fontSize: '10px', padding: '0 6px', gap: '3px' }}
+                        className="apple-liquid-action-save"
                         onClick={e => {
                           e.stopPropagation();
                           macAudio.playSuccess();
@@ -929,31 +886,11 @@ export const ManageConversionsTab: React.FC<ManageConversionsTabProps> = ({
                         title="Save Row"
                       >
                         <Check size={11} /> Save
-                      </ShadcnButton>
+                      </button>
                     ) : (
                       <button
                         type="button"
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          width: '24px',
-                          height: '24px',
-                          borderRadius: '4px',
-                          background: 'transparent',
-                          color: '#71717a',
-                          border: '1px solid transparent',
-                          cursor: 'pointer',
-                          transition: 'all 0.12s ease'
-                        }}
-                        onMouseEnter={e => {
-                          (e.currentTarget as HTMLButtonElement).style.color = '#ef4444';
-                          (e.currentTarget as HTMLButtonElement).style.borderColor = '#3f3f46';
-                        }}
-                        onMouseLeave={e => {
-                          (e.currentTarget as HTMLButtonElement).style.color = '#71717a';
-                          (e.currentTarget as HTMLButtonElement).style.borderColor = 'transparent';
-                        }}
+                        className="apple-liquid-action-icon is-danger"
                         onClick={e => {
                           e.stopPropagation();
                           promptDeleteRow(conv, originalIndex);
@@ -1018,17 +955,6 @@ export const ManageConversionsTab: React.FC<ManageConversionsTabProps> = ({
           discardLabel="Haan, Delete Karo"
           onDiscard={confirmDeleteRow}
           onCancel={() => setRowToDelete(null)}
-        />
-      )}
-
-      {/* Restore Defaults Confirmation Modal */}
-      {showRestoreModal && (
-        <UnsavedChangesModal
-          titleText="Restore Default Conversions?"
-          descText="Kya aap default conversions (56 original rules) restore karna chahte hain? Current table data me default entries wapas reload ho jayengi."
-          discardLabel="Haan, Restore Karo"
-          onDiscard={confirmRestoreDefaults}
-          onCancel={() => setShowRestoreModal(false)}
         />
       )}
     </div>

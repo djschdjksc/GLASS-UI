@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Search,
   Calendar,
@@ -219,16 +220,37 @@ export const LedgerTabView: React.FC<Props> = ({ onBackToBill, onLoadBillToEdito
     fetchParties();
   }, [contextParties]);
 
-  // Close dropdown on outside click
+  const [partyMenuPos, setPartyMenuPos] = useState<{ top: number; left: number; width: number }>({ top: 0, left: 0, width: 280 });
+
+  // Track portaled dropdown position & close on outside click
   useEffect(() => {
+    const updatePos = () => {
+      if (partyDropdownRef.current) {
+        const rect = partyDropdownRef.current.getBoundingClientRect();
+        setPartyMenuPos({ top: rect.bottom + 6, left: rect.left, width: rect.width });
+      }
+    };
     const handleClickOutside = (e: MouseEvent) => {
-      if (partyDropdownRef.current && !partyDropdownRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (
+        partyDropdownRef.current && !partyDropdownRef.current.contains(target) &&
+        (!partyListDropdownRef.current || !partyListDropdownRef.current.contains(target))
+      ) {
         setIsPartyDropdownOpen(false);
       }
     };
+    if (isPartyDropdownOpen) {
+      updatePos();
+      window.addEventListener('resize', updatePos);
+      window.addEventListener('scroll', updatePos, true);
+    }
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('resize', updatePos);
+      window.removeEventListener('scroll', updatePos, true);
+    };
+  }, [isPartyDropdownOpen]);
 
   // Fetch ledger data
   const loadLedger = useCallback(async (partyToLoad?: string) => {
@@ -771,6 +793,7 @@ export const LedgerTabView: React.FC<Props> = ({ onBackToBill, onLoadBillToEdito
       ref={ledgerTableWrapperRef}
       tabIndex={0}
       onKeyDown={handleTableKeyDown}
+      className="apple-liquid-panel apple-liquid-ledger-scope"
       style={{
         flex: 1,
         display: 'flex',
@@ -778,27 +801,22 @@ export const LedgerTabView: React.FC<Props> = ({ onBackToBill, onLoadBillToEdito
         gap: '10px',
         minHeight: 0,
         outline: 'none',
-        background: '#09090b',
-        color: '#f4f4f5',
-        padding: '12px 16px',
+        color: '#ffffff',
+        padding: '10px 12px',
         boxSizing: 'border-box',
-        fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif'
+        fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Inter", sans-serif'
       }}
     >
       {/* ─────────────────────────────────────────────────────────────────── */}
-      {/* 1. TOP HEADER & ACTION CONTROLS (ui.shadcn.com Zinc Style)         */}
+      {/* 1. FLOATING APPLE LIQUID GLASS TOOLBAR                             */}
       {/* ─────────────────────────────────────────────────────────────────── */}
       <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '12px',
-          background: '#18181b',
-          border: '1px solid #27272a',
-          borderRadius: '8px',
-          padding: '10px 14px'
+        className="apple-liquid-floating-toolbar"
+        style={{ margin: 0, borderRadius: '20px', padding: '9px 14px', flexWrap: 'wrap' }}
+        onMouseMove={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+          e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
         }}
       >
         {/* Left: Party Selector + Date Filters */}
@@ -938,30 +956,33 @@ export const LedgerTabView: React.FC<Props> = ({ onBackToBill, onLoadBillToEdito
               </div>
             </div>
 
-            {/* Dropdown List */}
-            {isPartyDropdownOpen && (
+            {/* Dropdown List — Portaled to document.body so it always sits in front */}
+            {isPartyDropdownOpen && createPortal(
               <div
                 ref={partyListDropdownRef}
                 style={{
-                  position: 'absolute',
-                  top: '38px',
-                  left: 0,
-                  width: '100%',
-                  maxHeight: '260px',
+                  position: 'fixed',
+                  top: `${partyMenuPos.top}px`,
+                  left: `${partyMenuPos.left}px`,
+                  width: `${partyMenuPos.width}px`,
+                  maxHeight: '280px',
                   overflowY: 'auto',
-                  background: '#09090b',
-                  border: '1px solid #27272a',
-                  borderRadius: '6px',
-                  boxShadow: '0 12px 32px rgba(0,0,0,0.85)',
+                  background: 'linear-gradient(155deg, rgba(28, 38, 56, 0.86) 0%, rgba(15, 23, 42, 0.82) 100%)',
+                  backdropFilter: 'blur(32px) saturate(200%) brightness(1.08)',
+                  WebkitBackdropFilter: 'blur(32px) saturate(200%) brightness(1.08)',
+                  border: '1px solid rgba(255, 255, 255, 0.26)',
+                  borderRadius: '16px',
+                  padding: '5px',
+                  boxShadow: '0 24px 56px rgba(0, 0, 0, 0.62), inset 0 1.5px 1px rgba(255, 255, 255, 0.45)',
                   zIndex: 999999
                 }}
               >
                 {filteredParties.length === 0 ? (
                   <div
                     style={{
-                      padding: '10px 12px',
+                      padding: '12px',
                       fontSize: '12px',
-                      color: '#71717a',
+                      color: '#ffffff',
                       textAlign: 'center'
                     }}
                   >
@@ -987,31 +1008,37 @@ export const LedgerTabView: React.FC<Props> = ({ onBackToBill, onLoadBillToEdito
                         }}
                         onMouseEnter={() => setHighlightedPartyIndex(idx)}
                         style={{
-                          padding: '8px 12px',
+                          padding: '8px 11px',
                           fontSize: '12.5px',
-                          color: isSelected ? '#38bdf8' : isHighlighted ? '#ffffff' : '#e4e4e7',
-                          background: isHighlighted ? '#27272a' : isSelected ? 'rgba(56, 189, 248, 0.12)' : 'transparent',
+                          borderRadius: '10px',
+                          color: isSelected ? '#7dd3fc' : '#ffffff',
+                          background: isHighlighted
+                            ? 'rgba(255, 255, 255, 0.16)'
+                            : isSelected
+                            ? 'rgba(56, 189, 248, 0.2)'
+                            : 'transparent',
+                          boxShadow: isHighlighted ? 'inset 0 1px 0 rgba(255, 255, 255, 0.28)' : 'none',
                           cursor: 'pointer',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'space-between',
-                          borderBottom: '1px solid #18181b',
                           userSelect: 'none'
                         }}
                       >
-                        <span style={{ fontWeight: isSelected || isHighlighted ? 600 : 400 }}>{pName}</span>
-                        {isSelected && <Check size={14} style={{ color: '#38bdf8' }} />}
+                        <span style={{ fontWeight: isSelected || isHighlighted ? 600 : 500 }}>{pName}</span>
+                        {isSelected && <Check size={14} style={{ color: '#7dd3fc' }} />}
                       </div>
                     );
                   })
                 )}
-              </div>
+              </div>,
+              document.body
             )}
           </div>
 
           {/* Date From */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span style={{ fontSize: '12px', color: '#71717a', fontWeight: 500 }}>From:</span>
+            <span style={{ fontSize: '12px', color: '#ffffff', fontWeight: 500 }}>From:</span>
             <ShadcnDatePicker
               value={dateFrom}
               onChange={(val) => setDateFrom(val)}
@@ -1022,7 +1049,7 @@ export const LedgerTabView: React.FC<Props> = ({ onBackToBill, onLoadBillToEdito
 
           {/* Date To */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span style={{ fontSize: '12px', color: '#71717a', fontWeight: 500 }}>To:</span>
+            <span style={{ fontSize: '12px', color: '#ffffff', fontWeight: 500 }}>To:</span>
             <ShadcnDatePicker
               value={dateTo}
               onChange={(val) => setDateTo(val)}
@@ -1058,11 +1085,17 @@ export const LedgerTabView: React.FC<Props> = ({ onBackToBill, onLoadBillToEdito
             <ShadcnButton
               variant="default"
               size="sm"
+              className="apple-liquid-pill-btn"
               onClick={() => {
                 macAudio.playClick();
                 setIsAddReceiptOpen(true);
               }}
-              style={{ background: '#10b981', color: '#ffffff' }}
+              style={{
+                background: 'linear-gradient(135deg, rgba(52, 211, 153, 0.55) 0%, rgba(5, 150, 105, 0.8) 100%)',
+                border: '1px solid rgba(167, 243, 208, 0.5)',
+                color: '#ffffff',
+                borderRadius: '9999px'
+              }}
             >
               <Plus size={14} />
               <span>Add Receipt</span>
@@ -1071,9 +1104,9 @@ export const LedgerTabView: React.FC<Props> = ({ onBackToBill, onLoadBillToEdito
 
           {/* Delete Receipt (enabled only when receipt selected) */}
           <Tooltip title="Delete Selected Receipt (Delete)" side="bottom">
-            <ShadcnButton
-              variant="destructive"
-              size="sm"
+            <button
+              type="button"
+              className="apple-liquid-pill-btn"
               disabled={!selectedRow || selectedRow.type !== 'RECEIPT'}
               onClick={() => {
                 if (selectedRow && selectedRow.type === 'RECEIPT') {
@@ -1081,18 +1114,51 @@ export const LedgerTabView: React.FC<Props> = ({ onBackToBill, onLoadBillToEdito
                   setReceiptToDelete(selectedRow);
                 }
               }}
+              style={{
+                height: '30px',
+                padding: '0 13px',
+                borderRadius: '9999px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                fontSize: '12px',
+                fontWeight: 600,
+                cursor: !selectedRow || selectedRow.type !== 'RECEIPT' ? 'not-allowed' : 'pointer',
+                opacity: !selectedRow || selectedRow.type !== 'RECEIPT' ? 0.55 : 1,
+                background: 'linear-gradient(135deg, rgba(244, 63, 94, 0.45) 0%, rgba(225, 29, 72, 0.72) 100%)',
+                border: '1px solid rgba(253, 164, 175, 0.48)',
+                color: '#ffffff'
+              }}
             >
               <Trash2 size={13} />
               <span>Delete Receipt</span>
-            </ShadcnButton>
+            </button>
           </Tooltip>
 
           {/* Print */}
           <Tooltip title="Print Ledger Statement (Ctrl+P)" side="bottom">
-            <ShadcnButton variant="outline" size="sm" onClick={handleOpenPrintModal}>
-              <Printer size={13} />
+            <button
+              type="button"
+              className="apple-liquid-pill-btn"
+              onClick={handleOpenPrintModal}
+              style={{
+                height: '30px',
+                padding: '0 13px',
+                borderRadius: '9999px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                fontSize: '12px',
+                fontWeight: 600,
+                cursor: 'pointer',
+                background: 'rgba(255, 255, 255, 0.1)',
+                border: '1px solid rgba(255, 255, 255, 0.24)',
+                color: '#ffffff'
+              }}
+            >
+              <Printer size={13} color="#7dd3fc" />
               <span>Print</span>
-            </ShadcnButton>
+            </button>
           </Tooltip>
 
           {/* Universal Excel/CSV Export, Import & Template */}
@@ -1102,6 +1168,7 @@ export const LedgerTabView: React.FC<Props> = ({ onBackToBill, onLoadBillToEdito
             data={entries}
             columns={ledgerCsvColumns}
             onImport={handleImportLedgerReceipts}
+            liquidGlass
           />
         </div>
       </div>
@@ -1114,10 +1181,13 @@ export const LedgerTabView: React.FC<Props> = ({ onBackToBill, onLoadBillToEdito
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          background: '#18181b',
-          border: '1px solid #27272a',
-          borderRadius: '8px',
-          padding: '8px 14px',
+          background: 'rgba(255, 255, 255, 0.055)',
+          backdropFilter: 'blur(22px) saturate(185%)',
+          WebkitBackdropFilter: 'blur(22px) saturate(185%)',
+          border: '1px solid rgba(255, 255, 255, 0.16)',
+          boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.25)',
+          borderRadius: '16px',
+          padding: '9px 16px',
           fontSize: '12.5px',
           gap: '12px',
           flexWrap: 'wrap'
@@ -1163,136 +1233,128 @@ export const LedgerTabView: React.FC<Props> = ({ onBackToBill, onLoadBillToEdito
       </div>
 
       {/* ─────────────────────────────────────────────────────────────────── */}
-      {/* 3. SUMMARY KPI CARDS (B/F Opening, Dr, Cr, Net Balance)            */}
+      {/* 3. SUMMARY KPI CARDS — APPLE LIQUID GLASS                          */}
       {/* ─────────────────────────────────────────────────────────────────── */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px' }}>
         {/* 1. Opening Balance (Brought Forward) */}
         <div
-          style={{
-            background: '#18181b',
-            border: '1px solid #27272a',
-            borderRadius: '8px',
-            padding: '10px 14px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between'
+          className="apple-liquid-card"
+          style={{ padding: '12px 15px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', cursor: 'default' }}
+          onMouseMove={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+            e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
           }}
         >
           <div>
-            <div style={{ fontSize: '11px', color: '#71717a', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+            <div style={{ fontSize: '11px', color: 'rgba(241, 245, 249, 0.85)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
               Opening Balance (B/F)
             </div>
             <div
               style={{
-                fontSize: '18px',
+                fontSize: '19px',
                 fontWeight: 700,
-                color: openingBalance > 0 ? '#f87171' : (openingBalance < 0 ? '#34d399' : '#a1a1aa'),
-                marginTop: '2px',
+                color: openingBalance > 0 ? '#fda4af' : (openingBalance < 0 ? '#6ee7b7' : '#ffffff'),
+                marginTop: '3px',
                 fontVariantNumeric: 'tabular-nums'
               }}
             >
               ₹{Math.abs(openingBalance).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}{' '}
               <span style={{ fontSize: '11px', fontWeight: 600 }}>{openingBalance > 0 ? 'Dr' : (openingBalance < 0 ? 'Cr' : 'Nil')}</span>
             </div>
-            <div style={{ fontSize: '10px', color: '#71717a', marginTop: '1px' }}>
+            <div style={{ fontSize: '10.5px', color: 'rgba(226, 232, 240, 0.78)', marginTop: '2px' }}>
               Prior to {dateFrom}
             </div>
           </div>
-          <div style={{ background: 'rgba(245, 158, 11, 0.1)', padding: '7px', borderRadius: '8px', color: '#f59e0b' }}>
-            <Calendar size={18} />
+          <div className="apple-liquid-avatar" style={{ width: '36px', height: '36px', background: 'linear-gradient(135deg, #fbbf24 0%, #d97706 100%)' }}>
+            <Calendar size={17} color="#ffffff" />
           </div>
         </div>
 
         {/* 2. Total Billed (Dr) */}
         <div
-          style={{
-            background: '#18181b',
-            border: '1px solid #27272a',
-            borderRadius: '8px',
-            padding: '10px 14px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between'
+          className="apple-liquid-card"
+          style={{ padding: '12px 15px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', cursor: 'default' }}
+          onMouseMove={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+            e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
           }}
         >
           <div>
-            <div style={{ fontSize: '11px', color: '#71717a', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+            <div style={{ fontSize: '11px', color: 'rgba(241, 245, 249, 0.85)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
               Total Billed (Dr)
             </div>
-            <div style={{ fontSize: '18px', fontWeight: 700, color: '#f87171', marginTop: '2px', fontVariantNumeric: 'tabular-nums' }}>
+            <div style={{ fontSize: '19px', fontWeight: 700, color: '#fda4af', marginTop: '3px', fontVariantNumeric: 'tabular-nums' }}>
               ₹{totalDebit.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </div>
-            <div style={{ fontSize: '10px', color: '#71717a', marginTop: '1px' }}>
+            <div style={{ fontSize: '10.5px', color: 'rgba(226, 232, 240, 0.78)', marginTop: '2px' }}>
               Sales & Invoices
             </div>
           </div>
-          <div style={{ background: 'rgba(239, 68, 68, 0.1)', padding: '7px', borderRadius: '8px', color: '#ef4444' }}>
-            <ArrowUpRight size={18} />
+          <div className="apple-liquid-avatar" style={{ width: '36px', height: '36px', background: 'linear-gradient(135deg, #fb7185 0%, #e11d48 100%)' }}>
+            <ArrowUpRight size={17} color="#ffffff" />
           </div>
         </div>
 
         {/* 3. Total Received & Return (Cr) */}
         <div
-          style={{
-            background: '#18181b',
-            border: '1px solid #27272a',
-            borderRadius: '8px',
-            padding: '10px 14px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between'
+          className="apple-liquid-card"
+          style={{ padding: '12px 15px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', cursor: 'default' }}
+          onMouseMove={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+            e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
           }}
         >
           <div>
-            <div style={{ fontSize: '11px', color: '#71717a', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+            <div style={{ fontSize: '11px', color: 'rgba(241, 245, 249, 0.85)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
               Total Received & Return (Cr)
             </div>
-            <div style={{ fontSize: '18px', fontWeight: 700, color: '#34d399', marginTop: '2px', fontVariantNumeric: 'tabular-nums' }}>
+            <div style={{ fontSize: '19px', fontWeight: 700, color: '#6ee7b7', marginTop: '3px', fontVariantNumeric: 'tabular-nums' }}>
               ₹{totalCredit.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </div>
-            <div style={{ fontSize: '10px', color: '#71717a', marginTop: '1px' }}>
+            <div style={{ fontSize: '10.5px', color: 'rgba(226, 232, 240, 0.78)', marginTop: '2px' }}>
               Receipts & Returns
             </div>
           </div>
-          <div style={{ background: 'rgba(16, 185, 129, 0.1)', padding: '7px', borderRadius: '8px', color: '#10b981' }}>
-            <ArrowDownLeft size={18} />
+          <div className="apple-liquid-avatar" style={{ width: '36px', height: '36px', background: 'linear-gradient(135deg, #34d399 0%, #059669 100%)' }}>
+            <ArrowDownLeft size={17} color="#ffffff" />
           </div>
         </div>
 
         {/* 4. Net Closing Balance */}
         <div
-          style={{
-            background: '#18181b',
-            border: '1px solid #27272a',
-            borderRadius: '8px',
-            padding: '10px 14px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between'
+          className="apple-liquid-card"
+          style={{ padding: '12px 15px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', cursor: 'default' }}
+          onMouseMove={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+            e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
           }}
         >
           <div>
-            <div style={{ fontSize: '11px', color: '#71717a', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+            <div style={{ fontSize: '11px', color: 'rgba(241, 245, 249, 0.85)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
               Net Closing Balance
             </div>
             <div
               style={{
-                fontSize: '18px',
+                fontSize: '19px',
                 fontWeight: 700,
-                color: netBalance > 0 ? '#f87171' : (netBalance < 0 ? '#34d399' : '#a1a1aa'),
-                marginTop: '2px',
+                color: netBalance > 0 ? '#fda4af' : (netBalance < 0 ? '#6ee7b7' : '#ffffff'),
+                marginTop: '3px',
                 fontVariantNumeric: 'tabular-nums'
               }}
             >
               ₹{Math.abs(netBalance).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}{' '}
               <span style={{ fontSize: '11px', fontWeight: 600 }}>{netBalance > 0 ? 'Dr' : (netBalance < 0 ? 'Cr' : '')}</span>
             </div>
-            <div style={{ fontSize: '10px', marginTop: '1px', fontWeight: 600, color: netBalance > 0 ? '#f87171' : (netBalance < 0 ? '#34d399' : '#10b981') }}>
+            <div style={{ fontSize: '10.5px', marginTop: '2px', fontWeight: 600, color: netBalance > 0 ? '#fda4af' : (netBalance < 0 ? '#6ee7b7' : '#6ee7b7') }}>
               {netBalance === 0 ? 'Settled / Nil (₹0.00)' : (netBalance < 0 ? 'Advance Jama (Credit)' : 'Receivable / Udhari (Debit)')}
             </div>
           </div>
-          <div style={{ background: 'rgba(56, 189, 248, 0.1)', padding: '7px', borderRadius: '8px', color: '#38bdf8' }}>
-            <Wallet size={18} />
+          <div className="apple-liquid-avatar" style={{ width: '36px', height: '36px', background: 'linear-gradient(135deg, #38bdf8 0%, #0a84ff 100%)' }}>
+            <Wallet size={17} color="#ffffff" />
           </div>
         </div>
       </div>
@@ -1311,23 +1373,14 @@ export const LedgerTabView: React.FC<Props> = ({ onBackToBill, onLoadBillToEdito
       >
         {/* Left: Quick Search */}
         <div style={{ display: 'flex', alignItems: 'center', position: 'relative', width: '320px' }}>
-          <Search size={14} style={{ position: 'absolute', left: '10px', color: '#71717a' }} />
+          <Search size={14} style={{ position: 'absolute', left: '12px', color: 'rgba(241, 245, 249, 0.78)', zIndex: 2 }} />
           <input
             type="text"
-            placeholder="Search voucher, particulars, amount..."
+            className="apple-liquid-search-input"
             value={tableSearchQuery}
             onChange={(e) => setTableSearchQuery(e.target.value)}
             style={{
-              width: '100%',
-              height: '32px',
-              background: '#18181b',
-              border: '1px solid #27272a',
-              borderRadius: '6px',
-              paddingLeft: '32px',
-              paddingRight: tableSearchQuery ? '28px' : '10px',
-              color: '#f4f4f5',
-              fontSize: '12.5px',
-              outline: 'none'
+              paddingRight: tableSearchQuery ? '28px' : '12px'
             }}
           />
           {tableSearchQuery && (
@@ -1336,14 +1389,15 @@ export const LedgerTabView: React.FC<Props> = ({ onBackToBill, onLoadBillToEdito
               onClick={() => setTableSearchQuery('')}
               style={{
                 position: 'absolute',
-                right: '8px',
+                right: '10px',
                 background: 'transparent',
                 border: 'none',
-                color: '#71717a',
+                color: '#ffffff',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
-                padding: '2px'
+                padding: '2px',
+                zIndex: 2
               }}
             >
               <X size={13} />
@@ -1352,7 +1406,7 @@ export const LedgerTabView: React.FC<Props> = ({ onBackToBill, onLoadBillToEdito
         </div>
 
         {/* Center: Type Filter Pills */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', background: '#18181b', padding: '3px', borderRadius: '6px', border: '1px solid #27272a' }}>
+        <div className="apple-liquid-switcher">
           {(['ALL', 'SALE BILL', 'RECEIPT', 'SALE RETURN', 'ADJUSTMENT'] as const).map(f => {
             const isActive = typeFilter === f;
             const label = f === 'ALL' ? 'All' : (f === 'SALE BILL' ? 'Sale Bills' : (f === 'RECEIPT' ? 'Receipts' : (f === 'SALE RETURN' ? 'Returns' : 'Adjustments')));
@@ -1364,17 +1418,8 @@ export const LedgerTabView: React.FC<Props> = ({ onBackToBill, onLoadBillToEdito
                   macAudio.playClick();
                   setTypeFilter(f);
                 }}
-                style={{
-                  padding: '3px 10px',
-                  borderRadius: '4px',
-                  fontSize: '11.5px',
-                  fontWeight: 500,
-                  cursor: 'pointer',
-                  border: 'none',
-                  background: isActive ? '#27272a' : 'transparent',
-                  color: isActive ? '#f4f4f5' : '#a1a1aa',
-                  transition: 'background 0.15s ease'
-                }}
+                className={`apple-liquid-tab-btn ${isActive ? 'active' : ''}`}
+                style={{ height: '26px', padding: '0 12px', fontSize: '11.5px' }}
               >
                 {label}
               </button>
@@ -1383,28 +1428,31 @@ export const LedgerTabView: React.FC<Props> = ({ onBackToBill, onLoadBillToEdito
         </div>
 
         {/* Right: Record count */}
-        <div style={{ fontSize: '12px', color: '#71717a' }}>
-          Showing <span style={{ color: '#f4f4f5', fontWeight: 600 }}>{displayedEntries.length}</span> of {entries.length} entries
+        <div className="apple-liquid-counter-pill">
+          Showing {displayedEntries.length} of {entries.length} entries
         </div>
       </div>
 
       {/* ─────────────────────────────────────────────────────────────────── */}
-      {/* 5. LEDGER TABLE (Flat dark, no zebra striping, shadcn styling)     */}
+      {/* 5. LEDGER TABLE (Apple Liquid Glass, sticky header, no zebra)      */}
       {/* ─────────────────────────────────────────────────────────────────── */}
       <div
         style={{
           flex: 1,
           minHeight: 0,
-          background: '#09090b',
-          border: '1px solid #27272a',
-          borderRadius: '8px',
+          background: 'rgba(255, 255, 255, 0.025)',
+          border: '1px solid rgba(255, 255, 255, 0.16)',
+          borderRadius: '18px',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden'
         }}
       >
-        <div style={{ flex: 1, overflowY: 'auto', position: 'relative' }}>
-          <Table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
+        <div style={{ flex: 1, overflow: 'hidden', minHeight: 0, display: 'flex', flexDirection: 'column', position: 'relative' }}>
+          <Table
+            containerStyle={{ flex: 1, minHeight: 0, height: '100%', overflow: 'auto', background: 'transparent' }}
+            style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}
+          >
             {/* Header */}
             <TableHeader style={{ position: 'sticky', top: 0, zIndex: 10, background: '#18181b', borderBottom: '1px solid #27272a' }}>
               <TableRow>
@@ -1604,50 +1652,28 @@ export const LedgerTabView: React.FC<Props> = ({ onBackToBill, onLoadBillToEdito
                           <Tooltip title="Delete this payment receipt" side="left">
                             <button
                               type="button"
+                              className="apple-liquid-action-icon is-danger"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 macAudio.playClick();
                                 setReceiptToDelete(item);
                               }}
-                              style={{
-                                background: 'transparent',
-                                border: 'none',
-                                color: '#ef4444',
-                                cursor: 'pointer',
-                                padding: '4px',
-                                borderRadius: '4px',
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                justifyContent: 'center'
-                              }}
                             >
-                              <Trash2 size={13} />
+                              <Trash2 size={13} color="#fda4af" />
                             </button>
                           </Tooltip>
                         ) : !isOpening && onLoadBillToEditor && item.rawId ? (
                           <Tooltip title="Open Bill in Editor" side="left">
                             <button
                               type="button"
+                              className="apple-liquid-action-icon"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 macAudio.playClick();
                                 onLoadBillToEditor(String(item.rawId));
                               }}
-                              style={{
-                                background: 'transparent',
-                                border: 'none',
-                                color: '#71717a',
-                                cursor: 'pointer',
-                                padding: '4px',
-                                borderRadius: '4px',
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                justifyContent: 'center'
-                              }}
-                              onMouseEnter={(e) => (e.currentTarget.style.color = '#38bdf8')}
-                              onMouseLeave={(e) => (e.currentTarget.style.color = '#71717a')}
                             >
-                              <ExternalLink size={13} />
+                              <ExternalLink size={13} color="#ffffff" />
                             </button>
                           </Tooltip>
                         ) : null}
@@ -1673,10 +1699,10 @@ export const LedgerTabView: React.FC<Props> = ({ onBackToBill, onLoadBillToEdito
             fontWeight: 700
           }}
         >
-          <div style={{ color: '#a1a1aa' }}>
-            ENTRIES: <span style={{ color: '#f4f4f5' }}>{displayedEntries.length}</span>
+          <div style={{ color: '#ffffff' }}>
+            ENTRIES: <span style={{ color: '#ffffff' }}>{displayedEntries.length}</span>
             {displayedEntries.length !== entries.length && (
-              <span style={{ color: '#71717a', fontSize: '11px', marginLeft: '6px' }}>
+              <span style={{ color: 'rgba(241, 245, 249, 0.8)', fontSize: '11px', marginLeft: '6px' }}>
                 (of {entries.length} total)
               </span>
             )}

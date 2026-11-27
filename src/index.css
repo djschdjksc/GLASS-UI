@@ -2762,3 +2762,1251 @@ body {
   transform: translateY(-50%) scale(1.1) !important;
   color: #ffffff !important;
 }
+
+/* ========================================================================= */
+/* APPLE LIQUID GLASS UI (iOS 26 / macOS Tahoe Style) — PARTY CARDS TAB      */
+/* ========================================================================= */
+
+@keyframes liquidOrbDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(28px, -18px, 0) scale(1.08);
+  }
+}
+
+.apple-liquid-stage {
+  position: relative;
+  background: transparent;
+  border-radius: 14px;
+  padding: 10px 10px 18px 10px;
+}
+
+.apple-liquid-panel {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 18px;
+  box-shadow:
+    0 18px 42px -12px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+[data-theme="dark"] .apple-liquid-panel,
+[data-theme="dark"] .apple-liquid-dashboard {
+  background:
+    radial-gradient(680px circle at 12% 12%, rgba(10, 132, 255, 0.16), transparent 58%),
+    radial-gradient(620px circle at 88% 82%, rgba(191, 90, 242, 0.13), transparent 58%),
+    radial-gradient(520px circle at 52% 48%, rgba(56, 189, 248, 0.08), transparent 62%),
+    rgba(14, 18, 28, 0.55) !important;
+}
+
+.apple-liquid-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 14px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.03) 100%);
+  backdrop-filter: blur(26px) saturate(190%);
+  -webkit-backdrop-filter: blur(26px) saturate(190%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  flex-shrink: 0;
+}
+
+.apple-liquid-table-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: transparent;
+}
+
+.apple-liquid-thead,
+.apple-liquid-thead tr,
+.apple-liquid-thead th {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: linear-gradient(180deg, #1b253b 0%, #121a2b 100%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.apple-liquid-thead th {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+
+.apple-liquid-tr {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: transparent;
+  transition: background 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
+}
+
+.apple-liquid-tr td {
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.apple-liquid-tr td [style*="#52525b"],
+.apple-liquid-tr td [style*="rgb(82, 82, 91)"],
+.apple-liquid-tr td [style*="#71717a"],
+.apple-liquid-tr td [style*="rgb(113, 113, 122)"],
+.apple-liquid-tr td [style*="#a1a1aa"],
+.apple-liquid-tr td [style*="rgb(161, 161, 170)"] {
+  color: #ffffff !important;
+}
+
+.apple-liquid-tr:hover {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.12) 0%, rgba(125, 211, 252, 0.08) 50%, rgba(255, 255, 255, 0.1) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.apple-liquid-tr.is-selected {
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.22) 0%, rgba(10, 132, 255, 0.14) 55%, rgba(191, 90, 242, 0.14) 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(186, 230, 253, 0.55),
+    inset 0 -1px 0 rgba(56, 189, 248, 0.35),
+    0 2px 14px rgba(10, 132, 255, 0.22);
+}
+
+.apple-liquid-stage-orbs {
+  position: sticky;
+  top: 0;
+  height: 0;
+  width: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.apple-liquid-stage-orbs::before,
+.apple-liquid-stage-orbs::after {
+  content: '';
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(70px);
+  opacity: 0.45;
+  animation: liquidOrbDrift 14s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.apple-liquid-stage-orbs::before {
+  width: 320px;
+  height: 320px;
+  top: 30px;
+  left: 8%;
+  background: radial-gradient(circle, rgba(10, 132, 255, 0.45), rgba(56, 189, 248, 0.12) 70%, transparent);
+}
+
+.apple-liquid-stage-orbs::after {
+  width: 300px;
+  height: 300px;
+  top: 120px;
+  right: 8%;
+  background: radial-gradient(circle, rgba(191, 90, 242, 0.4), rgba(94, 92, 230, 0.12) 70%, transparent);
+  animation-delay: -7s;
+}
+
+.apple-liquid-card {
+  position: relative;
+  z-index: 1;
+  border-radius: 22px;
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  cursor: pointer;
+  overflow: hidden;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.13) 0%,
+    rgba(255, 255, 255, 0.05) 45%,
+    rgba(255, 255, 255, 0.09) 100%
+  );
+  backdrop-filter: blur(28px) saturate(195%) brightness(1.08);
+  -webkit-backdrop-filter: blur(28px) saturate(195%) brightness(1.08);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 14px 34px -10px rgba(0, 0, 0, 0.6),
+    0 2px 8px rgba(0, 0, 0, 0.28),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.45),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.08),
+    inset 1px 0 1px rgba(255, 255, 255, 0.16);
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s ease,
+    background 0.24s ease;
+  will-change: transform;
+}
+
+/* Mouse-tracking refractive caustic light */
+.apple-liquid-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 15%),
+    rgba(255, 255, 255, 0.26),
+    rgba(125, 211, 252, 0.12) 38%,
+    transparent 72%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Prismatic top specular lens rim */
+.apple-liquid-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 14px;
+  right: 14px;
+  height: 1.5px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.72) 28%,
+    rgba(125, 211, 252, 0.62) 52%,
+    rgba(192, 132, 252, 0.5) 74%,
+    transparent 100%
+  );
+  opacity: 0.78;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.apple-liquid-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.apple-liquid-card:hover {
+  transform: translateY(-3px) scale(1.012);
+  border-color: rgba(255, 255, 255, 0.36);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.17) 0%,
+    rgba(255, 255, 255, 0.07) 45%,
+    rgba(255, 255, 255, 0.12) 100%
+  );
+  box-shadow:
+    0 20px 44px -10px rgba(0, 0, 0, 0.72),
+    0 0 24px rgba(56, 189, 248, 0.14),
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.58),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.14),
+    inset 1px 0 1px rgba(255, 255, 255, 0.22);
+}
+
+.apple-liquid-card:hover::before {
+  opacity: 1;
+}
+
+.apple-liquid-card:active {
+  transform: translateY(-1px) scale(0.992);
+}
+
+.apple-liquid-card.is-selected {
+  background: linear-gradient(
+    145deg,
+    rgba(56, 189, 248, 0.22) 0%,
+    rgba(10, 132, 255, 0.11) 50%,
+    rgba(191, 90, 242, 0.14) 100%
+  );
+  border-color: rgba(125, 211, 252, 0.75);
+  box-shadow:
+    0 18px 42px -8px rgba(10, 132, 255, 0.42),
+    0 0 0 1px rgba(125, 211, 252, 0.28),
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.65),
+    inset 0 -1px 2px rgba(56, 189, 248, 0.22);
+}
+
+.apple-liquid-avatar {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.38);
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.42),
+    inset 0 2px 3px rgba(255, 255, 255, 0.55),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+}
+
+.apple-liquid-avatar::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 6px;
+  right: 6px;
+  height: 42%;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+.apple-liquid-well {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 7px 11px;
+  border-radius: 14px;
+  font-size: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22);
+}
+
+.apple-liquid-pill-btn {
+  border-radius: 9999px;
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease, box-shadow 0.18s ease;
+}
+
+.apple-liquid-pill-btn:hover {
+  transform: translateY(-1px) scale(1.04);
+  filter: brightness(1.12);
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.apple-liquid-pill-btn:active {
+  transform: scale(0.95);
+}
+
+.apple-liquid-switcher {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+  padding: 3px;
+  gap: 3px;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.14), inset 0 -1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.apple-liquid-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 11px;
+  font-size: 11px;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  background: transparent;
+  color: rgba(241, 245, 249, 0.85);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  font-weight: 500;
+}
+
+.apple-liquid-tab-btn.active {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.09) 100%);
+  border-color: rgba(255, 255, 255, 0.32);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.apple-liquid-search-input {
+  width: 100%;
+  height: 32px !important;
+  padding-left: 32px !important;
+  font-size: 12px !important;
+  text-transform: capitalize;
+  border-radius: 9999px !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  backdrop-filter: blur(18px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  color: #f8fafc !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.22) !important;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.apple-liquid-search-input:focus {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(125, 211, 252, 0.65) !important;
+  box-shadow:
+    0 0 18px rgba(56, 189, 248, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38) !important;
+}
+
+.apple-liquid-counter-pill {
+  font-size: 11px;
+  font-weight: 600;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  padding: 4px 11px;
+  white-space: nowrap;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.apple-liquid-actions-wrap button {
+  border-radius: 9999px !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  backdrop-filter: blur(14px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26) !important;
+  transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.apple-liquid-actions-wrap button:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+  transform: translateY(-1px);
+}
+
+.apple-liquid-pagination {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.08) 100%) !important;
+  backdrop-filter: blur(24px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(185%) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.apple-liquid-pagination,
+.apple-liquid-pagination * {
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.apple-liquid-pagination select {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  border-radius: 9999px !important;
+  color: #ffffff !important;
+}
+
+.apple-liquid-pagination select option {
+  background: #0f172a;
+  color: #ffffff;
+}
+
+.apple-liquid-pagination button {
+  border-radius: 9999px !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+}
+
+.apple-liquid-pagination button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+/* Control Panel child tabs (Skip Item, Bill Item, Conversions) Liquid Glass inheritance */
+.apple-liquid-control-scope {
+  border-radius: 24px !important;
+  position: relative;
+}
+
+.apple-liquid-control-scope :not(thead)[style*="#09090b"],
+.apple-liquid-control-scope :not(thead)[style*="rgb(9, 9, 11)"],
+.apple-liquid-control-scope :not(thead)[style*="#18181b"],
+.apple-liquid-control-scope :not(thead)[style*="rgb(24, 24, 27)"] {
+  background: rgba(255, 255, 255, 0.035) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+.apple-liquid-control-scope input:not([type="checkbox"]),
+.apple-liquid-control-scope select {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+  border-radius: 10px !important;
+}
+
+.apple-liquid-control-scope table thead,
+.apple-liquid-control-scope table thead[style],
+.apple-liquid-control-scope table thead tr,
+.apple-liquid-control-scope table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: linear-gradient(180deg, #1b253b 0%, #121a2b 100%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.apple-liquid-control-scope thead th {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+
+.apple-liquid-control-scope tbody tr {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: transparent !important;
+  transition: background 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
+}
+
+.apple-liquid-control-scope tbody tr:hover {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.12) 0%, rgba(125, 211, 252, 0.08) 50%, rgba(255, 255, 255, 0.1) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.apple-liquid-control-scope tbody td {
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.apple-liquid-control-scope tbody td,
+.apple-liquid-control-scope tbody td [style*="#52525b"],
+.apple-liquid-control-scope tbody td [style*="rgb(82, 82, 91)"],
+.apple-liquid-control-scope tbody td [style*="#71717a"],
+.apple-liquid-control-scope tbody td [style*="rgb(113, 113, 122)"],
+.apple-liquid-control-scope tbody td [style*="#a1a1aa"],
+.apple-liquid-control-scope tbody td [style*="rgb(161, 161, 170)"],
+.apple-liquid-control-scope [id*="pagination"],
+.apple-liquid-control-scope [id*="pagination"] * {
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+/* Floating macOS Tahoe Glass Capsule Toolbar */
+.apple-liquid-floating-toolbar {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 10px 12px 6px;
+  padding: 7px 10px;
+  border-radius: 20px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.05) 55%, rgba(255, 255, 255, 0.09) 100%);
+  backdrop-filter: blur(30px) saturate(200%) brightness(1.08);
+  -webkit-backdrop-filter: blur(30px) saturate(200%) brightness(1.08);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 12px 32px -8px rgba(0, 0, 0, 0.48),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.45),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.apple-liquid-floating-toolbar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.18),
+    rgba(125, 211, 252, 0.08) 40%,
+    transparent 72%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.apple-liquid-floating-toolbar:hover::before {
+  opacity: 1;
+}
+
+/* Sliding Liquid Lens Tab Switcher */
+.apple-liquid-sliding-switcher {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.24);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+  padding: 3px;
+  gap: 2px;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.apple-liquid-sliding-lens {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  border-radius: 9999px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.12) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.32),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.62),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.14);
+  transition:
+    left 0.34s cubic-bezier(0.34, 1.56, 0.64, 1),
+    width 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.apple-liquid-sliding-tab {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 13px;
+  font-size: 12px;
+  border-radius: 9999px;
+  border: none;
+  background: transparent;
+  color: rgba(241, 245, 249, 0.8);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.2s ease, transform 0.15s ease;
+}
+
+.apple-liquid-sliding-tab.active {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.apple-liquid-sliding-tab:active {
+  transform: scale(0.96);
+}
+
+/* iOS 26 Liquid Glass Toggle Switch */
+.apple-liquid-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 36px;
+  height: 20px;
+  padding: 2px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 -1px 0 rgba(255, 255, 255, 0.15);
+  transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: pointer;
+}
+
+.apple-liquid-toggle.is-on {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.68) 0%, rgba(10, 132, 255, 0.85) 100%);
+  border-color: rgba(186, 230, 253, 0.65);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.apple-liquid-toggle.is-disabled {
+  opacity: 0.72;
+  cursor: default;
+}
+
+.apple-liquid-toggle-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.38), inset 0 1px 0 #ffffff;
+  transform: translateX(0);
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.apple-liquid-toggle.is-on .apple-liquid-toggle-thumb {
+  transform: translateX(16px);
+}
+
+/* Unified Apple Liquid Glass Table Action Buttons */
+.apple-liquid-action-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 24px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: rgba(241, 245, 249, 0.88);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.apple-liquid-action-icon:hover {
+  transform: translateY(-1px) scale(1.06);
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.34);
+  color: #ffffff;
+}
+
+.apple-liquid-action-icon.is-danger:hover {
+  background: rgba(244, 63, 94, 0.22);
+  border-color: rgba(253, 164, 175, 0.5);
+  color: #fda4af;
+}
+
+.apple-liquid-action-icon:active {
+  transform: scale(0.94);
+}
+
+.apple-liquid-action-save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.55) 0%, rgba(10, 132, 255, 0.78) 100%);
+  border: 1px solid rgba(186, 230, 253, 0.5);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(10, 132, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease;
+}
+
+.apple-liquid-action-save:hover {
+  transform: translateY(-1px) scale(1.04);
+  filter: brightness(1.1);
+}
+
+.apple-liquid-action-save:active {
+  transform: scale(0.95);
+}
+
+/* ========================================================================= */
+/* APPLE LIQUID GLASS DASHBOARD (F4)                                         */
+/* ========================================================================= */
+
+.apple-liquid-dashboard {
+  border-radius: 24px !important;
+  background: rgba(255, 255, 255, 0.025) !important;
+  backdrop-filter: blur(24px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow:
+    0 20px 50px -14px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.apple-liquid-dashboard header {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%) !important;
+  backdrop-filter: blur(26px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(190%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+.apple-liquid-dashboard [style*="border-radius: 16px"],
+.apple-liquid-dashboard [style*="border-radius: 12px"] {
+  backdrop-filter: blur(28px) saturate(195%) brightness(1.08) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(195%) brightness(1.08) !important;
+  box-shadow:
+    0 14px 36px -10px rgba(0, 0, 0, 0.5),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.42),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.08) !important;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.24s ease;
+}
+
+.apple-liquid-dashboard [style*="#09090b"],
+.apple-liquid-dashboard [style*="rgb(9, 9, 11)"],
+.apple-liquid-dashboard [style*="#18181b"],
+.apple-liquid-dashboard [style*="rgb(24, 24, 27)"],
+.apple-liquid-dashboard [style*="#27272a"],
+.apple-liquid-dashboard [style*="rgb(39, 39, 42)"] {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+/* ========================================================================= */
+/* APPLE LIQUID GLASS EQUATION & DISTRIBUTION TAB (F3)                       */
+/* ========================================================================= */
+
+.apple-liquid-equation-scope {
+  background: transparent !important;
+}
+
+.apple-liquid-equation-scope :not(thead)[style*="#09090b"],
+.apple-liquid-equation-scope :not(thead)[style*="rgb(9, 9, 11)"],
+.apple-liquid-equation-scope :not(thead)[style*="#121215"],
+.apple-liquid-equation-scope :not(thead)[style*="rgb(18, 18, 21)"],
+.apple-liquid-equation-scope :not(thead)[style*="#18181b"],
+.apple-liquid-equation-scope :not(thead)[style*="rgb(24, 24, 27)"] {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+.apple-liquid-equation-scope table thead,
+.apple-liquid-equation-scope table thead[style],
+.apple-liquid-equation-scope table thead tr,
+.apple-liquid-equation-scope table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: linear-gradient(180deg, #1b253b 0%, #121a2b 100%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+
+.apple-liquid-equation-scope tbody tr {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: transparent !important;
+  transition: background 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
+}
+
+.apple-liquid-equation-scope tbody tr:hover {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.12) 0%, rgba(125, 211, 252, 0.08) 50%, rgba(255, 255, 255, 0.1) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.apple-liquid-equation-scope tbody td {
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.apple-liquid-equation-scope [id*="pagination"],
+.apple-liquid-equation-scope [id*="pagination"] * {
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+/* ========================================================================= */
+/* APPLE LIQUID GLASS STOCK INVENTORY TAB (F8)                               */
+/* ========================================================================= */
+
+.apple-liquid-stock-scope {
+  background: transparent !important;
+  border-radius: 24px !important;
+}
+
+.apple-liquid-stock-scope :not(thead)[style*="#09090b"],
+.apple-liquid-stock-scope :not(thead)[style*="rgb(9, 9, 11)"],
+.apple-liquid-stock-scope :not(thead)[style*="#18181b"],
+.apple-liquid-stock-scope :not(thead)[style*="rgb(24, 24, 27)"],
+.apple-liquid-stock-scope :not(thead)[style*="#0f172a"],
+.apple-liquid-stock-scope :not(thead)[style*="rgb(15, 23, 42)"] {
+  background: rgba(255, 255, 255, 0.045) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+.apple-liquid-stock-scope input:not([type="checkbox"]),
+.apple-liquid-stock-scope select {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+  border-radius: 10px !important;
+}
+
+.apple-liquid-stock-scope select option {
+  background: #0f172a;
+  color: #ffffff;
+}
+
+.apple-liquid-stock-scope table thead,
+.apple-liquid-stock-scope table thead[style],
+.apple-liquid-stock-scope table thead tr,
+.apple-liquid-stock-scope table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: linear-gradient(180deg, #1b253b 0%, #121a2b 100%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+
+.apple-liquid-stock-scope tbody tr {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: transparent !important;
+  transition: background 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
+}
+
+.apple-liquid-stock-scope tbody tr:hover {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.12) 0%, rgba(125, 211, 252, 0.08) 50%, rgba(255, 255, 255, 0.1) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.apple-liquid-stock-scope tbody td {
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.apple-liquid-stock-scope tbody td [style*="#52525b"],
+.apple-liquid-stock-scope tbody td [style*="rgb(82, 82, 91)"],
+.apple-liquid-stock-scope tbody td [style*="#71717a"],
+.apple-liquid-stock-scope tbody td [style*="rgb(113, 113, 122)"],
+.apple-liquid-stock-scope tbody td [style*="#a1a1aa"],
+.apple-liquid-stock-scope tbody td [style*="rgb(161, 161, 170)"] {
+  color: #ffffff !important;
+}
+
+.apple-liquid-stock-scope [id*="pagination"],
+.apple-liquid-stock-scope [id*="pagination"] * {
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+/* KPI Cards, Pill Inputs, Pill Buttons & Mode Toggles inside Stock Inventory */
+.apple-liquid-stock-scope .shadcn-card {
+  border-radius: 20px !important;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.08) 100%) !important;
+  backdrop-filter: blur(26px) saturate(190%) brightness(1.06) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(190%) brightness(1.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  box-shadow:
+    0 14px 36px -10px rgba(0, 0, 0, 0.48),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.42),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.08) !important;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+}
+
+.apple-liquid-stock-scope .shadcn-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.32) !important;
+}
+
+.apple-liquid-stock-scope .shadcn-card * {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+.apple-liquid-stock-scope .shadcn-card span[style*="#a1a1aa"],
+.apple-liquid-stock-scope .shadcn-card p {
+  color: rgba(241, 245, 249, 0.85) !important;
+}
+
+.apple-liquid-stock-scope [data-search-box="true"] {
+  border-radius: 9999px !important;
+  padding-left: 32px !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+
+.apple-liquid-stock-scope .apple-box-btn {
+  border-radius: 9999px !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26) !important;
+}
+
+.apple-liquid-stock-scope .apple-box-btn.active {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.45) 0%, rgba(10, 132, 255, 0.68) 100%) !important;
+  border-color: rgba(186, 230, 253, 0.55) !important;
+}
+
+.apple-liquid-stock-scope .shadcn-btn {
+  border-radius: 9999px !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+
+.apple-liquid-stock-scope .shadcn-btn-default {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.5) 0%, rgba(10, 132, 255, 0.74) 100%) !important;
+  border: 1px solid rgba(186, 230, 253, 0.5) !important;
+  color: #ffffff !important;
+}
+
+.apple-liquid-stock-scope .shadcn-btn-outline {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+}
+
+/* Apple Liquid Glass Custom Checkbox (Print Barcode & Toggles) */
+.apple-liquid-checkbox {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 2px 6px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.apple-liquid-checkbox:hover {
+  border-color: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.16);
+  transform: scale(1.06);
+}
+
+.apple-liquid-checkbox:checked {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.75) 0%, rgba(10, 132, 255, 0.92) 100%);
+  border-color: rgba(186, 230, 253, 0.75);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.apple-liquid-checkbox.is-emerald:checked {
+  background: linear-gradient(135deg, rgba(52, 211, 153, 0.8) 0%, rgba(5, 150, 105, 0.92) 100%);
+  border-color: rgba(167, 243, 208, 0.75);
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.apple-liquid-checkbox.is-indigo:checked {
+  background: linear-gradient(135deg, rgba(129, 140, 248, 0.82) 0%, rgba(99, 102, 241, 0.92) 100%);
+  border-color: rgba(199, 210, 254, 0.75);
+  box-shadow: 0 0 12px rgba(129, 140, 248, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.apple-liquid-checkbox.is-amber:checked {
+  background: linear-gradient(135deg, rgba(251, 146, 60, 0.85) 0%, rgba(234, 88, 12, 0.92) 100%);
+  border-color: rgba(254, 215, 170, 0.75);
+  box-shadow: 0 0 12px rgba(251, 146, 60, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.apple-liquid-checkbox:checked::after {
+  content: '';
+  width: 5px;
+  height: 9px;
+  border: solid #ffffff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translate(-0.5px, -0.5px);
+}
+
+/* ========================================================================= */
+/* APPLE LIQUID GLASS LEDGER TAB (F9)                                        */
+/* ========================================================================= */
+
+.apple-liquid-ledger-scope {
+  background: transparent !important;
+  border-radius: 24px !important;
+}
+
+.apple-liquid-ledger-scope :not(thead)[style*="#09090b"],
+.apple-liquid-ledger-scope :not(thead)[style*="rgb(9, 9, 11)"],
+.apple-liquid-ledger-scope :not(thead)[style*="#18181b"],
+.apple-liquid-ledger-scope :not(thead)[style*="rgb(24, 24, 27)"] {
+  background: rgba(255, 255, 255, 0.045) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+.apple-liquid-ledger-scope .shadcn-btn {
+  border-radius: 9999px !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+
+.apple-liquid-ledger-scope .shadcn-btn-default {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.5) 0%, rgba(10, 132, 255, 0.74) 100%) !important;
+  border: 1px solid rgba(186, 230, 253, 0.5) !important;
+  color: #ffffff !important;
+}
+
+.apple-liquid-ledger-scope .shadcn-btn-outline {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+}
+
+.apple-liquid-ledger-scope .shadcn-btn-destructive {
+  background: linear-gradient(135deg, rgba(244, 63, 94, 0.55) 0%, rgba(225, 29, 72, 0.78) 100%) !important;
+  border: 1px solid rgba(253, 164, 175, 0.45) !important;
+  color: #ffffff !important;
+}
+
+.apple-liquid-ledger-scope table thead,
+.apple-liquid-ledger-scope table thead[style],
+.apple-liquid-ledger-scope table thead tr,
+.apple-liquid-ledger-scope table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: linear-gradient(180deg, #1b253b 0%, #121a2b 100%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+
+.apple-liquid-ledger-scope tbody tr {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: transparent !important;
+  transition: background 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
+}
+
+.apple-liquid-ledger-scope tbody tr:hover {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.12) 0%, rgba(125, 211, 252, 0.08) 50%, rgba(255, 255, 255, 0.1) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.apple-liquid-ledger-scope tbody td {
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+/* ========================================================================= */
+/* APPLE LIQUID GLASS SETTINGS & CONTROL CENTER (F10)                        */
+/* ========================================================================= */
+
+.apple-liquid-settings-scope {
+  background: transparent !important;
+  border-radius: 24px !important;
+}
+
+.apple-liquid-settings-scope .shadcn-card {
+  border-radius: 22px !important;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.035) 55%, rgba(255, 255, 255, 0.07) 100%) !important;
+  backdrop-filter: blur(28px) saturate(195%) brightness(1.06) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(195%) brightness(1.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  box-shadow:
+    0 16px 40px -12px rgba(0, 0, 0, 0.5),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.42),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.08) !important;
+}
+
+.apple-liquid-settings-scope .shadcn-card-header {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+.apple-liquid-settings-scope :not(thead)[style*="#09090b"],
+.apple-liquid-settings-scope :not(thead)[style*="rgb(9, 9, 11)"],
+.apple-liquid-settings-scope :not(thead)[style*="#121215"],
+.apple-liquid-settings-scope :not(thead)[style*="rgb(18, 18, 21)"],
+.apple-liquid-settings-scope :not(thead)[style*="#18181b"],
+.apple-liquid-settings-scope :not(thead)[style*="rgb(24, 24, 27)"] {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+.apple-liquid-settings-scope input:not([type="checkbox"]):not([type="range"]):not([type="color"]),
+.apple-liquid-settings-scope select,
+.apple-liquid-settings-scope textarea {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+  border-radius: 12px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+}
+
+.apple-liquid-settings-scope input:not([type="checkbox"]):not([type="range"]):not([type="color"]):focus,
+.apple-liquid-settings-scope select:focus,
+.apple-liquid-settings-scope textarea:focus {
+  border-color: rgba(125, 211, 252, 0.68) !important;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+}
+
+.apple-liquid-settings-scope select option {
+  background: #0f172a;
+  color: #ffffff;
+}
+
+.apple-liquid-settings-scope .shadcn-btn,
+.apple-liquid-settings-scope .mac-btn {
+  border-radius: 9999px !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease !important;
+}
+
+.apple-liquid-settings-scope .shadcn-btn:hover:not(:disabled),
+.apple-liquid-settings-scope .mac-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.1);
+}
+
+.apple-liquid-settings-scope .shadcn-btn-default {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.5) 0%, rgba(10, 132, 255, 0.75) 100%) !important;
+  border: 1px solid rgba(186, 230, 253, 0.5) !important;
+  color: #ffffff !important;
+}
+
+.apple-liquid-settings-scope .shadcn-btn-outline,
+.apple-liquid-settings-scope .shadcn-btn-secondary {
+  background: rgba(255, 255, 255, 0.09) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  color: #ffffff !important;
+}
+
+.apple-liquid-settings-scope .shadcn-btn-destructive {
+  background: linear-gradient(135deg, rgba(244, 63, 94, 0.55) 0%, rgba(225, 29, 72, 0.78) 100%) !important;
+  border: 1px solid rgba(253, 164, 175, 0.45) !important;
+  color: #ffffff !important;
+}
+
+.apple-liquid-settings-scope .shadcn-tabs-list {
+  background: rgba(0, 0, 0, 0.24) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 9999px !important;
+  padding: 3px !important;
+}
+
+.apple-liquid-settings-scope .shadcn-tabs-trigger {
+  border-radius: 9999px !important;
+  color: rgba(241, 245, 249, 0.82) !important;
+}
+
+.apple-liquid-settings-scope .shadcn-tabs-trigger[data-state="active"] {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.1) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.34) !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+}
+
+.apple-liquid-settings-scope [style*="#71717a"],
+.apple-liquid-settings-scope [style*="rgb(113, 113, 122)"],
+.apple-liquid-settings-scope [style*="#52525b"],
+.apple-liquid-settings-scope [style*="rgb(82, 82, 91)"],
+.apple-liquid-settings-scope [style*="#a1a1aa"],
+.apple-liquid-settings-scope [style*="rgb(161, 161, 170)"],
+.apple-liquid-settings-scope [style*="#94a3b8"],
+.apple-liquid-settings-scope [style*="rgb(148, 163, 184)"] {
+  color: rgba(241, 245, 249, 0.88) !important;
+}
+

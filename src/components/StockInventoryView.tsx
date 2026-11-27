@@ -1831,94 +1831,81 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
 
   return (
     <div 
-      className="glass-panel" 
+      className="apple-liquid-panel apple-liquid-stock-scope" 
       style={{
         flex: 1,
         display: 'flex',
         flexDirection: 'column',
         height: '100%',
         minHeight: 0,
-        overflow: 'hidden',
-        background: 'rgba(11, 15, 25, 0.94)',
-        backdropFilter: 'blur(20px)',
-        border: '1px solid rgba(255, 255, 255, 0.08)',
-        borderRadius: '10px'
+        overflow: 'hidden'
       }}
     >
       {/* ------------------------------------------------------------- */}
-      {/* TOP HEADER: TITLE & 5 SUB-TABS (MATCHING DESKTOP SOFTWARE) */}
+      {/* FLOATING APPLE LIQUID GLASS HEADER & 5 SUB-TABS               */}
       {/* ------------------------------------------------------------- */}
       <div 
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '8px 12px',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-          background: 'rgba(0, 0, 0, 0.35)',
-          gap: '12px',
-          flexShrink: 0
+        className="apple-liquid-floating-toolbar"
+        style={{ margin: '10px 12px 4px', borderRadius: '20px', padding: '8px 14px' }}
+        onMouseMove={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+          e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
         }}
       >
         {/* Module Title */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <div 
+            className="apple-liquid-avatar"
             style={{
               width: '36px',
               height: '36px',
-              borderRadius: '8px',
-              background: '#18181b',
-              border: '1px solid #27272a',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#f4f4f5'
+              borderRadius: '12px',
+              background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.5) 0%, rgba(10, 132, 255, 0.78) 100%)'
             }}
           >
-            <Package size={18} />
+            <Package size={18} color="#ffffff" />
           </div>
           <div>
-            <div style={{ fontSize: '15px', fontWeight: 700, color: '#f4f4f5', letterSpacing: '-0.3px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{ fontSize: '15px', fontWeight: 700, color: '#ffffff', letterSpacing: '-0.3px', display: 'flex', alignItems: 'center', gap: '8px', textShadow: '0 1px 2px rgba(0,0,0,0.4)' }}>
               <span>Stock Inventory</span>
-              <ShadcnBadge variant="outline" style={{ fontSize: '10px' }}>F8 Module</ShadcnBadge>
+              <span className="apple-liquid-counter-pill" style={{ fontSize: '10px', padding: '2px 8px' }}>F8 Module</span>
             </div>
-            <div style={{ fontSize: '11px', color: '#a1a1aa' }}>
+            <div style={{ fontSize: '11px', color: 'rgba(241, 245, 249, 0.85)', marginTop: '1px' }}>
               Multi-Length Tracker • Inward/Outward Ledger • Balance Sheet
             </div>
           </div>
         </div>
 
-        {/* 5 Inner Tabs Bar (Authentic shadcn/ui Tabs) */}
-        <ShadcnTabs
-          value={activeTab}
-          onValueChange={(val) => {
-            macAudio.playClick();
-            setActiveTab(val as StockInnerTab);
-          }}
-        >
-          <ShadcnTabsList>
-            <ShadcnTabsTrigger value="entry">
-              <ArrowDownLeft size={13} style={{ marginRight: 6 }} />
-              <span>Enter Stock</span>
-            </ShadcnTabsTrigger>
-            <ShadcnTabsTrigger value="inward">
-              <Layers size={13} style={{ marginRight: 6 }} />
-              <span>Inward History</span>
-            </ShadcnTabsTrigger>
-            <ShadcnTabsTrigger value="outward">
-              <ArrowUpRight size={13} style={{ marginRight: 6 }} />
-              <span>Sale (Outward)</span>
-            </ShadcnTabsTrigger>
-            <ShadcnTabsTrigger value="balance">
-              <Scale size={13} style={{ marginRight: 6 }} />
-              <span>Stock Balance</span>
-            </ShadcnTabsTrigger>
-            <ShadcnTabsTrigger value="barcode">
-              <Barcode size={13} style={{ marginRight: 6 }} />
-              <span>Print Barcode</span>
-            </ShadcnTabsTrigger>
-          </ShadcnTabsList>
-        </ShadcnTabs>
+        {/* 5 Inner Tabs Bar — Apple Liquid Glass Segmented Switcher */}
+        <div className="apple-liquid-switcher">
+          {(
+            [
+              { value: 'entry' as StockInnerTab, label: 'Enter Stock', icon: ArrowDownLeft },
+              { value: 'inward' as StockInnerTab, label: 'Inward History', icon: Layers },
+              { value: 'outward' as StockInnerTab, label: 'Sale (Outward)', icon: ArrowUpRight },
+              { value: 'balance' as StockInnerTab, label: 'Stock Balance', icon: Scale },
+              { value: 'barcode' as StockInnerTab, label: 'Print Barcode', icon: Barcode }
+            ]
+          ).map(({ value, label, icon: Icon }) => {
+            const isActive = activeTab === value;
+            return (
+              <button
+                key={value}
+                type="button"
+                onClick={() => {
+                  macAudio.playClick();
+                  setActiveTab(value);
+                }}
+                className={`apple-liquid-tab-btn ${isActive ? 'active' : ''}`}
+                style={{ height: '28px', padding: '0 12px', fontSize: '11.5px' }}
+              >
+                <Icon size={13} />
+                <span>{label}</span>
+              </button>
+            );
+          })}
+        </div>
 
         {/* Quick Back to Bill or Status Indicator */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -1928,11 +1915,11 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 gap: '6px',
-                padding: '4px 10px',
-                borderRadius: '6px',
-                background: 'rgba(239, 68, 68, 0.15)',
-                border: '1px solid rgba(239, 68, 68, 0.35)',
-                color: '#f87171',
+                padding: '4px 11px',
+                borderRadius: '9999px',
+                background: 'rgba(244, 63, 94, 0.22)',
+                border: '1px solid rgba(253, 164, 175, 0.45)',
+                color: '#ffe4e6',
                 fontSize: '11px',
                 fontWeight: 700
               }}
@@ -1944,7 +1931,7 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: '#f87171',
+                  color: '#ffe4e6',
                   cursor: 'pointer',
                   display: 'flex',
                   padding: 0
@@ -1957,18 +1944,31 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
           )}
 
           {onBackToBill && (
-            <ShadcnButton
+            <button
               type="button"
-              variant="outline"
-              size="sm"
+              className="apple-liquid-pill-btn"
               onClick={() => {
                 macAudio.playClick();
                 onBackToBill();
               }}
+              style={{
+                height: '30px',
+                padding: '0 13px',
+                borderRadius: '9999px',
+                background: 'rgba(255, 255, 255, 0.1)',
+                border: '1px solid rgba(255, 255, 255, 0.22)',
+                color: '#ffffff',
+                fontSize: '11.5px',
+                fontWeight: 600,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                cursor: 'pointer'
+              }}
             >
               <span>Back to Bill</span>
               <ChevronRight size={13} />
-            </ShadcnButton>
+            </button>
           )}
         </div>
       </div>
@@ -2051,19 +2051,28 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
                       fontFamily: 'monospace'
                     }}
                   />
-                  <ShadcnButton
+                  <button
                     type="button"
-                    variant="secondary"
-                    size="sm"
+                    className="apple-liquid-pill-btn"
                     onClick={() => {
                       if (loadVoucherIdInput) {
                         handleLoadVoucherForEdit(parseInt(loadVoucherIdInput, 10));
                       }
                     }}
-                    style={{ height: '32px', fontSize: '12px' }}
+                    style={{
+                      height: '32px',
+                      padding: '0 14px',
+                      borderRadius: '9999px',
+                      background: 'rgba(255, 255, 255, 0.1)',
+                      border: '1px solid rgba(255, 255, 255, 0.22)',
+                      color: '#ffffff',
+                      fontSize: '12px',
+                      fontWeight: 600,
+                      cursor: 'pointer'
+                    }}
                   >
                     Load
-                  </ShadcnButton>
+                  </button>
                 </div>
               </div>
             </div>
@@ -3003,26 +3012,31 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
                   data={stockRows.filter(r => r.name && r.name.trim() !== '')}
                   columns={voucherItemCsvColumns}
                   onImport={handleImportVoucherItems}
+                  liquidGlass
                 />
 
-                <ShadcnButton
+                <button
                   type="button"
-                  variant="default"
-                  size="sm"
+                  className="apple-liquid-pill-btn"
                   onClick={handleSaveVoucher}
                   style={{
                     height: '32px',
                     fontSize: '12px',
                     fontWeight: 600,
                     padding: '0 16px',
+                    borderRadius: '9999px',
+                    background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.52) 0%, rgba(10, 132, 255, 0.78) 100%)',
+                    border: '1px solid rgba(186, 230, 253, 0.52)',
+                    color: '#ffffff',
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '6px'
+                    gap: '6px',
+                    cursor: 'pointer'
                   }}
                 >
                   <Save size={13} />
                   <span>{editingVoucherId !== null ? 'Update Voucher' : 'Save Voucher'}</span>
-                </ShadcnButton>
+                </button>
               </div>
             </div>
           </div>
@@ -3081,10 +3095,9 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
                 <option value="PURCHASE">PURCHASE BILLS</option>
               </ShadcnSelect>
 
-              <ShadcnButton
+              <button
                 type="button"
-                variant="outline"
-                size="sm"
+                className="apple-liquid-pill-btn"
                 onClick={() => {
                   macAudio.playClick();
                   setInwardSearch('');
@@ -3092,13 +3105,18 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
                 }}
                 style={{
                   height: '32px',
+                  padding: '0 14px',
+                  borderRadius: '9999px',
+                  background: 'rgba(255, 255, 255, 0.08)',
+                  border: '1px solid rgba(255, 255, 255, 0.2)',
+                  color: '#ffffff',
                   fontSize: '12px',
-                  borderColor: '#27272a',
-                  color: '#a1a1aa'
+                  fontWeight: 600,
+                  cursor: 'pointer'
                 }}
               >
                 Clear
-              </ShadcnButton>
+              </button>
 
               {/* Universal Excel/CSV Export, Import & Template */}
               <ExcelCsvActions<any>
@@ -3106,6 +3124,7 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
                 filenamePrefix="Stock_Inward_History"
                 data={filteredInwardItems}
                 columns={inwardHistoryCsvColumns}
+                liquidGlass
               />
             </div>
 
@@ -3118,14 +3137,19 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
               style={{
                 flex: 1,
                 minHeight: 0,
-                overflow: 'auto',
-                background: '#09090b',
-                border: '1px solid #27272a',
-                borderRadius: '8px',
+                overflow: 'hidden',
+                display: 'flex',
+                flexDirection: 'column',
+                background: 'rgba(255, 255, 255, 0.03)',
+                border: '1px solid rgba(255, 255, 255, 0.14)',
+                borderRadius: '18px',
                 outline: 'none'
               }}
             >
-              <Table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
+              <Table
+                containerStyle={{ flex: 1, minHeight: 0, height: '100%', overflow: 'auto', background: 'transparent' }}
+                style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}
+              >
                 <TableHeader style={{ position: 'sticky', top: 0, zIndex: 10, background: '#18181b' }}>
                   <TableRow style={{ borderBottom: '1px solid #27272a' }}>
                     <TableHead style={{ width: '100px', padding: '8px 10px', textAlign: 'left', color: '#a1a1aa', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase' }}>ID</TableHead>
@@ -3313,14 +3337,19 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
               style={{
                 flex: 1,
                 minHeight: 0,
-                overflow: 'auto',
-                background: '#09090b',
-                border: '1px solid #27272a',
-                borderRadius: '8px',
+                overflow: 'hidden',
+                display: 'flex',
+                flexDirection: 'column',
+                background: 'rgba(255, 255, 255, 0.03)',
+                border: '1px solid rgba(255, 255, 255, 0.14)',
+                borderRadius: '18px',
                 outline: 'none'
               }}
             >
-              <Table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
+              <Table
+                containerStyle={{ flex: 1, minHeight: 0, height: '100%', overflow: 'auto', background: 'transparent' }}
+                style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}
+              >
                 <TableHeader style={{ position: 'sticky', top: 0, zIndex: 10, background: '#18181b' }}>
                   <TableRow style={{ borderBottom: '1px solid #27272a' }}>
                     <TableHead style={{ width: '90px', padding: '8px 10px', textAlign: 'left', color: '#a1a1aa', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase' }}>BILL NO</TableHead>
@@ -3407,67 +3436,93 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
         {activeTab === 'balance' && (
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '8px', gap: '8px', minHeight: 0, overflow: 'hidden' }}>
             
-            {/* 4 shadcn/ui KPI Metric Cards */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '14px', flexShrink: 0 }}>
-              <ShadcnCard>
-                <ShadcnCardHeader style={{ padding: '14px 18px 10px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <span style={{ fontSize: '12px', fontWeight: 500, color: '#a1a1aa' }}>Total Unique Items</span>
-                    <Package size={15} color="#a1a1aa" />
+            {/* 4 Apple Liquid Glass KPI Metric Cards */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', flexShrink: 0 }}>
+              {[
+                {
+                  title: 'Total Unique Items',
+                  value: `${totalStats.totalItems}`,
+                  suffix: 'Profiles',
+                  sub: 'Active catalogued materials',
+                  icon: Package,
+                  orb: 'linear-gradient(135deg, #38bdf8 0%, #0a84ff 100%)',
+                  bar: 'linear-gradient(90deg, #38bdf8, #0a84ff)',
+                  pct: '78%',
+                  valColor: '#ffffff'
+                },
+                {
+                  title: 'Total Qty Balance',
+                  value: totalStats.totalQty,
+                  isCounter: true,
+                  suffix: 'PCS',
+                  sub: totalStats.totalQty >= 0 ? 'Optimal warehouse stock' : 'Negative stock alert',
+                  icon: Scale,
+                  orb: totalStats.totalQty >= 0 ? 'linear-gradient(135deg, #34d399 0%, #059669 100%)' : 'linear-gradient(135deg, #fb7185 0%, #e11d48 100%)',
+                  bar: totalStats.totalQty >= 0 ? 'linear-gradient(90deg, #34d399, #10b981)' : 'linear-gradient(90deg, #fb7185, #e11d48)',
+                  pct: '84%',
+                  valColor: totalStats.totalQty < 0 ? '#fda4af' : '#6ee7b7'
+                },
+                {
+                  title: 'Total U-Cap Balance',
+                  value: totalStats.totalUCap,
+                  isCounter: true,
+                  suffix: 'PCS',
+                  sub: 'Upper cap inventory reserve',
+                  icon: ArrowDownLeft,
+                  orb: 'linear-gradient(135deg, #64d2ff 0%, #0284c7 100%)',
+                  bar: 'linear-gradient(90deg, #64d2ff, #0284c7)',
+                  pct: '66%',
+                  valColor: totalStats.totalUCap < 0 ? '#fda4af' : '#ffffff'
+                },
+                {
+                  title: 'Total L-Cap Balance',
+                  value: totalStats.totalLCap,
+                  isCounter: true,
+                  suffix: 'PCS',
+                  sub: 'Lower cap inventory reserve',
+                  icon: ArrowUpRight,
+                  orb: 'linear-gradient(135deg, #c084fc 0%, #7c3aed 100%)',
+                  bar: 'linear-gradient(90deg, #c084fc, #7c3aed)',
+                  pct: '62%',
+                  valColor: totalStats.totalLCap < 0 ? '#fda4af' : '#ffffff'
+                }
+              ].map((kpi) => {
+                const KpiIcon = kpi.icon;
+                return (
+                  <div
+                    key={kpi.title}
+                    className="apple-liquid-card"
+                    style={{ padding: '14px 16px', gap: '8px', cursor: 'default' }}
+                    onMouseMove={(e) => {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+                      e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <span style={{ fontSize: '12px', fontWeight: 600, color: 'rgba(241, 245, 249, 0.88)' }}>{kpi.title}</span>
+                      <div className="apple-liquid-avatar" style={{ width: '30px', height: '30px', background: kpi.orb }}>
+                        <KpiIcon size={14} color="#ffffff" />
+                      </div>
+                    </div>
+                    <div style={{ fontSize: '23px', fontWeight: 700, color: kpi.valColor, fontVariantNumeric: 'tabular-nums', letterSpacing: '-0.02em', lineHeight: 1.15 }}>
+                      {kpi.isCounter ? (
+                        <AnimatedCounter value={Number(kpi.value)} suffix={<span style={{ fontSize: '11.5px', fontWeight: 600, color: 'rgba(241, 245, 249, 0.78)', marginLeft: '5px' }}>{kpi.suffix}</span>} />
+                      ) : (
+                        <>
+                          {kpi.value} <span style={{ fontSize: '12px', fontWeight: 600, color: 'rgba(241, 245, 249, 0.78)' }}>{kpi.suffix}</span>
+                        </>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
+                      <span style={{ fontSize: '11px', color: 'rgba(226, 232, 240, 0.78)' }}>{kpi.sub}</span>
+                      <div style={{ height: '4px', width: '100%', borderRadius: '9999px', background: 'rgba(255, 255, 255, 0.1)', overflow: 'hidden' }}>
+                        <div style={{ height: '100%', width: kpi.pct, borderRadius: '9999px', background: kpi.bar, boxShadow: '0 0 8px rgba(255, 255, 255, 0.35)' }} />
+                      </div>
+                    </div>
                   </div>
-                  <ShadcnCardTitle style={{ fontSize: '22px', fontWeight: 700, marginTop: '4px' }}>
-                    {totalStats.totalItems} Profiles
-                  </ShadcnCardTitle>
-                  <ShadcnCardDescription style={{ fontSize: '11px', marginTop: '2px' }}>
-                    Active catalogued materials
-                  </ShadcnCardDescription>
-                </ShadcnCardHeader>
-              </ShadcnCard>
-
-              <ShadcnCard>
-                <ShadcnCardHeader style={{ padding: '14px 18px 10px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <span style={{ fontSize: '12px', fontWeight: 500, color: '#a1a1aa' }}>Total Qty Balance</span>
-                    <Scale size={15} color="#a1a1aa" />
-                  </div>
-                  <ShadcnCardTitle style={{ fontSize: '22px', fontWeight: 700, marginTop: '4px', color: totalStats.totalQty < 0 ? '#ef4444' : '#f4f4f5' }}>
-                    <AnimatedCounter value={totalStats.totalQty} suffix={<span style={{ fontSize: '12px', fontWeight: 500, color: '#a1a1aa', marginLeft: '4px' }}>PCS</span>} />
-                  </ShadcnCardTitle>
-                  <ShadcnCardDescription style={{ fontSize: '11px', marginTop: '2px' }}>
-                    {totalStats.totalQty >= 0 ? 'Optimal warehouse stock' : 'Negative stock alert'}
-                  </ShadcnCardDescription>
-                </ShadcnCardHeader>
-              </ShadcnCard>
-
-              <ShadcnCard>
-                <ShadcnCardHeader style={{ padding: '14px 18px 10px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <span style={{ fontSize: '12px', fontWeight: 500, color: '#a1a1aa' }}>Total U-Cap Balance</span>
-                    <ArrowDownLeft size={15} color="#a1a1aa" />
-                  </div>
-                  <ShadcnCardTitle style={{ fontSize: '22px', fontWeight: 700, marginTop: '4px', color: totalStats.totalUCap < 0 ? '#ef4444' : '#f4f4f5' }}>
-                    <AnimatedCounter value={totalStats.totalUCap} suffix={<span style={{ fontSize: '12px', fontWeight: 500, color: '#a1a1aa', marginLeft: '4px' }}>PCS</span>} />
-                  </ShadcnCardTitle>
-                  <ShadcnCardDescription style={{ fontSize: '11px', marginTop: '2px' }}>
-                    Upper cap inventory reserve
-                  </ShadcnCardDescription>
-                </ShadcnCardHeader>
-              </ShadcnCard>
-
-              <ShadcnCard>
-                <ShadcnCardHeader style={{ padding: '14px 18px 10px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <span style={{ fontSize: '12px', fontWeight: 500, color: '#a1a1aa' }}>Total L-Cap Balance</span>
-                    <ArrowUpRight size={15} color="#a1a1aa" />
-                  </div>
-                  <ShadcnCardTitle style={{ fontSize: '22px', fontWeight: 700, marginTop: '4px', color: totalStats.totalLCap < 0 ? '#ef4444' : '#f4f4f5' }}>
-                    <AnimatedCounter value={totalStats.totalLCap} suffix={<span style={{ fontSize: '12px', fontWeight: 500, color: '#a1a1aa', marginLeft: '4px' }}>PCS</span>} />
-                  </ShadcnCardTitle>
-                  <ShadcnCardDescription style={{ fontSize: '11px', marginTop: '2px' }}>
-                    Lower cap inventory reserve
-                  </ShadcnCardDescription>
-                </ShadcnCardHeader>
-              </ShadcnCard>
+                );
+              })}
             </div>
 
             {/* Filter & Export Toolbar */}
@@ -3561,26 +3616,31 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
                   filenamePrefix="Stock_Balance"
                   data={filteredBalanceList}
                   columns={stockBalanceCsvColumns}
+                  liquidGlass
                 />
 
-                <ShadcnButton
+                <button
                   type="button"
-                  variant="default"
-                  size="sm"
+                  className="apple-liquid-pill-btn"
                   onClick={handlePrintStockReport}
                   style={{
                     height: '32px',
                     fontSize: '12px',
                     fontWeight: 600,
-                    padding: '0 14px',
+                    padding: '0 15px',
+                    borderRadius: '9999px',
+                    background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.52) 0%, rgba(10, 132, 255, 0.78) 100%)',
+                    border: '1px solid rgba(186, 230, 253, 0.52)',
+                    color: '#ffffff',
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '6px'
+                    gap: '6px',
+                    cursor: 'pointer'
                   }}
                 >
                   <Printer size={13} />
                   <span>Print Report</span>
-                </ShadcnButton>
+                </button>
               </div>
             </div>
 
@@ -3594,46 +3654,46 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
                 flex: 1,
                 minHeight: 0,
                 overflow: 'auto',
-                background: '#09090b',
-                border: '1px solid #27272a',
-                borderRadius: '8px',
+                background: 'rgba(255, 255, 255, 0.025)',
+                border: '1px solid rgba(255, 255, 255, 0.16)',
+                borderRadius: '18px',
                 outline: 'none'
               }}
             >
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
-                <thead style={{ position: 'sticky', top: 0, zIndex: 10 }}>
+                <thead style={{ position: 'sticky', top: 0, zIndex: 30 }}>
                   {/* Top Level Grouping Row */}
-                  <tr style={{ background: '#18181b', borderBottom: '1px solid #27272a' }}>
-                    <th rowSpan={2} style={{ minWidth: '280px', padding: '8px 12px', textAlign: 'left', color: '#a1a1aa', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em', borderRight: '1px solid #27272a' }}>
+                  <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.14)' }}>
+                    <th rowSpan={2} style={{ minWidth: '280px', padding: '9px 14px', textAlign: 'left', color: '#ffffff', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', borderRight: '1px solid rgba(255, 255, 255, 0.12)' }}>
                       ITEM NAME (WITH SIZE)
                     </th>
-                    <th colSpan={3} style={{ padding: '6px 8px', textAlign: 'center', color: '#a1a1aa', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', borderRight: '1px solid #27272a', background: '#18181b' }}>
+                    <th colSpan={3} style={{ padding: '7px 8px', textAlign: 'center', color: '#6ee7b7', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', borderRight: '1px solid rgba(255, 255, 255, 0.12)' }}>
                       ITEM QTY
                     </th>
-                    <th colSpan={3} style={{ padding: '6px 8px', textAlign: 'center', color: '#a1a1aa', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', borderRight: '1px solid #27272a', background: '#18181b' }}>
+                    <th colSpan={3} style={{ padding: '7px 8px', textAlign: 'center', color: '#7dd3fc', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', borderRight: '1px solid rgba(255, 255, 255, 0.12)' }}>
                       U CAP
                     </th>
-                    <th colSpan={3} style={{ padding: '6px 8px', textAlign: 'center', color: '#a1a1aa', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', borderRight: '1px solid #27272a', background: '#18181b' }}>
+                    <th colSpan={3} style={{ padding: '7px 8px', textAlign: 'center', color: '#d8b4fe', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', borderRight: '1px solid rgba(255, 255, 255, 0.12)' }}>
                       L CAP
                     </th>
-                    <th rowSpan={2} style={{ width: '90px', padding: '8px 8px', textAlign: 'center', color: '#a1a1aa', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase' }}>
+                    <th rowSpan={2} style={{ width: '100px', padding: '9px 8px', textAlign: 'center', color: '#ffffff', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                       STATUS
                     </th>
                   </tr>
 
                   {/* Sub-Header Row */}
-                  <tr style={{ background: '#18181b', borderBottom: '1px solid #27272a' }}>
-                    <th style={{ width: '65px', padding: '6px 8px', textAlign: 'right', color: '#71717a', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase' }}>In</th>
-                    <th style={{ width: '65px', padding: '6px 8px', textAlign: 'right', color: '#71717a', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase' }}>Out</th>
-                    <th style={{ width: '75px', padding: '6px 8px', textAlign: 'right', color: '#a1a1aa', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', borderRight: '1px solid #27272a' }}>Balance</th>
+                  <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.18)' }}>
+                    <th style={{ width: '65px', padding: '6px 8px', textAlign: 'right', color: 'rgba(241, 245, 249, 0.85)', fontSize: '10.5px', fontWeight: 600, textTransform: 'uppercase' }}>In</th>
+                    <th style={{ width: '65px', padding: '6px 8px', textAlign: 'right', color: 'rgba(241, 245, 249, 0.85)', fontSize: '10.5px', fontWeight: 600, textTransform: 'uppercase' }}>Out</th>
+                    <th style={{ width: '78px', padding: '6px 10px', textAlign: 'right', color: '#6ee7b7', fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', borderRight: '1px solid rgba(255, 255, 255, 0.12)' }}>Balance</th>
 
-                    <th style={{ width: '65px', padding: '6px 8px', textAlign: 'right', color: '#71717a', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase' }}>In</th>
-                    <th style={{ width: '65px', padding: '6px 8px', textAlign: 'right', color: '#71717a', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase' }}>Out</th>
-                    <th style={{ width: '75px', padding: '6px 8px', textAlign: 'right', color: '#a1a1aa', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', borderRight: '1px solid #27272a' }}>Balance</th>
+                    <th style={{ width: '65px', padding: '6px 8px', textAlign: 'right', color: 'rgba(241, 245, 249, 0.85)', fontSize: '10.5px', fontWeight: 600, textTransform: 'uppercase' }}>In</th>
+                    <th style={{ width: '65px', padding: '6px 8px', textAlign: 'right', color: 'rgba(241, 245, 249, 0.85)', fontSize: '10.5px', fontWeight: 600, textTransform: 'uppercase' }}>Out</th>
+                    <th style={{ width: '78px', padding: '6px 10px', textAlign: 'right', color: '#7dd3fc', fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', borderRight: '1px solid rgba(255, 255, 255, 0.12)' }}>Balance</th>
 
-                    <th style={{ width: '65px', padding: '6px 8px', textAlign: 'right', color: '#71717a', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase' }}>In</th>
-                    <th style={{ width: '65px', padding: '6px 8px', textAlign: 'right', color: '#71717a', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase' }}>Out</th>
-                    <th style={{ width: '75px', padding: '6px 8px', textAlign: 'right', color: '#a1a1aa', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', borderRight: '1px solid #27272a' }}>Balance</th>
+                    <th style={{ width: '65px', padding: '6px 8px', textAlign: 'right', color: 'rgba(241, 245, 249, 0.85)', fontSize: '10.5px', fontWeight: 600, textTransform: 'uppercase' }}>In</th>
+                    <th style={{ width: '65px', padding: '6px 8px', textAlign: 'right', color: 'rgba(241, 245, 249, 0.85)', fontSize: '10.5px', fontWeight: 600, textTransform: 'uppercase' }}>Out</th>
+                    <th style={{ width: '78px', padding: '6px 10px', textAlign: 'right', color: '#d8b4fe', fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', borderRight: '1px solid rgba(255, 255, 255, 0.12)' }}>Balance</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -3648,53 +3708,63 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
                           macAudio.playClick();
                         }}
                         style={{
-                          borderBottom: '1px solid #27272a',
-                          background: isSelected ? '#27272a' : (idx % 2 === 0 ? 'rgba(24, 24, 27, 0.4)' : 'transparent'),
+                          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+                          background: isSelected ? 'rgba(56, 189, 248, 0.2)' : 'transparent',
                           borderLeft: isSelected ? '3px solid #38bdf8' : '3px solid transparent',
                           cursor: 'pointer',
                           transition: 'background-color 0.15s ease'
                         }}
                       >
                         {/* Item Name */}
-                        <td style={{ padding: '8px 12px', color: '#f4f4f5', fontWeight: 500, borderRight: '1px solid #27272a', fontSize: '12px' }}>
+                        <td style={{ padding: '8px 14px', color: '#ffffff', fontWeight: 600, borderRight: '1px solid rgba(255, 255, 255, 0.08)', fontSize: '12px' }}>
                           {row.itemName}
                         </td>
 
                         {/* Qty In, Out, Balance */}
-                        <td style={{ padding: '8px 8px', textAlign: 'right', color: '#a1a1aa', fontSize: '12px' }}>{row.inwardQty}</td>
-                        <td style={{ padding: '8px 8px', textAlign: 'right', color: '#a1a1aa', fontSize: '12px' }}>{row.outwardQty}</td>
-                        <td style={{ padding: '8px 8px', textAlign: 'right', fontWeight: 500, fontSize: '12px', color: row.balanceQty < 0 ? '#ef4444' : '#f4f4f5', borderRight: '1px solid #27272a' }}>
+                        <td style={{ padding: '8px 8px', textAlign: 'right', color: 'rgba(241, 245, 249, 0.85)', fontSize: '12px', fontVariantNumeric: 'tabular-nums' }}>{row.inwardQty}</td>
+                        <td style={{ padding: '8px 8px', textAlign: 'right', color: 'rgba(226, 232, 240, 0.72)', fontSize: '12px', fontVariantNumeric: 'tabular-nums' }}>{row.outwardQty}</td>
+                        <td style={{ padding: '8px 10px', textAlign: 'right', fontWeight: 700, fontSize: '12.5px', fontVariantNumeric: 'tabular-nums', color: row.balanceQty < 0 ? '#fda4af' : row.balanceQty > 0 ? '#6ee7b7' : '#ffffff', borderRight: '1px solid rgba(255, 255, 255, 0.08)' }}>
                           {row.balanceQty}
                         </td>
 
                         {/* U Cap In, Out, Balance */}
-                        <td style={{ padding: '8px 8px', textAlign: 'right', color: '#a1a1aa', fontSize: '12px' }}>{row.inwardUCap}</td>
-                        <td style={{ padding: '8px 8px', textAlign: 'right', color: '#a1a1aa', fontSize: '12px' }}>{row.outwardUCap}</td>
-                        <td style={{ padding: '8px 8px', textAlign: 'right', fontWeight: 500, fontSize: '12px', color: row.balanceUCap < 0 ? '#ef4444' : '#f4f4f5', borderRight: '1px solid #27272a' }}>
+                        <td style={{ padding: '8px 8px', textAlign: 'right', color: 'rgba(241, 245, 249, 0.85)', fontSize: '12px', fontVariantNumeric: 'tabular-nums' }}>{row.inwardUCap}</td>
+                        <td style={{ padding: '8px 8px', textAlign: 'right', color: 'rgba(226, 232, 240, 0.72)', fontSize: '12px', fontVariantNumeric: 'tabular-nums' }}>{row.outwardUCap}</td>
+                        <td style={{ padding: '8px 10px', textAlign: 'right', fontWeight: 700, fontSize: '12.5px', fontVariantNumeric: 'tabular-nums', color: row.balanceUCap < 0 ? '#fda4af' : row.balanceUCap > 0 ? '#7dd3fc' : '#ffffff', borderRight: '1px solid rgba(255, 255, 255, 0.08)' }}>
                           {row.balanceUCap}
                         </td>
 
                         {/* L Cap In, Out, Balance */}
-                        <td style={{ padding: '8px 8px', textAlign: 'right', color: '#a1a1aa', fontSize: '12px' }}>{row.inwardLCap}</td>
-                        <td style={{ padding: '8px 8px', textAlign: 'right', color: '#a1a1aa', fontSize: '12px' }}>{row.outwardLCap}</td>
-                        <td style={{ padding: '8px 8px', textAlign: 'right', fontWeight: 500, fontSize: '12px', color: row.balanceLCap < 0 ? '#ef4444' : '#f4f4f5', borderRight: '1px solid #27272a' }}>
+                        <td style={{ padding: '8px 8px', textAlign: 'right', color: 'rgba(241, 245, 249, 0.85)', fontSize: '12px', fontVariantNumeric: 'tabular-nums' }}>{row.inwardLCap}</td>
+                        <td style={{ padding: '8px 8px', textAlign: 'right', color: 'rgba(226, 232, 240, 0.72)', fontSize: '12px', fontVariantNumeric: 'tabular-nums' }}>{row.outwardLCap}</td>
+                        <td style={{ padding: '8px 10px', textAlign: 'right', fontWeight: 700, fontSize: '12.5px', fontVariantNumeric: 'tabular-nums', color: row.balanceLCap < 0 ? '#fda4af' : row.balanceLCap > 0 ? '#d8b4fe' : '#ffffff', borderRight: '1px solid rgba(255, 255, 255, 0.08)' }}>
                           {row.balanceLCap}
                         </td>
 
-                        {/* Status Badge */}
+                        {/* Status Badge — Apple Liquid Glass Pill */}
                         <td style={{ textAlign: 'center', padding: '6px 8px' }}>
-                          <ShadcnBadge
-                            variant={row.status === 'NEGATIVE' ? 'destructive' : row.status === 'IN STOCK' ? 'secondary' : 'outline'}
+                          <span
                             style={{
-                              fontSize: '11px', padding: '2px 7px', borderRadius: '4px',
-                              ...(row.status === 'IN STOCK' ? { background: '#27272a', color: '#f4f4f5', border: '1px solid #3f3f46' }
-                                : row.status === 'LOW STOCK' ? { background: '#27272a', color: '#fbbf24', border: '1px solid #3f3f46' }
-                                : row.status === 'ZERO' ? { borderColor: '#27272a', color: '#71717a' }
-                                : {})
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              fontSize: '10px',
+                              fontWeight: 700,
+                              letterSpacing: '0.04em',
+                              padding: '2px 9px',
+                              borderRadius: '9999px',
+                              boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.28)',
+                              ...(row.status === 'IN STOCK'
+                                ? { background: 'rgba(16, 185, 129, 0.22)', color: '#6ee7b7', border: '1px solid rgba(110, 231, 183, 0.45)' }
+                                : row.status === 'LOW STOCK'
+                                ? { background: 'rgba(245, 158, 11, 0.22)', color: '#fde68a', border: '1px solid rgba(252, 211, 77, 0.45)' }
+                                : row.status === 'NEGATIVE'
+                                ? { background: 'rgba(244, 63, 94, 0.24)', color: '#ffe4e6', border: '1px solid rgba(253, 164, 175, 0.5)' }
+                                : { background: 'rgba(255, 255, 255, 0.09)', color: '#ffffff', border: '1px solid rgba(255, 255, 255, 0.2)' })
                             }}
                           >
                             {row.status}
-                          </ShadcnBadge>
+                          </span>
                         </td>
                       </tr>
                     );
@@ -3773,29 +3843,29 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
 
                 {/* Bulk Select Toggles */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginLeft: '12px' }}>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '12px', color: '#a1a1aa', cursor: 'pointer', userSelect: 'none' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 600, color: '#ffffff', cursor: 'pointer', userSelect: 'none' }}>
                     <input
                       type="checkbox"
+                      className="apple-liquid-checkbox is-emerald"
                       onChange={(e) => handleToggleAllBarcode('qtyChecked', e.target.checked)}
-                      style={{ cursor: 'pointer', accentColor: '#10b981' }}
                     />
                     <span>All Qty</span>
                   </label>
 
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '12px', color: '#a1a1aa', cursor: 'pointer', userSelect: 'none' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 600, color: '#ffffff', cursor: 'pointer', userSelect: 'none' }}>
                     <input
                       type="checkbox"
+                      className="apple-liquid-checkbox is-indigo"
                       onChange={(e) => handleToggleAllBarcode('uCapChecked', e.target.checked)}
-                      style={{ cursor: 'pointer', accentColor: '#818cf8' }}
                     />
                     <span>All U-Cap</span>
                   </label>
 
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '12px', color: '#a1a1aa', cursor: 'pointer', userSelect: 'none' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 600, color: '#ffffff', cursor: 'pointer', userSelect: 'none' }}>
                     <input
                       type="checkbox"
+                      className="apple-liquid-checkbox is-amber"
                       onChange={(e) => handleToggleAllBarcode('lCapChecked', e.target.checked)}
-                      style={{ cursor: 'pointer', accentColor: '#fb923c' }}
                     />
                     <span>All L-Cap</span>
                   </label>
@@ -3804,10 +3874,9 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
 
               {/* Action Buttons */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <ShadcnButton
+                <button
                   type="button"
-                  variant="default"
-                  size="sm"
+                  className="apple-liquid-pill-btn"
                   onClick={() => {
                     macAudio.playPop();
                     setIsBarcodePreviewOpen(true);
@@ -3816,15 +3885,20 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
                     height: '32px',
                     fontSize: '12px',
                     fontWeight: 600,
-                    padding: '0 14px',
+                    padding: '0 15px',
+                    borderRadius: '9999px',
+                    background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.52) 0%, rgba(10, 132, 255, 0.78) 100%)',
+                    border: '1px solid rgba(186, 230, 253, 0.52)',
+                    color: '#ffffff',
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '6px'
+                    gap: '6px',
+                    cursor: 'pointer'
                   }}
                 >
                   <Eye size={13} />
                   <span>PRINT PREVIEW ({barcodePrintJobs.length})</span>
-                </ShadcnButton>
+                </button>
               </div>
             </div>
 
@@ -3838,24 +3912,24 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
                 flex: 1,
                 minHeight: 0,
                 overflow: 'auto',
-                background: '#09090b',
-                border: '1px solid #27272a',
-                borderRadius: '8px',
+                background: 'rgba(255, 255, 255, 0.03)',
+                border: '1px solid rgba(255, 255, 255, 0.14)',
+                borderRadius: '18px',
                 outline: 'none'
               }}
             >
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
                 <thead style={{ position: 'sticky', top: 0, zIndex: 10, background: '#18181b' }}>
-                  <tr style={{ borderBottom: '1px solid #27272a' }}>
-                    <th style={{ minWidth: '240px', padding: '8px 12px', textAlign: 'left', color: '#a1a1aa', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>ITEM NAME</th>
-                    <th style={{ width: '80px', padding: '8px 8px', textAlign: 'center', color: '#a1a1aa', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase' }}>QTY</th>
-                    <th style={{ width: '50px', padding: '8px 8px', textAlign: 'center', color: '#a1a1aa', fontSize: '11px', fontWeight: 600 }}>☑</th>
-                    <th style={{ width: '120px', padding: '8px 10px', textAlign: 'left', color: '#a1a1aa', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', borderLeft: '1px solid #27272a' }}>U CAP</th>
-                    <th style={{ width: '80px', padding: '8px 8px', textAlign: 'center', color: '#a1a1aa', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase' }}>U QTY</th>
-                    <th style={{ width: '50px', padding: '8px 8px', textAlign: 'center', color: '#a1a1aa', fontSize: '11px', fontWeight: 600 }}>☑ U</th>
-                    <th style={{ width: '120px', padding: '8px 10px', textAlign: 'left', color: '#a1a1aa', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase', borderLeft: '1px solid #27272a' }}>L CAP</th>
-                    <th style={{ width: '80px', padding: '8px 8px', textAlign: 'center', color: '#a1a1aa', fontSize: '11px', fontWeight: 600, textTransform: 'uppercase' }}>L QTY</th>
-                    <th style={{ width: '50px', padding: '8px 8px', textAlign: 'center', color: '#a1a1aa', fontSize: '11px', fontWeight: 600 }}>☑ L</th>
+                  <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.14)' }}>
+                    <th style={{ minWidth: '240px', padding: '8px 12px', textAlign: 'left', color: '#ffffff', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>ITEM NAME</th>
+                    <th style={{ width: '80px', padding: '8px 8px', textAlign: 'center', color: '#ffffff', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase' }}>QTY</th>
+                    <th style={{ width: '58px', padding: '8px 8px', textAlign: 'center', color: '#ffffff', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase' }}>PRINT</th>
+                    <th style={{ width: '120px', padding: '8px 10px', textAlign: 'left', color: '#ffffff', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', borderLeft: '1px solid rgba(255, 255, 255, 0.12)' }}>U CAP</th>
+                    <th style={{ width: '80px', padding: '8px 8px', textAlign: 'center', color: '#ffffff', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase' }}>U QTY</th>
+                    <th style={{ width: '62px', padding: '8px 8px', textAlign: 'center', color: '#ffffff', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase' }}>U PRINT</th>
+                    <th style={{ width: '120px', padding: '8px 10px', textAlign: 'left', color: '#ffffff', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', borderLeft: '1px solid rgba(255, 255, 255, 0.12)' }}>L CAP</th>
+                    <th style={{ width: '80px', padding: '8px 8px', textAlign: 'center', color: '#ffffff', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase' }}>L QTY</th>
+                    <th style={{ width: '62px', padding: '8px 8px', textAlign: 'center', color: '#ffffff', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase' }}>L PRINT</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -3864,13 +3938,13 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
                     const st = barcodeStates[item.itemName] || {
                       itemName: item.itemName,
                       category: item.category,
-                      qty: 1,
+                      qty: 0,
                       qtyChecked: false,
                       uCapName: 'U Cap',
-                      uCapQty: 1,
+                      uCapQty: 0,
                       uCapChecked: false,
                       lCapName: 'L Cap',
-                      lCapQty: 1,
+                      lCapQty: 0,
                       lCapChecked: false
                     };
 
@@ -3883,89 +3957,92 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
                           macAudio.playClick();
                         }}
                         style={{
-                          borderBottom: '1px solid #27272a',
-                          background: isSelected ? '#27272a' : (idx % 2 === 0 ? 'rgba(24, 24, 27, 0.4)' : 'transparent'),
+                          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+                          background: isSelected ? 'rgba(56, 189, 248, 0.2)' : 'transparent',
                           borderLeft: isSelected ? '3px solid #38bdf8' : '3px solid transparent',
                           cursor: 'pointer',
                           transition: 'background-color 0.15s ease'
                         }}
                       >
-                        <td style={{ padding: '8px 12px', color: '#f4f4f5', fontWeight: 500, fontSize: '12px' }}>{item.itemName}</td>
+                        <td style={{ padding: '8px 12px', color: '#ffffff', fontWeight: 600, fontSize: '12px' }}>{item.itemName}</td>
 
                         {/* Main Item Qty & Checkbox */}
                         <td style={{ padding: '6px 8px', textAlign: 'center' }}>
                           <input
                             type="number"
                             min="1"
-                            value={st.qty}
+                            value={st.qty > 0 ? st.qty : ''}
                             onChange={(e) => {
-                              const val = Math.max(1, parseInt(e.target.value, 10) || 1);
+                              const raw = e.target.value;
+                              const val = raw === '' ? 0 : Math.max(0, parseInt(raw, 10) || 0);
                               setBarcodeStates((prev) => ({ ...prev, [item.itemName]: { ...st, qty: val } }));
                             }}
-                            style={{ width: '64px', height: '26px', textAlign: 'center', background: '#18181b', border: '1px solid #27272a', color: '#f4f4f5', borderRadius: '4px', fontSize: '12px', fontWeight: 500, outline: 'none' }}
+                            style={{ width: '64px', height: '26px', textAlign: 'center', background: 'rgba(255, 255, 255, 0.08)', border: '1px solid rgba(255, 255, 255, 0.18)', color: '#ffffff', borderRadius: '8px', fontSize: '12px', fontWeight: 600, outline: 'none' }}
                           />
                         </td>
                         <td style={{ textAlign: 'center' }}>
                           <input
                             type="checkbox"
+                            className="apple-liquid-checkbox is-emerald"
                             checked={st.qtyChecked}
                             onChange={(e) => {
                               macAudio.playHover();
                               setBarcodeStates((prev) => ({ ...prev, [item.itemName]: { ...st, qtyChecked: e.target.checked } }));
                             }}
-                            style={{ cursor: 'pointer', accentColor: '#10b981' }}
                           />
                         </td>
 
                         {/* U Cap Name, Qty & Checkbox */}
-                        <td style={{ padding: '8px 10px', color: '#a1a1aa', fontSize: '12px', borderLeft: '1px solid #27272a' }}>U Cap</td>
+                        <td style={{ padding: '8px 10px', color: '#ffffff', fontSize: '12px', borderLeft: '1px solid rgba(255, 255, 255, 0.1)' }}>U Cap</td>
                         <td style={{ padding: '6px 8px', textAlign: 'center' }}>
                           <input
                             type="number"
                             min="1"
-                            value={st.uCapQty}
+                            value={st.uCapQty > 0 ? st.uCapQty : ''}
                             onChange={(e) => {
-                              const val = Math.max(1, parseInt(e.target.value, 10) || 1);
+                              const raw = e.target.value;
+                              const val = raw === '' ? 0 : Math.max(0, parseInt(raw, 10) || 0);
                               setBarcodeStates((prev) => ({ ...prev, [item.itemName]: { ...st, uCapQty: val } }));
                             }}
-                            style={{ width: '64px', height: '26px', textAlign: 'center', background: '#18181b', border: '1px solid #27272a', color: '#f4f4f5', borderRadius: '4px', fontSize: '12px', fontWeight: 500, outline: 'none' }}
+                            style={{ width: '64px', height: '26px', textAlign: 'center', background: 'rgba(255, 255, 255, 0.08)', border: '1px solid rgba(255, 255, 255, 0.18)', color: '#ffffff', borderRadius: '8px', fontSize: '12px', fontWeight: 600, outline: 'none' }}
                           />
                         </td>
                         <td style={{ textAlign: 'center' }}>
                           <input
                             type="checkbox"
+                            className="apple-liquid-checkbox is-indigo"
                             checked={st.uCapChecked}
                             onChange={(e) => {
                               macAudio.playHover();
                               setBarcodeStates((prev) => ({ ...prev, [item.itemName]: { ...st, uCapChecked: e.target.checked } }));
                             }}
-                            style={{ cursor: 'pointer', accentColor: '#818cf8' }}
                           />
                         </td>
 
                         {/* L Cap Name, Qty & Checkbox */}
-                        <td style={{ padding: '8px 10px', color: '#a1a1aa', fontSize: '12px', borderLeft: '1px solid #27272a' }}>L Cap</td>
+                        <td style={{ padding: '8px 10px', color: '#ffffff', fontSize: '12px', borderLeft: '1px solid rgba(255, 255, 255, 0.1)' }}>L Cap</td>
                         <td style={{ padding: '6px 8px', textAlign: 'center' }}>
                           <input
                             type="number"
                             min="1"
-                            value={st.lCapQty}
+                            value={st.lCapQty > 0 ? st.lCapQty : ''}
                             onChange={(e) => {
-                              const val = Math.max(1, parseInt(e.target.value, 10) || 1);
+                              const raw = e.target.value;
+                              const val = raw === '' ? 0 : Math.max(0, parseInt(raw, 10) || 0);
                               setBarcodeStates((prev) => ({ ...prev, [item.itemName]: { ...st, lCapQty: val } }));
                             }}
-                            style={{ width: '64px', height: '26px', textAlign: 'center', background: '#18181b', border: '1px solid #27272a', color: '#f4f4f5', borderRadius: '4px', fontSize: '12px', fontWeight: 500, outline: 'none' }}
+                            style={{ width: '64px', height: '26px', textAlign: 'center', background: 'rgba(255, 255, 255, 0.08)', border: '1px solid rgba(255, 255, 255, 0.18)', color: '#ffffff', borderRadius: '8px', fontSize: '12px', fontWeight: 600, outline: 'none' }}
                           />
                         </td>
                         <td style={{ textAlign: 'center' }}>
                           <input
                             type="checkbox"
+                            className="apple-liquid-checkbox is-amber"
                             checked={st.lCapChecked}
                             onChange={(e) => {
                               macAudio.playHover();
                               setBarcodeStates((prev) => ({ ...prev, [item.itemName]: { ...st, lCapChecked: e.target.checked } }));
                             }}
-                            style={{ cursor: 'pointer', accentColor: '#fb923c' }}
                           />
                         </td>
                       </tr>

@@ -969,129 +969,103 @@ export const SettingsTabView: React.FC<Props> = ({
   };
 
   return (
-    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, gap: '8px', fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" }}>
+    <div
+      className="apple-liquid-panel apple-liquid-settings-scope"
+      style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, gap: '8px', overflow: 'hidden', fontFamily: "'SF Pro Display', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" }}
+    >
       {/* ========================================================================= */}
-      {/* TOP HEADER: APPLE CONTROL CENTER & SYSTEM SETTINGS SEGMENTED TAB BAR       */}
+      {/* TOP HEADER: FLOATING APPLE LIQUID GLASS CONTROL CENTER BAR                */}
       {/* ========================================================================= */}
       <div
-        className="glass-panel"
-        style={{
-          padding: '8px 16px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          borderRadius: '12px',
-          background: 'rgba(15, 23, 42, 0.72)',
-          backdropFilter: 'blur(20px)',
-          border: '1px solid rgba(255, 255, 255, 0.1)',
-          boxShadow: '0 8px 32px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.08)'
+        className="apple-liquid-floating-toolbar"
+        style={{ margin: '10px 12px 2px', borderRadius: '20px', padding: '8px 14px' }}
+        onMouseMove={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+          e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
         }}
       >
         {/* Left: macOS Control Center Brand Badge with Live System Status */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <div
+            className="apple-liquid-avatar"
             style={{
-              width: '30px',
-              height: '30px',
-              borderRadius: '8px',
-              background: 'linear-gradient(135deg, #0284c7, #38bdf8)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              boxShadow: '0 2px 10px rgba(56, 189, 248, 0.45)'
+              width: '32px',
+              height: '32px',
+              borderRadius: '10px',
+              background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.52) 0%, rgba(10, 132, 255, 0.8) 100%)'
             }}
           >
             <Sliders size={15} color="#ffffff" />
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ fontSize: '13px', fontWeight: 800, color: '#f8fafc', letterSpacing: '0.3px' }}>
+              <span style={{ fontSize: '13.5px', fontWeight: 700, color: '#ffffff', letterSpacing: '-0.2px', textShadow: '0 1px 2px rgba(0,0,0,0.4)' }}>
                 Control Center
               </span>
               <span
                 style={{
-                  fontSize: '9px',
-                  fontWeight: 800,
-                  padding: '1px 6px',
-                  borderRadius: '10px',
-                  background: 'rgba(34, 197, 94, 0.2)',
-                  color: '#4ade80',
-                  border: '1px solid rgba(34, 197, 94, 0.4)',
+                  fontSize: '9.5px',
+                  fontWeight: 700,
+                  padding: '2px 8px',
+                  borderRadius: '9999px',
+                  background: 'rgba(16, 185, 129, 0.22)',
+                  color: '#6ee7b7',
+                  border: '1px solid rgba(110, 231, 183, 0.45)',
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '3px'
+                  gap: '4px'
                 }}
               >
-                <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: '#22c55e' }} />
+                <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: '#34d399', boxShadow: '0 0 6px #34d399' }} />
                 ACTIVE
               </span>
             </div>
-            <span style={{ fontSize: '10px', color: '#94a3b8' }}>
+            <span style={{ fontSize: '10.5px', color: 'rgba(241, 245, 249, 0.85)' }}>
               macOS System Settings & Multi-Device Station Control
             </span>
           </div>
         </div>
 
         {/* Center: Live Station Diagnostics */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '3px 10px',
-              borderRadius: '20px',
-              background: 'rgba(255, 255, 255, 0.04)',
-              border: '1px solid rgba(255, 255, 255, 0.08)'
-            }}
-          >
-            <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#22c55e', boxShadow: '0 0 6px #22c55e' }} />
-            <span style={{ fontSize: '10.5px', color: '#cbd5e1', fontWeight: 600 }}>Sync: Live</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div className="apple-liquid-counter-pill" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#34d399', boxShadow: '0 0 6px #34d399' }} />
+            <span>Sync: Live</span>
           </div>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '3px 10px',
-              borderRadius: '20px',
-              background: 'rgba(255, 255, 255, 0.04)',
-              border: '1px solid rgba(255, 255, 255, 0.08)'
-            }}
-          >
-            <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#38bdf8', boxShadow: '0 0 6px #38bdf8' }} />
-            <span style={{ fontSize: '10.5px', color: '#cbd5e1', fontWeight: 600 }}>SQLite :5006</span>
+          <div className="apple-liquid-counter-pill" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#7dd3fc', boxShadow: '0 0 6px #7dd3fc' }} />
+            <span>SQLite :5006</span>
           </div>
         </div>
 
-        {/* Right: Authentic shadcn/ui Tabs Navigation */}
-        <div style={{ maxWidth: '960px' }}>
-          <ShadcnTabs
-            value={activeTab}
-            onValueChange={(val: string) => {
-              macAudio.playClick();
-              setActiveTab(val as SettingsMainTab);
-            }}
-          >
-            <ShadcnTabsList>
-              <ShadcnTabsTrigger value="GENERAL">
-                <SlidersHorizontal size={13} style={{ marginRight: 6 }} />
-                <span>General</span>
-              </ShadcnTabsTrigger>
-              <ShadcnTabsTrigger value="THEME">
-                <Palette size={13} style={{ marginRight: 6 }} />
-                <span>Theme & Wallpaper</span>
-              </ShadcnTabsTrigger>
-              <ShadcnTabsTrigger value="SHORTCUTS">
-                <Keyboard size={13} style={{ marginRight: 6 }} />
-                <span>Shortcuts & NumPad</span>
-              </ShadcnTabsTrigger>
-              <ShadcnTabsTrigger value="BARCODE">
-                <Barcode size={13} style={{ marginRight: 6 }} />
-                <span>Barcode Designer</span>
-              </ShadcnTabsTrigger>
-            </ShadcnTabsList>
-          </ShadcnTabs>
+        {/* Right: Apple Liquid Glass Segmented Tabs Navigation */}
+        <div className="apple-liquid-switcher">
+          {(
+            [
+              { value: 'GENERAL' as SettingsMainTab, label: 'General', icon: SlidersHorizontal },
+              { value: 'THEME' as SettingsMainTab, label: 'Theme & Wallpaper', icon: Palette },
+              { value: 'SHORTCUTS' as SettingsMainTab, label: 'Shortcuts & NumPad', icon: Keyboard },
+              { value: 'BARCODE' as SettingsMainTab, label: 'Barcode Designer', icon: Barcode }
+            ]
+          ).map(({ value, label, icon: Icon }) => {
+            const isActive = activeTab === value || (value === 'GENERAL' && (activeTab === 'PROFILE' || activeTab === 'BACKUP'));
+            return (
+              <button
+                key={value}
+                type="button"
+                onClick={() => {
+                  macAudio.playClick();
+                  setActiveTab(value);
+                }}
+                className={`apple-liquid-tab-btn ${isActive ? 'active' : ''}`}
+                style={{ height: '28px', padding: '0 12px', fontSize: '11.5px' }}
+              >
+                <Icon size={13} />
+                <span>{label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -1111,11 +1085,13 @@ export const SettingsTabView: React.FC<Props> = ({
           }}
         >
           {/* CARD 1: USER PROFILE & 2-WAY MULTI-USER LIVE SYNC */}
-          <ShadcnCard style={{ background: '#121215', border: '1px solid #27272a', borderRadius: '12px', display: 'flex', flexDirection: 'column' }}>
-            <ShadcnCardHeader style={{ padding: '14px 18px', borderBottom: '1px solid #27272a' }}>
+          <ShadcnCard style={{ display: 'flex', flexDirection: 'column' }}>
+            <ShadcnCardHeader style={{ padding: '14px 18px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <ShadcnCardTitle style={{ fontSize: '13px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px', color: '#f4f4f5' }}>
-                  <User size={16} style={{ color: '#38bdf8' }} />
+                <ShadcnCardTitle style={{ fontSize: '13.5px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '10px', color: '#ffffff' }}>
+                  <div className="apple-liquid-avatar" style={{ width: '28px', height: '28px', borderRadius: '9px', background: 'linear-gradient(135deg, #38bdf8 0%, #0a84ff 100%)' }}>
+                    <User size={14} color="#ffffff" />
+                  </div>
                   <span>User Profile & 2-Way Sync</span>
                 </ShadcnCardTitle>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -1123,17 +1099,17 @@ export const SettingsTabView: React.FC<Props> = ({
                     style={{
                       fontSize: '11px',
                       fontWeight: 600,
-                      padding: '3px 8px',
-                      borderRadius: '12px',
-                      background: 'rgba(34, 197, 94, 0.12)',
-                      color: '#4ade80',
-                      border: '1px solid rgba(34, 197, 94, 0.3)',
+                      padding: '3px 10px',
+                      borderRadius: '9999px',
+                      background: 'rgba(16, 185, 129, 0.2)',
+                      color: '#6ee7b7',
+                      border: '1px solid rgba(110, 231, 183, 0.42)',
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '5px'
                     }}
                   >
-                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#22c55e' }} />
+                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#34d399', boxShadow: '0 0 6px #34d399' }} />
                     Live Sync Active
                   </span>
                   <Tooltip title="Force 2-Way Sync Now (Multi-User Data Exchange)" side="bottom">
@@ -1143,7 +1119,7 @@ export const SettingsTabView: React.FC<Props> = ({
                       size="sm"
                       onClick={handleForceResync}
                       disabled={isSyncingNow}
-                      style={{ height: '32px', width: '32px', padding: 0, background: '#18181b', border: '1px solid #3f3f46', color: '#f4f4f5', borderRadius: '6px' }}
+                      style={{ height: '32px', width: '32px', padding: 0 }}
                     >
                       <RefreshCw size={13} className={isSyncingNow ? 'animate-spin' : ''} />
                     </ShadcnButton>
@@ -1154,7 +1130,7 @@ export const SettingsTabView: React.FC<Props> = ({
                       variant="default"
                       size="sm"
                       onClick={handleSaveProfile}
-                      style={{ height: '32px', width: '32px', padding: 0, background: '#0284c7', color: '#ffffff', borderRadius: '6px' }}
+                      style={{ height: '32px', width: '32px', padding: 0 }}
                     >
                       <Check size={14} />
                     </ShadcnButton>
@@ -1165,7 +1141,7 @@ export const SettingsTabView: React.FC<Props> = ({
 
             <ShadcnCardContent style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: '14px', flex: 1 }}>
               {/* Avatar Studio with all 34 3D Avatars and Expandable Grid */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '14px', background: 'rgba(24, 24, 27, 0.6)', padding: '10px 14px', borderRadius: '8px', border: '1px solid #27272a' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '14px', background: 'rgba(255, 255, 255, 0.055)', padding: '11px 14px', borderRadius: '16px', border: '1px solid rgba(255, 255, 255, 0.16)', boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.25)' }}>
                 <div style={{ position: 'relative', flexShrink: 0 }}>
                   <ShadcnAvatar size="lg" style={{ width: '48px', height: '48px', border: '2px solid #38bdf8', background: '#18181b', boxShadow: '0 0 14px rgba(56, 189, 248, 0.35)' }}>
                     <ShadcnAvatarImage src={userAvatar || getAvatarUrl(userAvatarId, userName)} alt={userName} />
@@ -1202,34 +1178,34 @@ export const SettingsTabView: React.FC<Props> = ({
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <span style={{ fontSize: '12px', fontWeight: 600, color: '#e4e4e7' }}>Operator Avatar</span>
-                      <span style={{ fontSize: '11px', color: '#38bdf8', fontWeight: 700, background: 'rgba(56, 189, 248, 0.1)', padding: '1px 7px', borderRadius: '4px', border: '1px solid rgba(56, 189, 248, 0.25)' }}>
+                      <span style={{ fontSize: '12px', fontWeight: 600, color: '#ffffff' }}>Operator Avatar</span>
+                      <span style={{ fontSize: '11px', color: '#bae6fd', fontWeight: 700, background: 'rgba(56, 189, 248, 0.2)', padding: '2px 9px', borderRadius: '9999px', border: '1px solid rgba(125, 211, 252, 0.4)' }}>
                         Avatar #{userAvatarId}
                       </span>
                     </div>
 
                     <button
                       type="button"
+                      className="apple-liquid-pill-btn"
                       onClick={() => {
                         macAudio.playPop();
                         setShowAllAvatarsModal(true);
                       }}
                       style={{
-                        background: 'rgba(56, 189, 248, 0.08)',
-                        border: '1px solid rgba(56, 189, 248, 0.3)',
-                        color: '#38bdf8',
-                        borderRadius: '4px',
+                        background: 'rgba(56, 189, 248, 0.18)',
+                        border: '1px solid rgba(125, 211, 252, 0.42)',
+                        color: '#ffffff',
+                        borderRadius: '9999px',
                         fontSize: '11px',
                         fontWeight: 600,
-                        padding: '2px 8px',
+                        padding: '3px 11px',
                         cursor: 'pointer',
                         display: 'flex',
                         alignItems: 'center',
-                        gap: '4px',
-                        transition: 'all 0.15s ease'
+                        gap: '4px'
                       }}
                     >
-                      <Sparkles size={11} />
+                      <Sparkles size={11} color="#7dd3fc" />
                       <span>View All 34</span>
                     </button>
                   </div>
@@ -1366,33 +1342,33 @@ export const SettingsTabView: React.FC<Props> = ({
                 </div>
               </div>
 
-              {/* Sync Options Strip */}
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'rgba(24, 24, 27, 0.6)', padding: '10px 14px', borderRadius: '8px', border: '1px solid #27272a' }}>
+              {/* Sync Options Strip — iOS 26 Liquid Glass Switches */}
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'rgba(255, 255, 255, 0.055)', padding: '10px 14px', borderRadius: '14px', border: '1px solid rgba(255, 255, 255, 0.16)', boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.22)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '18px' }}>
                   <Tooltip title="Automatic real-time sync with other users on the network" side="top">
-                    <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: '#f4f4f5', fontWeight: 500, cursor: 'pointer' }}>
-                      <input
-                        type="checkbox"
-                        checked={autoCloudSync}
-                        onChange={(e) => setAutoCloudSync(e.target.checked)}
-                        style={{ accentColor: '#38bdf8', cursor: 'pointer', width: '15px', height: '15px' }}
-                      />
+                    <div
+                      onClick={() => { macAudio.playClick(); setAutoCloudSync(!autoCloudSync); }}
+                      style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: '#ffffff', fontWeight: 600, cursor: 'pointer' }}
+                    >
+                      <span className={`apple-liquid-toggle ${autoCloudSync ? 'is-on' : ''}`}>
+                        <span className="apple-liquid-toggle-thumb" />
+                      </span>
                       <span>Auto 2-Way Sync</span>
-                    </label>
+                    </div>
                   </Tooltip>
                   <Tooltip title="Play audio chime when data syncs from other users" side="top">
-                    <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: '#f4f4f5', fontWeight: 500, cursor: 'pointer' }}>
-                      <input
-                        type="checkbox"
-                        checked={soundOnSync}
-                        onChange={(e) => setSoundOnSync(e.target.checked)}
-                        style={{ accentColor: '#38bdf8', cursor: 'pointer', width: '15px', height: '15px' }}
-                      />
+                    <div
+                      onClick={() => { macAudio.playClick(); setSoundOnSync(!soundOnSync); }}
+                      style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: '#ffffff', fontWeight: 600, cursor: 'pointer' }}
+                    >
+                      <span className={`apple-liquid-toggle ${soundOnSync ? 'is-on' : ''}`}>
+                        <span className="apple-liquid-toggle-thumb" />
+                      </span>
                       <span>Sync Audio</span>
-                    </label>
+                    </div>
                   </Tooltip>
                 </div>
-                <span style={{ fontSize: '11px', color: '#71717a' }}>
+                <span style={{ fontSize: '11px', color: 'rgba(241, 245, 249, 0.85)', fontWeight: 500 }}>
                   Last Synced: {lastSyncTime}
                 </span>
               </div>
@@ -1400,11 +1376,13 @@ export const SettingsTabView: React.FC<Props> = ({
           </ShadcnCard>
 
           {/* CARD 2: DEFAULT PRINTER & HARDWARE ROUTING */}
-          <ShadcnCard style={{ background: '#121215', border: '1px solid #27272a', borderRadius: '12px', display: 'flex', flexDirection: 'column' }}>
-            <ShadcnCardHeader style={{ padding: '14px 18px', borderBottom: '1px solid #27272a' }}>
+          <ShadcnCard style={{ display: 'flex', flexDirection: 'column' }}>
+            <ShadcnCardHeader style={{ padding: '14px 18px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <ShadcnCardTitle style={{ fontSize: '13px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px', color: '#f4f4f5' }}>
-                  <Printer size={16} style={{ color: '#38bdf8' }} />
+                <ShadcnCardTitle style={{ fontSize: '13.5px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '10px', color: '#ffffff' }}>
+                  <div className="apple-liquid-avatar" style={{ width: '28px', height: '28px', borderRadius: '9px', background: 'linear-gradient(135deg, #64d2ff 0%, #0284c7 100%)' }}>
+                    <Printer size={14} color="#ffffff" />
+                  </div>
                   <span>Default Printer & Hardware</span>
                 </ShadcnCardTitle>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -1412,17 +1390,17 @@ export const SettingsTabView: React.FC<Props> = ({
                     style={{
                       fontSize: '11px',
                       fontWeight: 600,
-                      padding: '3px 8px',
-                      borderRadius: '12px',
-                      background: printerEngineStatus === 'online' ? 'rgba(34, 197, 94, 0.12)' : 'rgba(239, 68, 68, 0.12)',
-                      color: printerEngineStatus === 'online' ? '#4ade80' : '#f87171',
-                      border: `1px solid ${printerEngineStatus === 'online' ? 'rgba(34, 197, 94, 0.3)' : 'rgba(239, 68, 68, 0.3)'}`,
+                      padding: '3px 10px',
+                      borderRadius: '9999px',
+                      background: printerEngineStatus === 'online' ? 'rgba(16, 185, 129, 0.2)' : 'rgba(244, 63, 94, 0.2)',
+                      color: printerEngineStatus === 'online' ? '#6ee7b7' : '#ffe4e6',
+                      border: `1px solid ${printerEngineStatus === 'online' ? 'rgba(110, 231, 183, 0.42)' : 'rgba(253, 164, 175, 0.45)'}`,
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '5px'
                     }}
                   >
-                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: printerEngineStatus === 'online' ? '#22c55e' : '#ef4444' }} />
+                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: printerEngineStatus === 'online' ? '#34d399' : '#fb7185' }} />
                     {printerEngineStatus === 'online' ? 'Spooler Online (:5005)' : 'Spooler Offline'}
                   </span>
                   <Tooltip title="Refresh Windows Printers List" side="bottom">
@@ -1432,7 +1410,7 @@ export const SettingsTabView: React.FC<Props> = ({
                       size="sm"
                       onClick={fetchPrintersList}
                       disabled={isPrinterChecking}
-                      style={{ height: '32px', width: '32px', padding: 0, background: '#18181b', border: '1px solid #3f3f46', color: '#f4f4f5', borderRadius: '6px' }}
+                      style={{ height: '32px', width: '32px', padding: 0 }}
                     >
                       <RefreshCw size={13} className={isPrinterChecking ? 'animate-spin' : ''} />
                     </ShadcnButton>
@@ -1444,7 +1422,7 @@ export const SettingsTabView: React.FC<Props> = ({
                       size="sm"
                       onClick={handleTestPrint}
                       disabled={isTestPrinting || printerEngineStatus === 'offline'}
-                      style={{ height: '32px', width: '32px', padding: 0, background: '#0284c7', color: '#ffffff', borderRadius: '6px' }}
+                      style={{ height: '32px', width: '32px', padding: 0 }}
                     >
                       <Printer size={14} />
                     </ShadcnButton>
@@ -1526,11 +1504,13 @@ export const SettingsTabView: React.FC<Props> = ({
           </ShadcnCard>
 
           {/* CARD 3: DOCUMENT NUMBERING & PREFIXES */}
-          <ShadcnCard style={{ background: '#121215', border: '1px solid #27272a', borderRadius: '12px', display: 'flex', flexDirection: 'column' }}>
-            <ShadcnCardHeader style={{ padding: '14px 18px', borderBottom: '1px solid #27272a' }}>
+          <ShadcnCard style={{ display: 'flex', flexDirection: 'column' }}>
+            <ShadcnCardHeader style={{ padding: '14px 18px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <ShadcnCardTitle style={{ fontSize: '13px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px', color: '#f4f4f5' }}>
-                  <FileText size={16} style={{ color: '#38bdf8' }} />
+                <ShadcnCardTitle style={{ fontSize: '13.5px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '10px', color: '#ffffff' }}>
+                  <div className="apple-liquid-avatar" style={{ width: '28px', height: '28px', borderRadius: '9px', background: 'linear-gradient(135deg, #a78bfa 0%, #6366f1 100%)' }}>
+                    <FileText size={14} color="#ffffff" />
+                  </div>
                   <span>Document Numbering & Prefixes</span>
                 </ShadcnCardTitle>
                 <Tooltip title="Apply Bill Prefix to All Historical Bills in Database" side="bottom">
@@ -1540,7 +1520,7 @@ export const SettingsTabView: React.FC<Props> = ({
                     size="sm"
                     disabled={isUpdatingBills}
                     onClick={() => handleApplyBillPrefix()}
-                    style={{ height: '32px', width: '32px', padding: 0, background: '#18181b', border: '1px solid #3f3f46', color: '#f4f4f5', borderRadius: '6px' }}
+                    style={{ height: '32px', width: '32px', padding: 0 }}
                   >
                     <RefreshCw size={13} className={isUpdatingBills ? 'animate-spin' : ''} />
                   </ShadcnButton>
@@ -1642,25 +1622,17 @@ export const SettingsTabView: React.FC<Props> = ({
           </ShadcnCard>
 
           {/* CARD 4: DATABASE BACKUP & RESTORE */}
-          <ShadcnCard style={{ background: '#121215', border: '1px solid #27272a', borderRadius: '12px', display: 'flex', flexDirection: 'column' }}>
-            <ShadcnCardHeader style={{ padding: '14px 18px', borderBottom: '1px solid #27272a' }}>
+          <ShadcnCard style={{ display: 'flex', flexDirection: 'column' }}>
+            <ShadcnCardHeader style={{ padding: '14px 18px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <ShadcnCardTitle style={{ fontSize: '13px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px', color: '#f4f4f5' }}>
-                  <Database size={16} style={{ color: '#38bdf8' }} />
+                <ShadcnCardTitle style={{ fontSize: '13.5px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '10px', color: '#ffffff' }}>
+                  <div className="apple-liquid-avatar" style={{ width: '28px', height: '28px', borderRadius: '9px', background: 'linear-gradient(135deg, #34d399 0%, #059669 100%)' }}>
+                    <Database size={14} color="#ffffff" />
+                  </div>
                   <span>Database Backup & Restore</span>
                 </ShadcnCardTitle>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span
-                    style={{
-                      fontSize: '11px',
-                      color: '#94a3b8',
-                      padding: '3px 10px',
-                      borderRadius: '12px',
-                      background: '#18181b',
-                      border: '1px solid #27272a',
-                      fontWeight: 500
-                    }}
-                  >
+                  <span className="apple-liquid-counter-pill">
                     {parties.length} Parties • {bills.length} Bills • {stockItems.length} Stock
                   </span>
                 </div>
@@ -1669,13 +1641,14 @@ export const SettingsTabView: React.FC<Props> = ({
 
             <ShadcnCardContent style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: '14px', flex: 1 }}>
               {/* Scope Selection Box */}
-              <div style={{ background: 'rgba(24, 24, 27, 0.6)', border: '1px solid #27272a', borderRadius: '8px', padding: '12px 14px' }}>
+              <div style={{ background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.14)', borderRadius: '16px', padding: '12px 14px', boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.22)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-                  <span style={{ fontSize: '12px', fontWeight: 600, color: '#e4e4e7' }}>
+                  <span style={{ fontSize: '12px', fontWeight: 600, color: '#ffffff' }}>
                     Select Backup / Export Scope:
                   </span>
                   <button
                     type="button"
+                    className="apple-liquid-pill-btn"
                     onClick={() => {
                       macAudio.playPop();
                       const allSelected = backupIncludeConfig && backupIncludeBills && backupIncludeParties && backupIncludeStock;
@@ -1685,13 +1658,14 @@ export const SettingsTabView: React.FC<Props> = ({
                       setBackupIncludeStock(!allSelected);
                     }}
                     style={{
-                      background: 'none',
-                      border: 'none',
-                      color: '#38bdf8',
+                      background: 'rgba(56, 189, 248, 0.18)',
+                      border: '1px solid rgba(125, 211, 252, 0.4)',
+                      color: '#bae6fd',
                       fontSize: '11px',
                       fontWeight: 600,
                       cursor: 'pointer',
-                      padding: '2px 4px'
+                      padding: '3px 10px',
+                      borderRadius: '9999px'
                     }}
                   >
                     {(backupIncludeConfig && backupIncludeBills && backupIncludeParties && backupIncludeStock) ? 'Deselect All' : 'Select All (Full Backup)'}
@@ -1707,20 +1681,21 @@ export const SettingsTabView: React.FC<Props> = ({
                       display: 'flex',
                       alignItems: 'center',
                       gap: '10px',
-                      padding: '8px 10px',
-                      borderRadius: '6px',
-                      background: backupIncludeConfig ? 'rgba(167, 139, 250, 0.12)' : '#18181b',
-                      border: backupIncludeConfig ? '1px solid rgba(167, 139, 250, 0.4)' : '1px solid #27272a',
+                      padding: '9px 11px',
+                      borderRadius: '14px',
+                      background: backupIncludeConfig ? 'rgba(167, 139, 250, 0.18)' : 'rgba(255, 255, 255, 0.04)',
+                      border: backupIncludeConfig ? '1px solid rgba(196, 181, 253, 0.48)' : '1px solid rgba(255, 255, 255, 0.12)',
+                      boxShadow: backupIncludeConfig ? 'inset 0 1px 0 rgba(255, 255, 255, 0.32)' : 'none',
                       cursor: 'pointer',
-                      transition: 'all 0.12s ease'
+                      transition: 'all 0.15s ease'
                     }}
                   >
-                    {backupIncludeConfig ? <CheckSquare size={15} color="#a78bfa" /> : <Square size={15} color="#52525b" />}
+                    <input type="checkbox" className="apple-liquid-checkbox is-indigo" checked={backupIncludeConfig} readOnly />
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: '12px', fontWeight: 600, color: backupIncludeConfig ? '#f4f4f5' : '#a1a1aa' }}>
+                      <div style={{ fontSize: '12px', fontWeight: 600, color: '#ffffff' }}>
                         Control Panel
                       </div>
-                      <div style={{ fontSize: '10.5px', color: '#71717a' }}>
+                      <div style={{ fontSize: '10.5px', color: 'rgba(226, 232, 240, 0.8)' }}>
                         Prefixes, Moulds, Print & Display
                       </div>
                     </div>
@@ -1733,20 +1708,21 @@ export const SettingsTabView: React.FC<Props> = ({
                       display: 'flex',
                       alignItems: 'center',
                       gap: '10px',
-                      padding: '8px 10px',
-                      borderRadius: '6px',
-                      background: backupIncludeBills ? 'rgba(56, 189, 248, 0.12)' : '#18181b',
-                      border: backupIncludeBills ? '1px solid rgba(56, 189, 248, 0.4)' : '1px solid #27272a',
+                      padding: '9px 11px',
+                      borderRadius: '14px',
+                      background: backupIncludeBills ? 'rgba(56, 189, 248, 0.18)' : 'rgba(255, 255, 255, 0.04)',
+                      border: backupIncludeBills ? '1px solid rgba(125, 211, 252, 0.48)' : '1px solid rgba(255, 255, 255, 0.12)',
+                      boxShadow: backupIncludeBills ? 'inset 0 1px 0 rgba(255, 255, 255, 0.32)' : 'none',
                       cursor: 'pointer',
-                      transition: 'all 0.12s ease'
+                      transition: 'all 0.15s ease'
                     }}
                   >
-                    {backupIncludeBills ? <CheckSquare size={15} color="#38bdf8" /> : <Square size={15} color="#52525b" />}
+                    <input type="checkbox" className="apple-liquid-checkbox" checked={backupIncludeBills} readOnly />
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: '12px', fontWeight: 600, color: backupIncludeBills ? '#f4f4f5' : '#a1a1aa' }}>
+                      <div style={{ fontSize: '12px', fontWeight: 600, color: '#ffffff' }}>
                         Bills & Invoices
                       </div>
-                      <div style={{ fontSize: '10.5px', color: '#71717a' }}>
+                      <div style={{ fontSize: '10.5px', color: 'rgba(226, 232, 240, 0.8)' }}>
                         {bills.length} Bill Vouchers recorded
                       </div>
                     </div>
@@ -1759,20 +1735,21 @@ export const SettingsTabView: React.FC<Props> = ({
                       display: 'flex',
                       alignItems: 'center',
                       gap: '10px',
-                      padding: '8px 10px',
-                      borderRadius: '6px',
-                      background: backupIncludeParties ? 'rgba(52, 211, 153, 0.12)' : '#18181b',
-                      border: backupIncludeParties ? '1px solid rgba(52, 211, 153, 0.4)' : '1px solid #27272a',
+                      padding: '9px 11px',
+                      borderRadius: '14px',
+                      background: backupIncludeParties ? 'rgba(52, 211, 153, 0.18)' : 'rgba(255, 255, 255, 0.04)',
+                      border: backupIncludeParties ? '1px solid rgba(110, 231, 183, 0.48)' : '1px solid rgba(255, 255, 255, 0.12)',
+                      boxShadow: backupIncludeParties ? 'inset 0 1px 0 rgba(255, 255, 255, 0.32)' : 'none',
                       cursor: 'pointer',
-                      transition: 'all 0.12s ease'
+                      transition: 'all 0.15s ease'
                     }}
                   >
-                    {backupIncludeParties ? <CheckSquare size={15} color="#34d399" /> : <Square size={15} color="#52525b" />}
+                    <input type="checkbox" className="apple-liquid-checkbox is-emerald" checked={backupIncludeParties} readOnly />
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: '12px', fontWeight: 600, color: backupIncludeParties ? '#f4f4f5' : '#a1a1aa' }}>
+                      <div style={{ fontSize: '12px', fontWeight: 600, color: '#ffffff' }}>
                         Party Directory
                       </div>
-                      <div style={{ fontSize: '10.5px', color: '#71717a' }}>
+                      <div style={{ fontSize: '10.5px', color: 'rgba(226, 232, 240, 0.8)' }}>
                         {parties.length} Party Accounts & Balances
                       </div>
                     </div>
@@ -1785,20 +1762,21 @@ export const SettingsTabView: React.FC<Props> = ({
                       display: 'flex',
                       alignItems: 'center',
                       gap: '10px',
-                      padding: '8px 10px',
-                      borderRadius: '6px',
-                      background: backupIncludeStock ? 'rgba(251, 191, 36, 0.12)' : '#18181b',
-                      border: backupIncludeStock ? '1px solid rgba(251, 191, 36, 0.4)' : '1px solid #27272a',
+                      padding: '9px 11px',
+                      borderRadius: '14px',
+                      background: backupIncludeStock ? 'rgba(251, 191, 36, 0.18)' : 'rgba(255, 255, 255, 0.04)',
+                      border: backupIncludeStock ? '1px solid rgba(252, 211, 77, 0.48)' : '1px solid rgba(255, 255, 255, 0.12)',
+                      boxShadow: backupIncludeStock ? 'inset 0 1px 0 rgba(255, 255, 255, 0.32)' : 'none',
                       cursor: 'pointer',
-                      transition: 'all 0.12s ease'
+                      transition: 'all 0.15s ease'
                     }}
                   >
-                    {backupIncludeStock ? <CheckSquare size={15} color="#fbbf24" /> : <Square size={15} color="#52525b" />}
+                    <input type="checkbox" className="apple-liquid-checkbox is-amber" checked={backupIncludeStock} readOnly />
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: '12px', fontWeight: 600, color: backupIncludeStock ? '#f4f4f5' : '#a1a1aa' }}>
+                      <div style={{ fontSize: '12px', fontWeight: 600, color: '#ffffff' }}>
                         Stock & Inventory
                       </div>
-                      <div style={{ fontSize: '10.5px', color: '#71717a' }}>
+                      <div style={{ fontSize: '10.5px', color: 'rgba(226, 232, 240, 0.8)' }}>
                         {stockItems.length} Stock & Mould Items
                       </div>
                     </div>
@@ -1816,16 +1794,13 @@ export const SettingsTabView: React.FC<Props> = ({
                     onClick={handleExportBackup}
                     style={{
                       height: '40px',
-                      background: '#18181b',
-                      border: '1px solid #3f3f46',
-                      color: '#38bdf8',
+                      color: '#7dd3fc',
                       fontSize: '12.5px',
                       fontWeight: 600,
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      gap: '8px',
-                      borderRadius: '8px'
+                      gap: '8px'
                     }}
                   >
                     <Download size={15} />
@@ -1843,16 +1818,13 @@ export const SettingsTabView: React.FC<Props> = ({
                     onClick={() => fileInputRef.current?.click()}
                     style={{
                       height: '40px',
-                      background: '#18181b',
-                      border: '1px solid #3f3f46',
-                      color: '#34d399',
+                      color: '#6ee7b7',
                       fontSize: '12.5px',
                       fontWeight: 600,
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      gap: '8px',
-                      borderRadius: '8px'
+                      gap: '8px'
                     }}
                   >
                     <Upload size={15} />
@@ -1884,11 +1856,13 @@ export const SettingsTabView: React.FC<Props> = ({
           </ShadcnCard>
 
           {/* CARD 5: APP SECURITY & LOGIN PASSWORD */}
-          <ShadcnCard style={{ background: '#121215', border: '1px solid #27272a', borderRadius: '12px', display: 'flex', flexDirection: 'column' }}>
-            <ShadcnCardHeader style={{ padding: '14px 18px', borderBottom: '1px solid #27272a' }}>
+          <ShadcnCard style={{ display: 'flex', flexDirection: 'column' }}>
+            <ShadcnCardHeader style={{ padding: '14px 18px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <ShadcnCardTitle style={{ fontSize: '13px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px', color: '#f4f4f5' }}>
-                  {authConfig.enabled ? <Lock size={16} style={{ color: '#4ade80' }} /> : <Unlock size={16} style={{ color: '#facc15' }} />}
+                <ShadcnCardTitle style={{ fontSize: '13.5px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '10px', color: '#ffffff' }}>
+                  <div className="apple-liquid-avatar" style={{ width: '28px', height: '28px', borderRadius: '9px', background: authConfig.enabled ? 'linear-gradient(135deg, #34d399 0%, #059669 100%)' : 'linear-gradient(135deg, #fbbf24 0%, #d97706 100%)' }}>
+                    {authConfig.enabled ? <Lock size={14} color="#ffffff" /> : <Unlock size={14} color="#ffffff" />}
+                  </div>
                   <span>App Security & Login Lock</span>
                 </ShadcnCardTitle>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -1896,17 +1870,17 @@ export const SettingsTabView: React.FC<Props> = ({
                     style={{
                       fontSize: '11px',
                       fontWeight: 600,
-                      padding: '3px 8px',
-                      borderRadius: '12px',
-                      background: authConfig.enabled ? 'rgba(34, 197, 94, 0.12)' : 'rgba(234, 179, 8, 0.12)',
-                      color: authConfig.enabled ? '#4ade80' : '#facc15',
-                      border: `1px solid ${authConfig.enabled ? 'rgba(34, 197, 94, 0.3)' : 'rgba(234, 179, 8, 0.3)'}`,
+                      padding: '3px 10px',
+                      borderRadius: '9999px',
+                      background: authConfig.enabled ? 'rgba(16, 185, 129, 0.2)' : 'rgba(245, 158, 11, 0.2)',
+                      color: authConfig.enabled ? '#6ee7b7' : '#fde68a',
+                      border: `1px solid ${authConfig.enabled ? 'rgba(110, 231, 183, 0.42)' : 'rgba(252, 211, 77, 0.45)'}`,
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '5px'
                     }}
                   >
-                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: authConfig.enabled ? '#22c55e' : '#eab308' }} />
+                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: authConfig.enabled ? '#34d399' : '#fbbf24' }} />
                     {authConfig.enabled ? 'Password Active' : 'No Password'}
                   </span>
                   <Tooltip title="Save Login ID & Password" side="bottom">
@@ -1915,7 +1889,7 @@ export const SettingsTabView: React.FC<Props> = ({
                       variant="default"
                       size="sm"
                       onClick={handleSaveSecurityCredentials}
-                      style={{ height: '32px', width: '32px', padding: 0, background: '#10b981', color: '#ffffff', borderRadius: '6px' }}
+                      style={{ height: '32px', width: '32px', padding: 0, background: 'linear-gradient(135deg, rgba(52, 211, 153, 0.55) 0%, rgba(5, 150, 105, 0.82) 100%)', border: '1px solid rgba(167, 243, 208, 0.5)', color: '#ffffff' }}
                     >
                       <Check size={14} />
                     </ShadcnButton>
@@ -1924,10 +1898,10 @@ export const SettingsTabView: React.FC<Props> = ({
                     <Tooltip title="Remove Password (Opens directly without login panel)" side="bottom">
                       <ShadcnButton
                         type="button"
-                        variant="outline"
+                        variant="destructive"
                         size="sm"
                         onClick={handleRemovePassword}
-                        style={{ height: '32px', width: '32px', padding: 0, background: '#18181b', border: '1px solid rgba(239, 68, 68, 0.4)', color: '#ef4444', borderRadius: '6px' }}
+                        style={{ height: '32px', width: '32px', padding: 0 }}
                       >
                         <Unlock size={13} />
                       </ShadcnButton>
