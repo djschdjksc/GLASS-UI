@@ -268,6 +268,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <button
         ref={ref}
+        className={`shadcn-btn shadcn-btn-${variant} ${className}`.trim()}
         style={{
           ...baseStyle,
           ...sizeStyles[size],
@@ -319,8 +320,9 @@ Input.displayName = 'Input';
 // =========================================================================
 // 3. CARD COMPONENTS (ui.shadcn.com/docs/components/card)
 // =========================================================================
-export const Card: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({ style, children, ...props }) => (
+export const Card: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({ className = '', style, children, ...props }) => (
   <div
+    className={`shadcn-card ${className}`.trim()}
     style={{
       borderRadius: '12px',
       border: '1px solid #27272a',
@@ -338,8 +340,9 @@ export const Card: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({ style, ch
   </div>
 );
 
-export const CardHeader: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({ style, children, ...props }) => (
+export const CardHeader: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({ className = '', style, children, ...props }) => (
   <div
+    className={`shadcn-card-header ${className}`.trim()}
     style={{
       display: 'flex',
       flexDirection: 'column',
@@ -434,8 +437,9 @@ export const Tabs: React.FC<TabsProps> = ({ value, onValueChange, children, styl
   </TabsContext.Provider>
 );
 
-export const TabsList: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({ style, children, ...props }) => (
+export const TabsList: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({ className = '', style, children, ...props }) => (
   <div
+    className={`shadcn-tabs-list ${className}`.trim()}
     style={{
       display: 'inline-flex',
       height: '38px',
@@ -458,13 +462,15 @@ export interface TabsTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonE
   value: string;
 }
 
-export const TabsTrigger: React.FC<TabsTriggerProps> = ({ value, style, children, ...props }) => {
+export const TabsTrigger: React.FC<TabsTriggerProps> = ({ value, className = '', style, children, ...props }) => {
   const ctx = React.useContext(TabsContext);
   const isActive = ctx?.value === value;
 
   return (
     <button
       type="button"
+      data-state={isActive ? 'active' : 'inactive'}
+      className={`shadcn-tabs-trigger ${className}`.trim()}
       onClick={() => ctx?.onValueChange(value)}
       style={{
         display: 'inline-flex',

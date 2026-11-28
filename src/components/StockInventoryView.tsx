@@ -1371,7 +1371,15 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
     isPaginated: filteredInwardItems.length > inwardPageSize,
     currentPage: inwardPage,
     totalPages: Math.max(1, Math.ceil(filteredInwardItems.length / inwardPageSize)),
-    onPageChange: (newPage) => setInwardPage(newPage),
+    onPageChange: (newPage, targetRow) => {
+      setInwardPage(newPage);
+      if (targetRow === 'first') setInwardSelectedIndex(0);
+      else if (targetRow === 'last') {
+        const start = (newPage - 1) * inwardPageSize;
+        const nextLen = filteredInwardItems.slice(start, start + inwardPageSize).length;
+        setInwardSelectedIndex(Math.max(0, nextLen - 1));
+      }
+    },
     onRowSubmit: (idx) => {
       const item = inwardPageSlice[idx];
       if (item && item.rawVoucherId !== null) {
@@ -1404,7 +1412,15 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
     isPaginated: filteredOutwardItems.length > outwardPageSize,
     currentPage: outwardPage,
     totalPages: Math.max(1, Math.ceil(filteredOutwardItems.length / outwardPageSize)),
-    onPageChange: (newPage) => setOutwardPage(newPage),
+    onPageChange: (newPage, targetRow) => {
+      setOutwardPage(newPage);
+      if (targetRow === 'first') setOutwardSelectedIndex(0);
+      else if (targetRow === 'last') {
+        const start = (newPage - 1) * outwardPageSize;
+        const nextLen = filteredOutwardItems.slice(start, start + outwardPageSize).length;
+        setOutwardSelectedIndex(Math.max(0, nextLen - 1));
+      }
+    },
     onRowSubmit: (idx) => {
       const item = outwardPageSlice[idx];
       if (item && onOpenBillDetails) {
@@ -1443,7 +1459,15 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
     isPaginated: filteredBalanceList.length > balancePageSize,
     currentPage: balancePage,
     totalPages: Math.max(1, Math.ceil(filteredBalanceList.length / balancePageSize)),
-    onPageChange: (newPage) => setBalancePage(newPage),
+    onPageChange: (newPage, targetRow) => {
+      setBalancePage(newPage);
+      if (targetRow === 'first') setBalanceSelectedIndex(0);
+      else if (targetRow === 'last') {
+        const start = (newPage - 1) * balancePageSize;
+        const nextLen = filteredBalanceList.slice(start, start + balancePageSize).length;
+        setBalanceSelectedIndex(Math.max(0, nextLen - 1));
+      }
+    },
     tableContainerRef: balanceTableWrapperRef
   });
 
@@ -1687,7 +1711,38 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
     isPaginated: filteredBarcodeItems.length > barcodePageSize,
     currentPage: barcodePage,
     totalPages: Math.max(1, Math.ceil(filteredBarcodeItems.length / barcodePageSize)),
-    onPageChange: (newPage) => setBarcodePage(newPage),
+    onPageChange: (newPage, targetRow) => {
+      setBarcodePage(newPage);
+      if (targetRow === 'first') setBarcodeSelectedIndex(0);
+      else if (targetRow === 'last') {
+        const start = (newPage - 1) * barcodePageSize;
+        const nextLen = filteredBarcodeItems.slice(start, start + barcodePageSize).length;
+        setBarcodeSelectedIndex(Math.max(0, nextLen - 1));
+      }
+    },
+    onRowSubmit: (idx) => {
+      const item = barcodePageSlice[idx];
+      if (!item) return;
+      macAudio.playClick();
+      setBarcodeStates((prev) => {
+        const cur = prev[item.itemName] || {
+          itemName: item.itemName,
+          category: item.category,
+          qty: 1,
+          qtyChecked: false,
+          uCapName: 'U Cap',
+          uCapQty: 1,
+          uCapChecked: false,
+          lCapName: 'L Cap',
+          lCapQty: 1,
+          lCapChecked: false
+        };
+        return {
+          ...prev,
+          [item.itemName]: { ...cur, qtyChecked: !cur.qtyChecked }
+        };
+      });
+    },
     tableContainerRef: barcodeTableWrapperRef
   });
 
@@ -1824,6 +1879,138 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
       window.removeEventListener('app-home-focus', handleHomeFocus);
     };
   }, [activeTab, stockRows, handleSaveVoucher, handlePrintStockReport, handleAddStockRow, handleDeleteStockRow]);
+
+  // Auto-focus table or first input when switching Stock sub-tabs
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      if (activeTab === 'entry') {
+        document.getElementById('stock-item-0')?.focus();
+      } else if (activeTab === 'inward') {
+        inwardKeyNav.focusTable();
+      } else if (activeTab === 'outward') {
+        outwardKeyNav.focusTable();
+      } else if (activeTab === 'balance') {
+        balanceKeyNav.focusTable();
+      } else if (activeTab === 'barcode') {
+        barcodeKeyNav.focusTable();
+      }
+    }, 30);
+    return () => window.clearTimeout(timer);
+  }, [activeTab]);
+
+  // Auto-scroll selected row into view smoothly during fast arrow navigation
+  useEffect(() => {
+    if (activeTab === 'entry') return;
+    const idx =
+      activeTab === 'inward'
+        ? inwardSelectedIndex
+        : activeTab === 'outward'
+        ? outwardSelectedIndex
+        : activeTab === 'balance'
+        ? balanceSelectedIndex
+        : barcodeSelectedIndex;
+    const wrapper = document.getElementById(`${activeTab}-wrapper`);
+    const row = wrapper?.querySelectorAll('tbody tr')?.[idx] as HTMLElement | undefined;
+    if (row) {
+      row.scrollIntoView({ block: 'nearest' });
+    }
+  }, [activeTab, inwardSelectedIndex, outwardSelectedIndex, balanceSelectedIndex, barcodeSelectedIndex]);
+
+  // Fast global keyboard navigation for Stock Inventory (ArrowUp/Down/Left/Right, /, Ctrl+F, Space, Enter)
+  useEffect(() => {
+    const STOCK_TABS: StockInnerTab[] = ['entry', 'inward', 'outward', 'balance', 'barcode'];
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (isAddColModalOpen || voucherToDelete !== null || isBarcodePreviewOpen) return;
+
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName || '';
+      const isEditingInput = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable;
+
+      // Ctrl+F or '/' focuses the active tab's search box (or first item input on Entry)
+      if ((e.ctrlKey && e.key.toLowerCase() === 'f') || (!isEditingInput && e.key === '/')) {
+        e.preventDefault();
+        macAudio.playPop();
+        if (activeTab === 'entry') document.getElementById('stock-item-0')?.focus();
+        else document.getElementById(`${activeTab}-search-input`)?.focus();
+        return;
+      }
+
+      // ArrowLeft / ArrowRight (or Alt+ArrowLeft/Right) switches between the 5 Stock sub-tabs
+      if ((!isEditingInput || e.altKey) && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        e.preventDefault();
+        const curIdx = STOCK_TABS.indexOf(activeTab);
+        const nextIdx =
+          e.key === 'ArrowRight'
+            ? (curIdx + 1) % STOCK_TABS.length
+            : (curIdx - 1 + STOCK_TABS.length) % STOCK_TABS.length;
+        macAudio.playClick();
+        setActiveTab(STOCK_TABS[nextIdx]);
+        return;
+      }
+
+      if (activeTab === 'entry') return;
+
+      // If focus is NOT inside an input/select, forward table navigation keys even when table wrapper isn't focused
+      if (!isEditingInput) {
+        const nav =
+          activeTab === 'inward'
+            ? inwardKeyNav
+            : activeTab === 'outward'
+            ? outwardKeyNav
+            : activeTab === 'balance'
+            ? balanceKeyNav
+            : barcodeKeyNav;
+
+        const isTableWrapperFocused = target?.id === `${activeTab}-wrapper` || target?.closest?.(`#${activeTab}-wrapper`);
+        if (!isTableWrapperFocused && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', 'Enter'].includes(e.key)) {
+          nav.handleKeyDown(e as any);
+          return;
+        }
+
+        // Spacebar on Print Barcode toggles the selected item's checkbox
+        if (activeTab === 'barcode' && e.key === ' ') {
+          e.preventDefault();
+          const item = barcodePageSlice[barcodeSelectedIndex];
+          if (item) {
+            macAudio.playClick();
+            setBarcodeStates((prev) => {
+              const cur = prev[item.itemName] || {
+                itemName: item.itemName,
+                category: item.category,
+                qty: 1,
+                qtyChecked: false,
+                uCapName: 'U Cap',
+                uCapQty: 1,
+                uCapChecked: false,
+                lCapName: 'L Cap',
+                lCapQty: 1,
+                lCapChecked: false
+              };
+              return {
+                ...prev,
+                [item.itemName]: { ...cur, qtyChecked: !cur.qtyChecked }
+              };
+            });
+          }
+        }
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    activeTab,
+    isAddColModalOpen,
+    voucherToDelete,
+    isBarcodePreviewOpen,
+    inwardKeyNav,
+    outwardKeyNav,
+    balanceKeyNav,
+    barcodeKeyNav,
+    barcodePageSlice,
+    barcodeSelectedIndex
+  ]);
 
   // =========================================================================
   // RENDER INTERFACE
@@ -3070,6 +3257,13 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
                   placeholder="Search inward vouchers..."
                   value={inwardSearch}
                   onChange={(e) => setInwardSearch(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === 'Escape') {
+                      e.preventDefault();
+                      e.currentTarget.blur();
+                      inwardKeyNav.focusTable('first');
+                    }
+                  }}
                   style={{
                     height: '32px',
                     paddingLeft: '32px',
@@ -3281,6 +3475,13 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
                   placeholder="Search outward sales..."
                   value={outwardSearch}
                   onChange={(e) => setOutwardSearch(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === 'Escape') {
+                      e.preventDefault();
+                      e.currentTarget.blur();
+                      outwardKeyNav.focusTable('first');
+                    }
+                  }}
                   style={{
                     height: '32px',
                     paddingLeft: '32px',
@@ -3548,6 +3749,13 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
                   placeholder="Search stock balance..."
                   value={balanceSearch}
                   onChange={(e) => setBalanceSearch(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === 'Escape') {
+                      e.preventDefault();
+                      e.currentTarget.blur();
+                      balanceKeyNav.focusTable('first');
+                    }
+                  }}
                   style={{
                     height: '32px',
                     paddingLeft: '32px',
@@ -3816,6 +4024,13 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
                   placeholder="Search items for barcode..."
                   value={barcodeSearch}
                   onChange={(e) => setBarcodeSearch(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === 'Escape') {
+                      e.preventDefault();
+                      e.currentTarget.blur();
+                      barcodeKeyNav.focusTable('first');
+                    }
+                  }}
                   style={{
                     height: '32px',
                     paddingLeft: '32px',

@@ -263,6 +263,7 @@ export const SettingsTabView: React.FC<Props> = ({
 
   // Active Tab - Defaulting to GENERAL
   const [activeTab, setActiveTab] = useState<SettingsMainTab>('GENERAL');
+  const [generalSection, setGeneralSection] = useState<'all' | 'profile' | 'printer' | 'prefixes' | 'backup' | 'security'>('all');
 
   // General Settings - Printers & Native Spooler State
   const [availablePrinters, setAvailablePrinters] = useState<string[]>([]);
@@ -1070,21 +1071,145 @@ export const SettingsTabView: React.FC<Props> = ({
       </div>
 
             {/* ========================================================================= */}
-      {/* TAB 0: UNIFIED GENERAL SETTINGS (SHADCN/UI INDUSTRIAL CARDS)              */}
+      {/* TAB 0: GENERAL SETTINGS — macOS Tahoe / iOS 26 System Settings Split View */}
       {/* ========================================================================= */}
       {(activeTab === 'GENERAL' || activeTab === 'PROFILE' || activeTab === 'BACKUP') && (
         <div
           style={{
             flex: 1,
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(460px, 1fr))',
-            gap: '16px',
+            display: 'flex',
+            gap: '14px',
             minHeight: 0,
-            overflowY: 'auto',
-            padding: '8px 12px'
+            overflow: 'hidden',
+            padding: '10px 12px 12px'
           }}
         >
+          {/* LEFT FLOATING LIQUID GLASS SIDEBAR (macOS System Settings) */}
+          <aside
+            style={{
+              width: '260px',
+              flexShrink: 0,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '12px',
+              padding: '14px 12px',
+              borderRadius: '22px',
+              background: 'linear-gradient(155deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.035) 55%, rgba(255, 255, 255, 0.07) 100%)',
+              backdropFilter: 'blur(28px) saturate(195%) brightness(1.06)',
+              WebkitBackdropFilter: 'blur(28px) saturate(195%) brightness(1.06)',
+              border: '1px solid rgba(255, 255, 255, 0.2)',
+              boxShadow: '0 16px 40px -12px rgba(0, 0, 0, 0.5), inset 0 1.5px 1px rgba(255, 255, 255, 0.42)',
+              overflowY: 'auto'
+            }}
+          >
+            {/* Apple Account-style Operator Hero */}
+            <div
+              onClick={() => { macAudio.playClick(); setGeneralSection('profile'); }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '11px',
+                padding: '10px 10px',
+                borderRadius: '16px',
+                background: 'rgba(255, 255, 255, 0.07)',
+                border: '1px solid rgba(255, 255, 255, 0.16)',
+                boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.28)',
+                cursor: 'pointer'
+              }}
+            >
+              <ShadcnAvatar size="lg" style={{ width: '44px', height: '44px', border: '2px solid rgba(125, 211, 252, 0.7)', flexShrink: 0 }}>
+                <ShadcnAvatarImage src={userAvatar || getAvatarUrl(userAvatarId, userName)} alt={userName} />
+                <ShadcnAvatarFallback style={{ fontSize: '14px', fontWeight: 700, color: '#ffffff' }}>
+                  {userName.slice(0, 2).toUpperCase() || 'OP'}
+                </ShadcnAvatarFallback>
+              </ShadcnAvatar>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#ffffff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {userName || 'Operator'}
+                </div>
+                <div style={{ fontSize: '11px', color: 'rgba(241, 245, 249, 0.8)', display: 'flex', alignItems: 'center', gap: '5px', marginTop: '2px' }}>
+                  <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#34d399', boxShadow: '0 0 6px #34d399' }} />
+                  <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {userPrefix || 'R-'} • {userTerminal || 'Counter 01'}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div style={{ height: '1px', background: 'rgba(255, 255, 255, 0.12)', margin: '0 4px' }} />
+
+            {/* Sidebar Navigation List */}
+            <nav style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+              {(
+                [
+                  { id: 'all', label: 'All General', icon: SlidersHorizontal, grad: 'linear-gradient(135deg, #64748b 0%, #334155 100%)' },
+                  { id: 'profile', label: 'Profile & Sync', icon: User, grad: 'linear-gradient(135deg, #38bdf8 0%, #0a84ff 100%)' },
+                  { id: 'printer', label: 'Printer & Hardware', icon: Printer, grad: 'linear-gradient(135deg, #64d2ff 0%, #0284c7 100%)' },
+                  { id: 'prefixes', label: 'Numbering & Prefixes', icon: FileText, grad: 'linear-gradient(135deg, #a78bfa 0%, #6366f1 100%)' },
+                  { id: 'backup', label: 'Backup & Restore', icon: Database, grad: 'linear-gradient(135deg, #34d399 0%, #059669 100%)' },
+                  { id: 'security', label: 'Security & Lock', icon: authConfig.enabled ? Lock : Unlock, grad: authConfig.enabled ? 'linear-gradient(135deg, #34d399 0%, #059669 100%)' : 'linear-gradient(135deg, #fbbf24 0%, #d97706 100%)' }
+                ] as const
+              ).map(({ id, label, icon: Icon, grad }) => {
+                const isActive = generalSection === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => {
+                      macAudio.playClick();
+                      setGeneralSection(id);
+                    }}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '10px',
+                      width: '100%',
+                      padding: '8px 10px',
+                      borderRadius: '12px',
+                      border: isActive ? '1px solid rgba(125, 211, 252, 0.45)' : '1px solid transparent',
+                      background: isActive
+                        ? 'linear-gradient(135deg, rgba(56, 189, 248, 0.24) 0%, rgba(10, 132, 255, 0.14) 100%)'
+                        : 'transparent',
+                      boxShadow: isActive ? 'inset 0 1px 0 rgba(255, 255, 255, 0.35)' : 'none',
+                      color: '#ffffff',
+                      fontSize: '12.5px',
+                      fontWeight: isActive ? 600 : 500,
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                      transition: 'all 0.16s cubic-bezier(0.22, 1, 0.36, 1)'
+                    }}
+                  >
+                    <div className="apple-liquid-avatar" style={{ width: '24px', height: '24px', borderRadius: '7px', background: grad }}>
+                      <Icon size={12} color="#ffffff" />
+                    </div>
+                    <span style={{ flex: 1 }}>{label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          </aside>
+
+          {/* RIGHT DETAIL PANE: Apple Grouped Inset Glass Column */}
+          <div
+            style={{
+              flex: 1,
+              minHeight: 0,
+              overflowY: 'auto',
+              paddingRight: '4px'
+            }}
+          >
+            <div
+              style={{
+                maxWidth: '880px',
+                margin: '0 auto',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '16px',
+                paddingBottom: '16px'
+              }}
+            >
           {/* CARD 1: USER PROFILE & 2-WAY MULTI-USER LIVE SYNC */}
+          {(generalSection === 'all' || generalSection === 'profile') && (
           <ShadcnCard style={{ display: 'flex', flexDirection: 'column' }}>
             <ShadcnCardHeader style={{ padding: '14px 18px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -1119,9 +1244,10 @@ export const SettingsTabView: React.FC<Props> = ({
                       size="sm"
                       onClick={handleForceResync}
                       disabled={isSyncingNow}
-                      style={{ height: '32px', width: '32px', padding: 0 }}
+                      style={{ height: '32px', padding: '0 13px', fontSize: '12px', gap: '6px' }}
                     >
                       <RefreshCw size={13} className={isSyncingNow ? 'animate-spin' : ''} />
+                      <span>{isSyncingNow ? 'Syncing...' : 'Sync Now'}</span>
                     </ShadcnButton>
                   </Tooltip>
                   <Tooltip title="Save Profile & Prefix Changes" side="bottom">
@@ -1130,9 +1256,10 @@ export const SettingsTabView: React.FC<Props> = ({
                       variant="default"
                       size="sm"
                       onClick={handleSaveProfile}
-                      style={{ height: '32px', width: '32px', padding: 0 }}
+                      style={{ height: '32px', padding: '0 14px', fontSize: '12px', gap: '6px' }}
                     >
                       <Check size={14} />
+                      <span>Save Profile</span>
                     </ShadcnButton>
                   </Tooltip>
                 </div>
@@ -1143,9 +1270,9 @@ export const SettingsTabView: React.FC<Props> = ({
               {/* Avatar Studio with all 34 3D Avatars and Expandable Grid */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '14px', background: 'rgba(255, 255, 255, 0.055)', padding: '11px 14px', borderRadius: '16px', border: '1px solid rgba(255, 255, 255, 0.16)', boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.25)' }}>
                 <div style={{ position: 'relative', flexShrink: 0 }}>
-                  <ShadcnAvatar size="lg" style={{ width: '48px', height: '48px', border: '2px solid #38bdf8', background: '#18181b', boxShadow: '0 0 14px rgba(56, 189, 248, 0.35)' }}>
+                  <ShadcnAvatar size="lg" style={{ width: '48px', height: '48px', border: '2px solid rgba(125, 211, 252, 0.85)', background: 'rgba(255, 255, 255, 0.1)', boxShadow: '0 0 14px rgba(56, 189, 248, 0.35)' }}>
                     <ShadcnAvatarImage src={userAvatar || getAvatarUrl(userAvatarId, userName)} alt={userName} />
-                    <ShadcnAvatarFallback style={{ fontSize: '14px', fontWeight: 700, color: '#f4f4f5' }}>
+                    <ShadcnAvatarFallback style={{ fontSize: '14px', fontWeight: 700, color: '#ffffff' }}>
                       {userName.slice(0, 2).toUpperCase() || 'OP'}
                     </ShadcnAvatarFallback>
                   </ShadcnAvatar>
@@ -1160,13 +1287,13 @@ export const SettingsTabView: React.FC<Props> = ({
                         width: '18px',
                         height: '18px',
                         borderRadius: '50%',
-                        background: '#38bdf8',
-                        border: '1.5px solid #09090b',
+                        background: 'linear-gradient(135deg, #38bdf8 0%, #0a84ff 100%)',
+                        border: '1.5px solid rgba(255, 255, 255, 0.8)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         cursor: 'pointer',
-                        color: '#09090b',
+                        color: '#ffffff',
                         padding: 0
                       }}
                     >
@@ -1242,8 +1369,8 @@ export const SettingsTabView: React.FC<Props> = ({
                             height: '28px',
                             borderRadius: '50%',
                             flexShrink: 0,
-                            border: isSel ? '2px solid #38bdf8' : '1px solid #3f3f46',
-                            background: isSel ? 'rgba(56, 189, 248, 0.2)' : '#18181b',
+                            border: isSel ? '2px solid #7dd3fc' : '1px solid rgba(255, 255, 255, 0.22)',
+                            background: isSel ? 'rgba(56, 189, 248, 0.25)' : 'rgba(255, 255, 255, 0.08)',
                             padding: 0,
                             overflow: 'hidden',
                             cursor: 'pointer',
@@ -1266,78 +1393,47 @@ export const SettingsTabView: React.FC<Props> = ({
                 </div>
               </div>
 
-              {/* User Inputs Grid */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr 1fr', gap: '10px' }}>
-                <div>
-                  <label style={{ fontSize: '12px', fontWeight: 500, color: '#a1a1aa', display: 'block', marginBottom: '6px' }}>User / Operator Name</label>
+              {/* User Inputs — macOS Tahoe Grouped Inset Rows */}
+              <div style={{ borderRadius: '16px', background: 'rgba(255, 255, 255, 0.045)', border: '1px solid rgba(255, 255, 255, 0.14)', overflow: 'hidden' }}>
+                <div className="apple-settings-row">
+                  <div className="apple-settings-row-label">
+                    <span className="apple-settings-row-title">User / Operator Name</span>
+                    <span className="apple-settings-row-sub">Shown on bills, audit logs & sync</span>
+                  </div>
                   <input
                     type="text"
                     value={userName}
                     onChange={(e) => handleNameChange(e.target.value)}
-                    style={{
-                      width: '100%',
-                      height: '36px',
-                      background: '#18181b',
-                      border: '1px solid #3f3f46',
-                      borderRadius: '6px',
-                      padding: '0 12px',
-                      color: '#f4f4f5',
-                      fontSize: '13px',
-                      fontWeight: 500,
-                      outline: 'none',
-                      boxSizing: 'border-box'
-                    }}
+                    style={{ width: '240px', height: '34px', padding: '0 12px', fontSize: '13px', fontWeight: 500, outline: 'none', boxSizing: 'border-box' }}
                   />
                 </div>
-                <div>
-                  <Tooltip title="User Prefix for non-conflicting multi-user bills (e.g. R-, V-)" side="top">
-                    <div>
-                      <label style={{ fontSize: '12px', fontWeight: 500, color: '#a1a1aa', display: 'block', marginBottom: '6px' }}>User Prefix</label>
-                      <input
-                        type="text"
-                        value={userPrefix}
-                        onChange={(e) => {
-                          const clean = e.target.value.toUpperCase();
-                          setUserPrefix(clean);
-                          setIsPrefixCustomized(true);
-                        }}
-                        style={{
-                          width: '100%',
-                          height: '36px',
-                          background: '#18181b',
-                          border: '1px solid #3f3f46',
-                          borderRadius: '6px',
-                          padding: '0 12px',
-                          color: '#38bdf8',
-                          fontWeight: 700,
-                          fontSize: '13px',
-                          outline: 'none',
-                          boxSizing: 'border-box'
-                        }}
-                      />
-                    </div>
-                  </Tooltip>
+                <div className="apple-settings-row">
+                  <div className="apple-settings-row-label">
+                    <span className="apple-settings-row-title">User Prefix</span>
+                    <span className="apple-settings-row-sub">Unique bill prefix for multi-user stations (e.g. R-, V-)</span>
+                  </div>
+                  <input
+                    type="text"
+                    value={userPrefix}
+                    onChange={(e) => {
+                      const clean = e.target.value.toUpperCase();
+                      setUserPrefix(clean);
+                      setIsPrefixCustomized(true);
+                    }}
+                    style={{ width: '140px', height: '34px', padding: '0 12px', color: '#7dd3fc', fontWeight: 700, fontSize: '13px', textAlign: 'center', outline: 'none', boxSizing: 'border-box' }}
+                  />
                 </div>
-                <div>
-                  <label style={{ fontSize: '12px', fontWeight: 500, color: '#a1a1aa', display: 'block', marginBottom: '6px' }}>Station / Desk</label>
+                <div className="apple-settings-row">
+                  <div className="apple-settings-row-label">
+                    <span className="apple-settings-row-title">Station / Desk</span>
+                    <span className="apple-settings-row-sub">Terminal identifier on this computer</span>
+                  </div>
                   <input
                     type="text"
                     value={userTerminal}
                     onChange={(e) => setUserTerminal(e.target.value)}
                     placeholder="e.g. Counter 01"
-                    style={{
-                      width: '100%',
-                      height: '36px',
-                      background: '#18181b',
-                      border: '1px solid #3f3f46',
-                      borderRadius: '6px',
-                      padding: '0 12px',
-                      color: '#f4f4f5',
-                      fontSize: '13px',
-                      fontWeight: 500,
-                      outline: 'none',
-                      boxSizing: 'border-box'
-                    }}
+                    style={{ width: '240px', height: '34px', padding: '0 12px', fontSize: '13px', fontWeight: 500, outline: 'none', boxSizing: 'border-box' }}
                   />
                 </div>
               </div>
@@ -1374,8 +1470,10 @@ export const SettingsTabView: React.FC<Props> = ({
               </div>
             </ShadcnCardContent>
           </ShadcnCard>
+          )}
 
           {/* CARD 2: DEFAULT PRINTER & HARDWARE ROUTING */}
+          {(generalSection === 'all' || generalSection === 'printer') && (
           <ShadcnCard style={{ display: 'flex', flexDirection: 'column' }}>
             <ShadcnCardHeader style={{ padding: '14px 18px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -1410,9 +1508,10 @@ export const SettingsTabView: React.FC<Props> = ({
                       size="sm"
                       onClick={fetchPrintersList}
                       disabled={isPrinterChecking}
-                      style={{ height: '32px', width: '32px', padding: 0 }}
+                      style={{ height: '32px', padding: '0 13px', fontSize: '12px', gap: '6px' }}
                     >
                       <RefreshCw size={13} className={isPrinterChecking ? 'animate-spin' : ''} />
+                      <span>Refresh</span>
                     </ShadcnButton>
                   </Tooltip>
                   <Tooltip title="Print Calibration Test Page" side="bottom">
@@ -1422,45 +1521,52 @@ export const SettingsTabView: React.FC<Props> = ({
                       size="sm"
                       onClick={handleTestPrint}
                       disabled={isTestPrinting || printerEngineStatus === 'offline'}
-                      style={{ height: '32px', width: '32px', padding: 0 }}
+                      style={{ height: '32px', padding: '0 14px', fontSize: '12px', gap: '6px' }}
                     >
                       <Printer size={14} />
+                      <span>{isTestPrinting ? 'Printing...' : 'Test Print'}</span>
                     </ShadcnButton>
                   </Tooltip>
                 </div>
               </div>
             </ShadcnCardHeader>
 
-            <ShadcnCardContent style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: '14px', flex: 1 }}>
-              <div>
-                <label style={{ fontSize: '12px', fontWeight: 500, color: '#a1a1aa', display: 'block', marginBottom: '6px' }}>Select Windows Printer</label>
-                <ShadcnSelect
-                  value={defaultPrinter || systemDefaultPrinter || ''}
-                  onChange={(e: any) => {
-                    const selected = e.target.value;
-                    setDefaultPrinter(selected);
-                    macAudio.playClick();
-                    onShowToast?.(`Default printer set to: ${selected}`, 'success');
-                  }}
-                  style={{ width: '100%', height: '36px', fontSize: '13px' }}
-                >
-                  {availablePrinters.length > 0 ? (
-                    availablePrinters.map((p) => (
-                      <option key={p} value={p}>
-                        {p} {p === systemDefaultPrinter ? '★ (Windows Default)' : ''}
+            <ShadcnCardContent style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: '12px', flex: 1 }}>
+              <div style={{ borderRadius: '16px', background: 'rgba(255, 255, 255, 0.045)', border: '1px solid rgba(255, 255, 255, 0.14)', overflow: 'hidden' }}>
+                <div className="apple-settings-row">
+                  <div className="apple-settings-row-label">
+                    <span className="apple-settings-row-title">Windows Printer</span>
+                    <span className="apple-settings-row-sub">Default device for direct bill & report printing</span>
+                  </div>
+                  <ShadcnSelect
+                    value={defaultPrinter || systemDefaultPrinter || ''}
+                    onChange={(e: any) => {
+                      const selected = e.target.value;
+                      setDefaultPrinter(selected);
+                      macAudio.playClick();
+                      onShowToast?.(`Default printer set to: ${selected}`, 'success');
+                    }}
+                    style={{ width: '270px', height: '34px', fontSize: '12.5px' }}
+                  >
+                    {availablePrinters.length > 0 ? (
+                      availablePrinters.map((p) => (
+                        <option key={p} value={p}>
+                          {p} {p === systemDefaultPrinter ? '★ (Windows Default)' : ''}
+                        </option>
+                      ))
+                    ) : (
+                      <option value={defaultPrinter || 'Default Printer'}>
+                        {defaultPrinter || 'Default System Printer'}
                       </option>
-                    ))
-                  ) : (
-                    <option value={defaultPrinter || 'Default Printer'}>
-                      {defaultPrinter || 'Default System Printer'}
-                    </option>
-                  )}
-                </ShadcnSelect>
-              </div>
+                    )}
+                  </ShadcnSelect>
+                </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                <div>
-                  <label style={{ fontSize: '12px', fontWeight: 500, color: '#a1a1aa', display: 'block', marginBottom: '6px' }}>Counter / Station Name</label>
+                <div className="apple-settings-row">
+                  <div className="apple-settings-row-label">
+                    <span className="apple-settings-row-title">Counter / Station Name</span>
+                    <span className="apple-settings-row-sub">Printed on thermal & A4 slips</span>
+                  </div>
                   <input
                     type="text"
                     value={stationName}
@@ -1468,30 +1574,22 @@ export const SettingsTabView: React.FC<Props> = ({
                       setStationName(e.target.value);
                       localStorage.setItem('modern_app_station_name', e.target.value);
                     }}
-                    style={{
-                      width: '100%',
-                      height: '36px',
-                      background: '#18181b',
-                      border: '1px solid #3f3f46',
-                      borderRadius: '6px',
-                      padding: '0 12px',
-                      color: '#f4f4f5',
-                      fontSize: '13px',
-                      fontWeight: 500,
-                      outline: 'none',
-                      boxSizing: 'border-box'
-                    }}
+                    style={{ width: '270px', height: '34px', padding: '0 12px', fontSize: '13px', fontWeight: 500, outline: 'none', boxSizing: 'border-box' }}
                   />
                 </div>
-                <div>
-                  <label style={{ fontSize: '12px', fontWeight: 500, color: '#a1a1aa', display: 'block', marginBottom: '6px' }}>Standard Paper Size</label>
+
+                <div className="apple-settings-row">
+                  <div className="apple-settings-row-label">
+                    <span className="apple-settings-row-title">Standard Paper Size</span>
+                    <span className="apple-settings-row-sub">Default page geometry for print engine</span>
+                  </div>
                   <ShadcnSelect
                     value={printPaperSize}
                     onChange={(e: any) => {
                       setPrintPaperSize(e.target.value);
                       localStorage.setItem('modern_app_paper_size', e.target.value);
                     }}
-                    style={{ width: '100%', height: '36px', fontSize: '13px' }}
+                    style={{ width: '270px', height: '34px', fontSize: '12.5px' }}
                   >
                     <option value="A4">A4 (Portrait 210 x 297 mm)</option>
                     <option value="A4_LANDSCAPE">A4 (Landscape)</option>
@@ -1502,8 +1600,10 @@ export const SettingsTabView: React.FC<Props> = ({
               </div>
             </ShadcnCardContent>
           </ShadcnCard>
+          )}
 
           {/* CARD 3: DOCUMENT NUMBERING & PREFIXES */}
+          {(generalSection === 'all' || generalSection === 'prefixes') && (
           <ShadcnCard style={{ display: 'flex', flexDirection: 'column' }}>
             <ShadcnCardHeader style={{ padding: '14px 18px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -1520,53 +1620,42 @@ export const SettingsTabView: React.FC<Props> = ({
                     size="sm"
                     disabled={isUpdatingBills}
                     onClick={() => handleApplyBillPrefix()}
-                    style={{ height: '32px', width: '32px', padding: 0 }}
+                    style={{ height: '32px', padding: '0 13px', fontSize: '12px', gap: '6px' }}
                   >
                     <RefreshCw size={13} className={isUpdatingBills ? 'animate-spin' : ''} />
+                    <span>{isUpdatingBills ? 'Applying...' : 'Apply to Bills'}</span>
                   </ShadcnButton>
                 </Tooltip>
               </div>
             </ShadcnCardHeader>
 
-            <ShadcnCardContent style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: '14px', flex: 1 }}>
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                  <label style={{ fontSize: '12px', fontWeight: 500, color: '#a1a1aa' }}>Bill Number Prefix (History)</label>
-                  <span style={{ fontSize: '11px', color: '#38bdf8', fontWeight: 600 }}>
-                    Preview: #{formatBillNumber('1', billPrefix)}
-                  </span>
+            <ShadcnCardContent style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: '12px', flex: 1 }}>
+              <div style={{ borderRadius: '16px', background: 'rgba(255, 255, 255, 0.045)', border: '1px solid rgba(255, 255, 255, 0.14)', overflow: 'hidden' }}>
+                <div className="apple-settings-row">
+                  <div className="apple-settings-row-label">
+                    <span className="apple-settings-row-title">Bill Number Prefix</span>
+                    <span className="apple-settings-row-sub">
+                      Preview: <span style={{ color: '#7dd3fc', fontWeight: 700 }}>#{formatBillNumber('1', billPrefix)}</span>
+                    </span>
+                  </div>
+                  <input
+                    type="text"
+                    value={billPrefix}
+                    onChange={(e) => {
+                      const v = e.target.value;
+                      setBillPrefix(v);
+                      localStorage.setItem('modern_setting_bill_prefix', v);
+                    }}
+                    placeholder="e.g. REAL-, INV-, BILL-"
+                    style={{ width: '240px', height: '34px', padding: '0 12px', fontSize: '13px', fontWeight: 500, outline: 'none', boxSizing: 'border-box' }}
+                  />
                 </div>
-                <input
-                  type="text"
-                  value={billPrefix}
-                  onChange={(e) => {
-                    const v = e.target.value;
-                    setBillPrefix(v);
-                    localStorage.setItem('modern_setting_bill_prefix', v);
-                  }}
-                  placeholder="e.g. REAL-, INV-, BILL-"
-                  style={{
-                    width: '100%',
-                    height: '36px',
-                    background: '#18181b',
-                    border: '1px solid #3f3f46',
-                    borderRadius: '6px',
-                    padding: '0 12px',
-                    color: '#f4f4f5',
-                    fontSize: '13px',
-                    fontWeight: 500,
-                    outline: 'none',
-                    boxSizing: 'border-box'
-                  }}
-                />
-              </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.2fr', gap: '12px' }}>
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                    <label style={{ fontSize: '12px', fontWeight: 500, color: '#a1a1aa' }}>Slip Prefix</label>
-                    <span style={{ fontSize: '11px', color: '#34d399', fontWeight: 600 }}>
-                      #{slipPrefix}001
+                <div className="apple-settings-row">
+                  <div className="apple-settings-row-label">
+                    <span className="apple-settings-row-title">Slip Prefix</span>
+                    <span className="apple-settings-row-sub">
+                      Preview: <span style={{ color: '#6ee7b7', fontWeight: 700 }}>#{slipPrefix}001</span>
                     </span>
                   </div>
                   <input
@@ -1578,23 +1667,15 @@ export const SettingsTabView: React.FC<Props> = ({
                       localStorage.setItem('modern_setting_slip_prefix', v);
                     }}
                     placeholder="e.g. S-"
-                    style={{
-                      width: '100%',
-                      height: '36px',
-                      background: '#18181b',
-                      border: '1px solid #3f3f46',
-                      borderRadius: '6px',
-                      padding: '0 12px',
-                      color: '#f4f4f5',
-                      fontSize: '13px',
-                      fontWeight: 500,
-                      outline: 'none',
-                      boxSizing: 'border-box'
-                    }}
+                    style={{ width: '240px', height: '34px', padding: '0 12px', fontSize: '13px', fontWeight: 500, outline: 'none', boxSizing: 'border-box' }}
                   />
                 </div>
-                <div>
-                  <label style={{ fontSize: '12px', fontWeight: 500, color: '#a1a1aa', display: 'block', marginBottom: '6px' }}>Default Slip Header Title</label>
+
+                <div className="apple-settings-row">
+                  <div className="apple-settings-row-label">
+                    <span className="apple-settings-row-title">Default Slip Header Title</span>
+                    <span className="apple-settings-row-sub">Top title printed on estimate slips</span>
+                  </div>
                   <input
                     type="text"
                     value={slipHeaderTitle}
@@ -1602,26 +1683,16 @@ export const SettingsTabView: React.FC<Props> = ({
                       setSlipHeaderTitle(e.target.value);
                       localStorage.setItem('modern_setting_slip_title', e.target.value);
                     }}
-                    style={{
-                      width: '100%',
-                      height: '36px',
-                      background: '#18181b',
-                      border: '1px solid #3f3f46',
-                      borderRadius: '6px',
-                      padding: '0 12px',
-                      color: '#f4f4f5',
-                      fontSize: '13px',
-                      fontWeight: 500,
-                      outline: 'none',
-                      boxSizing: 'border-box'
-                    }}
+                    style={{ width: '240px', height: '34px', padding: '0 12px', fontSize: '13px', fontWeight: 500, outline: 'none', boxSizing: 'border-box' }}
                   />
                 </div>
               </div>
             </ShadcnCardContent>
           </ShadcnCard>
+          )}
 
           {/* CARD 4: DATABASE BACKUP & RESTORE */}
+          {(generalSection === 'all' || generalSection === 'backup') && (
           <ShadcnCard style={{ display: 'flex', flexDirection: 'column' }}>
             <ShadcnCardHeader style={{ padding: '14px 18px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -1789,12 +1860,12 @@ export const SettingsTabView: React.FC<Props> = ({
                 <Tooltip title="Export selected modules as a JSON backup file" side="top">
                   <ShadcnButton
                     type="button"
-                    variant="outline"
+                    variant="default"
                     size="sm"
                     onClick={handleExportBackup}
                     style={{
                       height: '40px',
-                      color: '#7dd3fc',
+                      color: '#ffffff',
                       fontSize: '12.5px',
                       fontWeight: 600,
                       display: 'flex',
@@ -1815,10 +1886,11 @@ export const SettingsTabView: React.FC<Props> = ({
                     type="button"
                     variant="outline"
                     size="sm"
+                    className="apple-liquid-emerald-btn"
                     onClick={() => fileInputRef.current?.click()}
                     style={{
                       height: '40px',
-                      color: '#6ee7b7',
+                      color: '#ffffff',
                       fontSize: '12.5px',
                       fontWeight: 600,
                       display: 'flex',
@@ -1833,8 +1905,8 @@ export const SettingsTabView: React.FC<Props> = ({
                 </Tooltip>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'rgba(24, 24, 27, 0.6)', padding: '8px 12px', borderRadius: '8px', border: '1px solid #27272a' }}>
-                <span style={{ fontSize: '12px', color: '#a1a1aa', fontWeight: 500 }}>Default Restore Policy:</span>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'rgba(255, 255, 255, 0.055)', padding: '10px 14px', borderRadius: '14px', border: '1px solid rgba(255, 255, 255, 0.14)', boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.2)' }}>
+                <span style={{ fontSize: '12.5px', color: '#ffffff', fontWeight: 600 }}>Default Restore Policy:</span>
                 <Segmented
                   value={restoreMode}
                   onChange={(val: any) => setRestoreMode(val as 'merge' | 'overwrite')}
@@ -1854,8 +1926,10 @@ export const SettingsTabView: React.FC<Props> = ({
               />
             </ShadcnCardContent>
           </ShadcnCard>
+          )}
 
           {/* CARD 5: APP SECURITY & LOGIN PASSWORD */}
+          {(generalSection === 'all' || generalSection === 'security') && (
           <ShadcnCard style={{ display: 'flex', flexDirection: 'column' }}>
             <ShadcnCardHeader style={{ padding: '14px 18px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -1888,10 +1962,12 @@ export const SettingsTabView: React.FC<Props> = ({
                       type="button"
                       variant="default"
                       size="sm"
+                      className="apple-liquid-emerald-btn"
                       onClick={handleSaveSecurityCredentials}
-                      style={{ height: '32px', width: '32px', padding: 0, background: 'linear-gradient(135deg, rgba(52, 211, 153, 0.55) 0%, rgba(5, 150, 105, 0.82) 100%)', border: '1px solid rgba(167, 243, 208, 0.5)', color: '#ffffff' }}
+                      style={{ height: '32px', padding: '0 14px', fontSize: '12px', gap: '6px' }}
                     >
                       <Check size={14} />
+                      <span>Save Lock</span>
                     </ShadcnButton>
                   </Tooltip>
                   {authConfig.password && (
@@ -1901,9 +1977,10 @@ export const SettingsTabView: React.FC<Props> = ({
                         variant="destructive"
                         size="sm"
                         onClick={handleRemovePassword}
-                        style={{ height: '32px', width: '32px', padding: 0 }}
+                        style={{ height: '32px', padding: '0 13px', fontSize: '12px', gap: '6px' }}
                       >
                         <Unlock size={13} />
+                        <span>Remove Lock</span>
                       </ShadcnButton>
                     </Tooltip>
                   )}
@@ -1911,54 +1988,33 @@ export const SettingsTabView: React.FC<Props> = ({
               </div>
             </ShadcnCardHeader>
 
-            <ShadcnCardContent style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: '14px', flex: 1 }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                <div>
-                  <label style={{ fontSize: '12px', fontWeight: 500, color: '#a1a1aa', display: 'block', marginBottom: '6px' }}>User ID / Login ID</label>
+            <ShadcnCardContent style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: '12px', flex: 1 }}>
+              <div style={{ borderRadius: '16px', background: 'rgba(255, 255, 255, 0.045)', border: '1px solid rgba(255, 255, 255, 0.14)', overflow: 'hidden' }}>
+                <div className="apple-settings-row">
+                  <div className="apple-settings-row-label">
+                    <span className="apple-settings-row-title">User ID / Login ID</span>
+                    <span className="apple-settings-row-sub">Account username for app lock screen</span>
+                  </div>
                   <input
                     type="text"
                     value={authLoginIdInput}
                     onChange={(e) => setAuthLoginIdInput(e.target.value)}
                     placeholder="e.g. BillTrack.org"
-                    style={{
-                      width: '100%',
-                      height: '36px',
-                      background: '#18181b',
-                      border: '1px solid #3f3f46',
-                      borderRadius: '6px',
-                      padding: '0 12px',
-                      color: '#f4f4f5',
-                      fontSize: '13px',
-                      fontWeight: 500,
-                      outline: 'none',
-                      boxSizing: 'border-box'
-                    }}
+                    style={{ width: '240px', height: '34px', padding: '0 12px', fontSize: '13px', fontWeight: 500, outline: 'none', boxSizing: 'border-box' }}
                   />
                 </div>
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                    <label style={{ fontSize: '12px', fontWeight: 500, color: '#a1a1aa' }}>Password</label>
-                    <span style={{ fontSize: '11px', color: '#71717a' }}>(Blank = Auto-open)</span>
+                <div className="apple-settings-row">
+                  <div className="apple-settings-row-label">
+                    <span className="apple-settings-row-title">Password</span>
+                    <span className="apple-settings-row-sub">Leave blank for instant auto-open</span>
                   </div>
-                  <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+                  <div style={{ position: 'relative', display: 'flex', alignItems: 'center', width: '240px' }}>
                     <input
                       type={showAuthPassword ? 'text' : 'password'}
                       value={authPasswordInput}
                       onChange={(e) => setAuthPasswordInput(e.target.value)}
                       placeholder="Enter password"
-                      style={{
-                        width: '100%',
-                        height: '36px',
-                        background: '#18181b',
-                        border: '1px solid #3f3f46',
-                        borderRadius: '6px',
-                        padding: '0 36px 0 12px',
-                        color: '#f4f4f5',
-                        fontSize: '13px',
-                        fontWeight: 500,
-                        outline: 'none',
-                        boxSizing: 'border-box'
-                      }}
+                      style={{ width: '100%', height: '34px', padding: '0 36px 0 12px', fontSize: '13px', fontWeight: 500, outline: 'none', boxSizing: 'border-box' }}
                     />
                     <button
                       type="button"
@@ -1968,7 +2024,7 @@ export const SettingsTabView: React.FC<Props> = ({
                         right: '8px',
                         background: 'none',
                         border: 'none',
-                        color: '#a1a1aa',
+                        color: '#ffffff',
                         cursor: 'pointer',
                         padding: '4px',
                         display: 'flex',
@@ -1983,6 +2039,9 @@ export const SettingsTabView: React.FC<Props> = ({
               </div>
             </ShadcnCardContent>
           </ShadcnCard>
+          )}
+            </div>
+          </div>
         </div>
       )}
 
@@ -2536,76 +2595,68 @@ export const SettingsTabView: React.FC<Props> = ({
       {/* TAB 5: COMPREHENSIVE BARCODE & THERMAL LABEL DESIGNER                     */}
       {/* ========================================================================= */}
       {activeTab === 'BARCODE' && (
-        <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '16px', minHeight: 0, overflow: 'hidden' }}>
-          {/* Left Column: Shadcn Configuration Panel */}
+        <div className="apple-liquid-barcode-scope" style={{ flex: 1, display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '14px', minHeight: 0, overflow: 'hidden', padding: '10px 12px 12px' }}>
+          {/* Left Column: Apple Liquid Glass Configuration Panel */}
           <div
+            className="shadcn-card"
             style={{
-              background: '#09090b',
-              border: '1px solid #27272a',
-              borderRadius: '12px',
-              padding: '16px',
+              borderRadius: '22px',
+              padding: '16px 18px',
               display: 'flex',
               flexDirection: 'column',
               gap: '12px',
-              overflowY: 'auto',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.5)'
+              overflowY: 'auto'
             }}
           >
-            {/* Header: Clean Typography & Subtle Action Button */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '12px', borderBottom: '1px solid #27272a' }}>
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ fontSize: '13.5px', fontWeight: 600, color: '#f4f4f5', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <Barcode size={15} style={{ color: '#a1a1aa' }} />
-                    Barcode & Label Studio
-                  </span>
-                  <span style={{ fontSize: '9.5px', fontWeight: 500, border: '1px solid #27272a', background: '#18181b', color: '#a1a1aa', padding: '1px 6px', borderRadius: '4px', fontFamily: 'monospace' }}>
-                    v3.2 • ECC-200
+            {/* Header: Apple Liquid Glass Typography & Pill Action Button */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '12px', borderBottom: '1px solid rgba(255, 255, 255, 0.14)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <div className="apple-liquid-avatar" style={{ width: '30px', height: '30px', borderRadius: '9px', background: 'linear-gradient(135deg, #a78bfa 0%, #6366f1 100%)' }}>
+                  <Barcode size={15} color="#ffffff" />
+                </div>
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span style={{ fontSize: '14px', fontWeight: 700, color: '#ffffff', letterSpacing: '-0.02em' }}>
+                      Barcode & Label Studio
+                    </span>
+                    <span style={{ fontSize: '10px', fontWeight: 600, border: '1px solid rgba(125, 211, 252, 0.42)', background: 'rgba(56, 189, 248, 0.18)', color: '#bae6fd', padding: '2px 8px', borderRadius: '9999px', fontFamily: 'monospace' }}>
+                      v3.2 • ECC-200
+                    </span>
+                  </div>
+                  <span style={{ fontSize: '11px', color: 'rgba(241, 245, 249, 0.78)', marginTop: '2px', display: 'block' }}>
+                    Industrial thermal print layout, millimeter geometry & CNC glass cutting tags
                   </span>
                 </div>
-                <span style={{ fontSize: '11px', color: '#71717a', marginTop: '2px', display: 'block' }}>
-                  Industrial thermal print layout, millimeter geometry & CNC glass cutting tags
-                </span>
               </div>
               <button
                 type="button"
+                className="apple-liquid-pill-btn"
                 onClick={handleResetBarcodeDefaults}
                 style={{
-                  background: 'transparent',
-                  border: '1px solid #27272a',
-                  color: '#a1a1aa',
-                  borderRadius: '6px',
-                  padding: '5px 12px',
-                  fontSize: '11px',
-                  fontWeight: 500,
-                  cursor: 'pointer',
-                  transition: 'all 0.15s ease'
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.color = '#f4f4f5';
-                  e.currentTarget.style.background = '#18181b';
-                  e.currentTarget.style.borderColor = '#3f3f46';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.color = '#a1a1aa';
-                  e.currentTarget.style.background = 'transparent';
-                  e.currentTarget.style.borderColor = '#27272a';
+                  background: 'rgba(255, 255, 255, 0.1)',
+                  border: '1px solid rgba(255, 255, 255, 0.24)',
+                  color: '#ffffff',
+                  borderRadius: '9999px',
+                  padding: '6px 14px',
+                  fontSize: '11.5px',
+                  fontWeight: 600,
+                  cursor: 'pointer'
                 }}
               >
                 Reset Defaults
               </button>
             </div>
 
-            {/* Sub-Tab Navigation Bar (Shadcn TabsList) */}
+            {/* Sub-Tab Navigation Bar (Apple Liquid Glass Capsule) */}
             <div
               style={{
                 display: 'grid',
                 gridTemplateColumns: 'repeat(8, 1fr)',
-                background: '#18181b',
-                padding: '3px',
-                borderRadius: '8px',
-                gap: '2px',
-                border: '1px solid #27272a'
+                background: 'rgba(0, 0, 0, 0.24)',
+                padding: '4px',
+                borderRadius: '14px',
+                gap: '3px',
+                border: '1px solid rgba(255, 255, 255, 0.14)'
               }}
             >
               {[
@@ -2628,29 +2679,19 @@ export const SettingsTabView: React.FC<Props> = ({
                       setBarcodeSubTab(tab.key as BarcodeSubTab);
                     }}
                     style={{
-                      padding: '6px 2px',
+                      padding: '6px 3px',
                       fontSize: '10.5px',
-                      fontWeight: isActive ? 600 : 500,
-                      borderRadius: '6px',
-                      border: isActive ? '1px solid #3f3f46' : '1px solid transparent',
+                      fontWeight: isActive ? 700 : 500,
+                      borderRadius: '10px',
+                      border: isActive ? '1px solid rgba(255, 255, 255, 0.36)' : '1px solid transparent',
                       cursor: 'pointer',
-                      background: isActive ? '#27272a' : 'transparent',
-                      color: isActive ? '#f4f4f5' : '#71717a',
-                      boxShadow: isActive ? '0 1px 2px rgba(0,0,0,0.3)' : 'none',
+                      background: isActive
+                        ? 'linear-gradient(145deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.1) 100%)'
+                        : 'transparent',
+                      color: isActive ? '#ffffff' : 'rgba(241, 245, 249, 0.75)',
+                      boxShadow: isActive ? '0 2px 10px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.45)' : 'none',
                       transition: 'all 0.15s ease',
                       textAlign: 'center'
-                    }}
-                    onMouseEnter={(e) => {
-                      if (!isActive) {
-                        e.currentTarget.style.color = '#a1a1aa';
-                        e.currentTarget.style.background = 'rgba(255, 255, 255, 0.03)';
-                      }
-                    }}
-                    onMouseLeave={(e) => {
-                      if (!isActive) {
-                        e.currentTarget.style.color = '#71717a';
-                        e.currentTarget.style.background = 'transparent';
-                      }
                     }}
                   >
                     {tab.label}
@@ -3907,33 +3948,31 @@ export const SettingsTabView: React.FC<Props> = ({
 
             return (
               <div
+                className="shadcn-card"
                 style={{
-                  background: '#09090b',
-                  border: '1px solid #27272a',
-                  borderRadius: '12px',
-                  padding: '16px',
+                  borderRadius: '22px',
+                  padding: '16px 18px',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '12px',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  boxShadow: '0 1px 3px rgba(0,0,0,0.5)',
                   overflowY: 'auto'
                 }}
               >
                 {/* Header with Dimension Specs & Zoom Controls */}
-                <div style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '10px', borderBottom: '1px solid #27272a' }}>
+                <div style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '10px', borderBottom: '1px solid rgba(255, 255, 255, 0.14)' }}>
                   <div>
-                    <span style={{ fontSize: '12px', fontWeight: 600, color: '#f4f4f5', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <Maximize2 size={14} style={{ color: '#a1a1aa' }} />
+                    <span style={{ fontSize: '13px', fontWeight: 700, color: '#ffffff', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <Maximize2 size={14} color="#7dd3fc" />
                       Monochrome Thermal Preview
                     </span>
-                    <span style={{ fontSize: '10px', color: '#71717a', fontFamily: 'monospace', display: 'block', marginTop: '2px' }}>
+                    <span style={{ fontSize: '10.5px', color: 'rgba(241, 245, 249, 0.78)', fontFamily: 'monospace', display: 'block', marginTop: '2px' }}>
                       {barcodeConfig.widthMm}×{barcodeConfig.heightMm}mm • {barcodeConfig.dpi} DPI • 203 DPI Head
                     </span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                    <span style={{ fontSize: '9.5px', color: '#71717a', fontWeight: 600 }}>ZOOM:</span>
+                    <span style={{ fontSize: '10px', color: 'rgba(241, 245, 249, 0.75)', fontWeight: 600 }}>ZOOM:</span>
                     {[
                       { label: '100%', val: 1 },
                       { label: '125%', val: 1.25 },
@@ -3947,13 +3986,13 @@ export const SettingsTabView: React.FC<Props> = ({
                           setPreviewZoom(z.val);
                         }}
                         style={{
-                          background: previewZoom === z.val ? '#27272a' : 'transparent',
-                          border: previewZoom === z.val ? '1px solid #3f3f46' : '1px solid transparent',
-                          color: previewZoom === z.val ? '#f4f4f5' : '#71717a',
-                          padding: '2px 7px',
-                          borderRadius: '4px',
-                          fontSize: '10px',
-                          fontWeight: 500,
+                          background: previewZoom === z.val ? 'rgba(56, 189, 248, 0.28)' : 'rgba(255, 255, 255, 0.06)',
+                          border: previewZoom === z.val ? '1px solid rgba(125, 211, 252, 0.55)' : '1px solid rgba(255, 255, 255, 0.14)',
+                          color: '#ffffff',
+                          padding: '3px 9px',
+                          borderRadius: '9999px',
+                          fontSize: '10.5px',
+                          fontWeight: 600,
                           cursor: 'pointer',
                           transition: 'all 0.15s ease'
                         }}
@@ -3968,37 +4007,32 @@ export const SettingsTabView: React.FC<Props> = ({
                 <div
                   style={{
                     width: '100%',
-                    background: '#18181b',
-                    border: '1px solid #27272a',
-                    borderRadius: '8px',
-                    padding: '8px 12px',
+                    background: 'rgba(255, 255, 255, 0.055)',
+                    border: '1px solid rgba(255, 255, 255, 0.15)',
+                    borderRadius: '14px',
+                    padding: '9px 12px',
                     display: 'flex',
                     alignItems: 'center',
-                    justifyContent: 'space-between'
+                    justifyContent: 'space-between',
+                    boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.22)'
                   }}
                 >
                   <button
                     type="button"
+                    className="apple-liquid-pill-btn"
                     onClick={() => {
                       macAudio.playClick();
                       setSelectedBatchIndex(prev => (prev > 0 ? prev - 1 : GLASS_ERP_SAMPLE_BATCH.length - 1));
                     }}
                     style={{
-                      background: '#09090b',
-                      border: '1px solid #27272a',
-                      color: '#f4f4f5',
-                      borderRadius: '6px',
-                      padding: '4px 10px',
+                      background: 'rgba(255, 255, 255, 0.1)',
+                      border: '1px solid rgba(255, 255, 255, 0.22)',
+                      color: '#ffffff',
+                      borderRadius: '9999px',
+                      padding: '4px 12px',
                       fontSize: '11px',
                       cursor: 'pointer',
-                      fontWeight: 600,
-                      transition: 'all 0.15s ease'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.borderColor = '#3f3f46';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.borderColor = '#27272a';
+                      fontWeight: 600
                     }}
                   >
                     ◀ Prev
@@ -4006,53 +4040,47 @@ export const SettingsTabView: React.FC<Props> = ({
 
                   <div style={{ textAlign: 'center' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
-                      <span style={{ fontSize: '11px', fontWeight: 600, color: '#f4f4f5' }}>
+                      <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#ffffff' }}>
                         Piece {selectedBatchIndex + 1} of {GLASS_ERP_SAMPLE_BATCH.length}:
                       </span>
-                      <span style={{ fontSize: '10px', fontFamily: 'monospace', background: '#09090b', border: '1px solid #27272a', padding: '1px 6px', borderRadius: '4px', color: '#a1a1aa' }}>
+                      <span style={{ fontSize: '10.5px', fontFamily: 'monospace', background: 'rgba(56, 189, 248, 0.18)', border: '1px solid rgba(125, 211, 252, 0.4)', padding: '2px 8px', borderRadius: '9999px', color: '#bae6fd' }}>
                         {currentBatchItem.liteId}
                       </span>
                     </div>
-                    <span style={{ fontSize: '10px', color: '#71717a', display: 'block', marginTop: '1px' }}>
+                    <span style={{ fontSize: '10.5px', color: 'rgba(241, 245, 249, 0.8)', display: 'block', marginTop: '2px' }}>
                       {currentBatchItem.glassType} • {currentBatchItem.widthMm}×{currentBatchItem.heightMm}mm ({currentBatchItem.thickness})
                     </span>
                   </div>
 
                   <button
                     type="button"
+                    className="apple-liquid-pill-btn"
                     onClick={() => {
                       macAudio.playClick();
                       setSelectedBatchIndex(prev => (prev + 1) % GLASS_ERP_SAMPLE_BATCH.length);
                     }}
                     style={{
-                      background: '#09090b',
-                      border: '1px solid #27272a',
-                      color: '#f4f4f5',
-                      borderRadius: '6px',
-                      padding: '4px 10px',
+                      background: 'rgba(255, 255, 255, 0.1)',
+                      border: '1px solid rgba(255, 255, 255, 0.22)',
+                      color: '#ffffff',
+                      borderRadius: '9999px',
+                      padding: '4px 12px',
                       fontSize: '11px',
                       cursor: 'pointer',
-                      fontWeight: 600,
-                      transition: 'all 0.15s ease'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.borderColor = '#3f3f46';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.borderColor = '#27272a';
+                      fontWeight: 600
                     }}
                   >
                     Next ▶
                   </button>
                 </div>
 
-                {/* Studio Canvas Mat Workspace (Subtle Dot Grid) */}
+                {/* Studio Canvas Mat Workspace (Frosted Glass Dot Grid) */}
                 <div
                   style={{
                     width: '100%',
-                    background: 'radial-gradient(circle, #27272a 1px, transparent 1px) 0 0 / 14px 14px, #050506',
-                    border: '1px solid #27272a',
-                    borderRadius: '8px',
+                    background: 'radial-gradient(circle, rgba(255, 255, 255, 0.16) 1px, transparent 1px) 0 0 / 14px 14px, rgba(255, 255, 255, 0.04)',
+                    border: '1px solid rgba(255, 255, 255, 0.16)',
+                    borderRadius: '16px',
                     padding: '24px 16px',
                     display: 'flex',
                     flexDirection: 'column',
@@ -4393,9 +4421,11 @@ export const SettingsTabView: React.FC<Props> = ({
                 </div>
 
                 {/* Bottom Actions: PRN Script Export & Save Settings */}
-                <div style={{ width: '100%', display: 'flex', gap: '8px', paddingTop: '6px' }}>
-                  <button
+                <div style={{ width: '100%', display: 'flex', gap: '10px', paddingTop: '6px' }}>
+                  <ShadcnButton
                     type="button"
+                    variant="outline"
+                    size="sm"
                     onClick={() => {
                       const activeItem = {
                         name: `${currentBatchItem.glassType} (${currentBatchItem.widthMm}x${currentBatchItem.heightMm}mm)`,
@@ -4410,64 +4440,35 @@ export const SettingsTabView: React.FC<Props> = ({
                       onShowToast?.(`Exported .PRN with ECC-200 DataMatrix for ${currentBatchItem.liteId}!`, 'success');
                     }}
                     style={{
-                      background: '#18181b',
-                      border: '1px solid #27272a',
-                      color: '#f4f4f5',
-                      height: '36px',
-                      padding: '0 14px',
-                      borderRadius: '6px',
-                      fontWeight: 500,
-                      fontSize: '11px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      cursor: 'pointer',
-                      transition: 'all 0.15s ease'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.borderColor = '#3f3f46';
-                      e.currentTarget.style.background = '#27272a';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.borderColor = '#27272a';
-                      e.currentTarget.style.background = '#18181b';
+                      height: '38px',
+                      padding: '0 16px',
+                      fontWeight: 600,
+                      fontSize: '12px',
+                      gap: '6px'
                     }}
                   >
-                    <Download size={13} style={{ color: '#a1a1aa' }} />
+                    <Download size={14} />
                     <span>Export .PRN</span>
-                  </button>
-                  <button
+                  </ShadcnButton>
+                  <ShadcnButton
                     type="button"
+                    variant="default"
+                    size="sm"
                     onClick={() => {
                       macAudio.playSuccess();
                       onShowToast?.('Glass ERP & Barcode configuration saved & active!', 'success');
                     }}
                     style={{
                       flex: 1,
-                      background: '#f4f4f5',
-                      border: '1px solid #f4f4f5',
-                      color: '#09090b',
-                      height: '36px',
-                      borderRadius: '6px',
+                      height: '38px',
                       fontWeight: 600,
-                      fontSize: '11px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '6px',
-                      cursor: 'pointer',
-                      transition: 'opacity 0.15s ease'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.opacity = '0.9';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.opacity = '1';
+                      fontSize: '12px',
+                      gap: '6px'
                     }}
                   >
                     <Check size={14} />
                     <span>Save & Apply Settings</span>
-                  </button>
+                  </ShadcnButton>
                 </div>
               </div>
             );

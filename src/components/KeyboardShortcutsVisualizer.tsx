@@ -549,7 +549,7 @@ export const KeyboardShortcutsVisualizer: React.FC = () => {
           gridColumn: k.gridCol,
           height: isNumPad && k.gridRow ? '100%' : '34px',
           margin: 0,
-          borderRadius: k.isPill ? '6px' : '5px',
+          borderRadius: k.isPill ? '8px' : '7px',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -559,21 +559,21 @@ export const KeyboardShortcutsVisualizer: React.FC = () => {
           position: 'relative',
           transition: 'all 0.12s cubic-bezier(0.16, 1, 0.3, 1)',
           background: isHighlighted
-            ? '#22c55e'
+            ? 'linear-gradient(135deg, rgba(52, 211, 153, 0.82) 0%, rgba(5, 150, 105, 0.95) 100%)'
             : k.accent
-            ? '#dcfce7'
-            : '#ffffff',
-          color: isHighlighted ? '#ffffff' : k.accent ? '#166534' : '#1e293b',
+            ? 'rgba(56, 189, 248, 0.18)'
+            : 'rgba(255, 255, 255, 0.1)',
+          color: '#ffffff',
           border: isHighlighted
-            ? '1.5px solid #16a34a'
+            ? '1px solid rgba(167, 243, 208, 0.8)'
             : k.accent
-            ? '1px solid #bbf7d0'
-            : '1px solid #cbd5e1',
+            ? '1px solid rgba(125, 211, 252, 0.34)'
+            : '1px solid rgba(255, 255, 255, 0.22)',
           boxShadow: isPhysicalPressed
-            ? '0 1px 0 rgba(0,0,0,0.3) inset'
+            ? 'inset 0 2px 4px rgba(0, 0, 0, 0.35)'
             : isHighlighted
-            ? '0 0 16px rgba(34, 197, 94, 0.75), 0 2.5px 0 #15803d, 0 3px 6px rgba(0,0,0,0.12)'
-            : '0 2px 0 #94a3b8, 0 2px 4px rgba(0,0,0,0.06)',
+            ? '0 0 18px rgba(52, 211, 153, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.6)'
+            : '0 3px 8px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.32)',
           transform: isPhysicalPressed
             ? 'translateY(1.5px)'
             : isHighlighted
@@ -627,7 +627,7 @@ export const KeyboardShortcutsVisualizer: React.FC = () => {
                 style={{
                   fontSize: '10px',
                   fontWeight: 800,
-                  color: isSelected ? 'rgba(255, 255, 255, 0.85)' : '#64748b',
+                  color: isSelected ? '#ffffff' : 'rgba(241, 245, 249, 0.72)',
                   padding: '0 1px',
                   userSelect: 'none'
                 }}
@@ -679,11 +679,13 @@ export const KeyboardShortcutsVisualizer: React.FC = () => {
           width: '100%',
           maxWidth: '100%',
           flex: 1,
-          background: '#ffffff',
-          borderRadius: '16px',
-          boxShadow: '0 16px 40px rgba(0, 0, 0, 0.16), 0 2px 8px rgba(0,0,0,0.06)',
-          border: '1px solid rgba(226, 232, 240, 0.9)',
-          padding: '16px 20px',
+          background: 'linear-gradient(145deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.035) 55%, rgba(255, 255, 255, 0.07) 100%)',
+          backdropFilter: 'blur(28px) saturate(195%)',
+          WebkitBackdropFilter: 'blur(28px) saturate(195%)',
+          borderRadius: '22px',
+          boxShadow: '0 16px 40px -12px rgba(0, 0, 0, 0.45), inset 0 1.5px 1px rgba(255, 255, 255, 0.38)',
+          border: '1px solid rgba(255, 255, 255, 0.2)',
+          padding: '14px 18px',
           display: 'flex',
           flexDirection: 'column',
           gap: '12px',
@@ -698,7 +700,7 @@ export const KeyboardShortcutsVisualizer: React.FC = () => {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            borderBottom: '1px solid #f1f5f9',
+            borderBottom: '1px solid rgba(255, 255, 255, 0.14)',
             paddingBottom: '10px',
             flexShrink: 0,
             gap: '12px',
@@ -706,17 +708,17 @@ export const KeyboardShortcutsVisualizer: React.FC = () => {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '15px', fontWeight: 800, color: '#0f172a', letterSpacing: '-0.3px' }}>
+            <span style={{ fontSize: '15px', fontWeight: 700, color: '#ffffff', letterSpacing: '-0.3px' }}>
               Keyboard Shortcuts Engine
             </span>
             <span style={{
               fontSize: '10.5px',
               fontWeight: 700,
-              padding: '2px 8px',
-              borderRadius: '12px',
-              background: '#ecfdf5',
-              color: '#059669',
-              border: '1px solid #a7f3d0'
+              padding: '2px 9px',
+              borderRadius: '9999px',
+              background: 'rgba(16, 185, 129, 0.2)',
+              color: '#6ee7b7',
+              border: '1px solid rgba(110, 231, 183, 0.42)'
             }}>
               Tally-Grade Standard • {filteredShortcuts.length} Active
             </span>
@@ -727,13 +729,14 @@ export const KeyboardShortcutsVisualizer: React.FC = () => {
             <div style={{
               display: 'flex',
               alignItems: 'center',
-              background: '#f8fafc',
-              border: '1px solid #cbd5e1',
-              borderRadius: '8px',
-              padding: '3px 8px',
-              gap: '6px'
+              background: 'rgba(255, 255, 255, 0.08)',
+              border: '1px solid rgba(255, 255, 255, 0.2)',
+              borderRadius: '9999px',
+              padding: '4px 12px',
+              gap: '6px',
+              boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.2)'
             }}>
-              <Search size={13} color="#64748b" />
+              <Search size={13} color="rgba(241, 245, 249, 0.8)" />
               <input
                 type="text"
                 value={searchQuery}
@@ -743,15 +746,16 @@ export const KeyboardShortcutsVisualizer: React.FC = () => {
                   border: 'none',
                   outline: 'none',
                   background: 'transparent',
-                  fontSize: '11px',
-                  color: '#1e293b',
-                  width: '210px'
+                  fontSize: '11.5px',
+                  color: '#ffffff',
+                  width: '215px',
+                  boxShadow: 'none'
                 }}
               />
               {searchQuery && (
                 <X
                   size={12}
-                  color="#94a3b8"
+                  color="rgba(241, 245, 249, 0.8)"
                   style={{ cursor: 'pointer' }}
                   onClick={() => setSearchQuery('')}
                 />
@@ -759,7 +763,7 @@ export const KeyboardShortcutsVisualizer: React.FC = () => {
             </div>
 
             {/* Category Filter Pills */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
               {(['all', 'table', 'actions', 'navigation'] as const).map(cat => {
                 const isSelected = activeCategory === cat;
                 const label = cat === 'all'
@@ -779,14 +783,17 @@ export const KeyboardShortcutsVisualizer: React.FC = () => {
                       setActiveCategory(cat);
                     }}
                     style={{
-                      border: isSelected ? '1px solid #16a34a' : '1px solid #e2e8f0',
-                      background: isSelected ? '#22c55e' : '#f8fafc',
-                      color: isSelected ? '#ffffff' : '#475569',
-                      fontSize: '10.5px',
-                      fontWeight: 700,
-                      padding: '3px 8px',
-                      borderRadius: '6px',
+                      border: isSelected ? '1px solid rgba(167, 243, 208, 0.6)' : '1px solid rgba(255, 255, 255, 0.2)',
+                      background: isSelected
+                        ? 'linear-gradient(135deg, rgba(52, 211, 153, 0.55) 0%, rgba(5, 150, 105, 0.82) 100%)'
+                        : 'rgba(255, 255, 255, 0.08)',
+                      color: '#ffffff',
+                      fontSize: '11px',
+                      fontWeight: 600,
+                      padding: '4px 11px',
+                      borderRadius: '9999px',
                       cursor: 'pointer',
+                      boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.28)',
                       transition: 'all 0.15s ease'
                     }}
                   >
@@ -798,19 +805,19 @@ export const KeyboardShortcutsVisualizer: React.FC = () => {
           </div>
         </div>
 
-        {/* Global Styles for 3D Skeuomorphic Tactile Keys */}
+        {/* Global Styles for Apple Liquid Glass Keycaps */}
         <style>{`
           .tactile-key-btn {
             text-decoration: none;
-            border: none;
+            border: 1px solid rgba(255, 255, 255, 0.26);
             outline: none;
-            background: #1e293b;
+            background: rgba(255, 255, 255, 0.14);
             padding: 2px 7px;
             min-width: 22px;
             height: 22px;
-            box-shadow: 0 0 5px rgba(0,0,0,0.35), 2px 2px 3px rgba(0,0,0,0.47), inset 1px 1px 2px rgba(255,255,255,0.5);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.38);
             border-radius: 6px;
-            color: #fff;
+            color: #ffffff;
             font-size: 10px;
             font-weight: 700;
             cursor: pointer;
@@ -823,29 +830,28 @@ export const KeyboardShortcutsVisualizer: React.FC = () => {
           }
           .tactile-key-btn:hover {
             transform: translateY(-1px);
-            box-shadow: 0 0 6px rgba(0,0,0,0.45), 2px 3px 4px rgba(0,0,0,0.55), inset 1px 1px 2px rgba(255,255,255,0.7);
+            background: rgba(255, 255, 255, 0.22);
           }
           .tactile-key-btn:active {
             transform: scale(0.95);
-            box-shadow: 0 0 4px rgba(0,0,0,0.6), inset 0 0 3px rgba(255,255,255,0.6);
           }
           .tactile-key-btn.active {
-            background: #15803d;
-            box-shadow: 0 0 5px rgba(0,0,0,0.3), 2px 2px 3px rgba(0,0,0,0.4), inset 1px 1px 2px rgba(255,255,255,0.7);
-            border: 1px solid rgba(255,255,255,0.3);
+            background: linear-gradient(135deg, rgba(52, 211, 153, 0.72) 0%, rgba(5, 150, 105, 0.92) 100%);
+            border: 1px solid rgba(167, 243, 208, 0.65);
           }
           .tactile-shortcut-row {
             transition: all 0.15s ease;
+            border: 1px solid transparent;
           }
           .tactile-shortcut-row:hover {
-            background: #f1f5f9;
+            background: rgba(255, 255, 255, 0.08);
           }
           .tactile-shortcut-row.selected {
-            background: #22c55e !important;
+            background: linear-gradient(135deg, rgba(52, 211, 153, 0.34) 0%, rgba(16, 185, 129, 0.52) 100%) !important;
             color: #ffffff !important;
-            box-shadow: 0 4px 12px rgba(34, 197, 94, 0.35),
-              inset 3px 0 0 #15803d,
-              inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+            border: 1px solid rgba(167, 243, 208, 0.55) !important;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25),
+              inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
           }
           .shortcut-desc {
             max-height: 0;
@@ -853,7 +859,7 @@ export const KeyboardShortcutsVisualizer: React.FC = () => {
             opacity: 0;
             transition: max-height 0.22s ease, opacity 0.18s ease;
             font-size: 9.5px;
-            color: #64748b;
+            color: rgba(241, 245, 249, 0.76);
             line-height: 1.35;
           }
           .shortcut-desc.visible {
@@ -861,7 +867,7 @@ export const KeyboardShortcutsVisualizer: React.FC = () => {
             opacity: 1;
           }
           .shortcut-desc.selected-desc {
-            color: rgba(255,255,255,0.82);
+            color: rgba(255, 255, 255, 0.92);
           }
         `}</style>
 
@@ -873,10 +879,11 @@ export const KeyboardShortcutsVisualizer: React.FC = () => {
               alignItems: 'center',
               justifyContent: 'space-between',
               gap: '14px',
-              background: 'linear-gradient(135deg, rgba(240, 253, 244, 0.85) 0%, rgba(220, 252, 231, 0.5) 100%)',
-              border: '1.5px solid rgba(34, 197, 94, 0.35)',
-              borderRadius: '10px',
-              padding: '8px 14px',
+              background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(56, 189, 248, 0.14) 100%)',
+              border: '1px solid rgba(110, 231, 183, 0.42)',
+              boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.28)',
+              borderRadius: '14px',
+              padding: '9px 14px',
               flexShrink: 0
             }}
           >
@@ -886,15 +893,16 @@ export const KeyboardShortcutsVisualizer: React.FC = () => {
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <span style={{ fontSize: '12px', fontWeight: 800, color: '#166534' }}>
+                  <span style={{ fontSize: '12.5px', fontWeight: 700, color: '#ffffff' }}>
                     {currentShortcut.name}
                   </span>
                   <span style={{
                     fontSize: '9.5px',
                     fontWeight: 700,
-                    padding: '1px 6px',
-                    borderRadius: '8px',
-                    background: '#15803d',
+                    padding: '2px 8px',
+                    borderRadius: '9999px',
+                    background: 'rgba(16, 185, 129, 0.32)',
+                    border: '1px solid rgba(167, 243, 208, 0.5)',
                     color: '#ffffff'
                   }}>
                     {currentShortcut.scope}
@@ -902,7 +910,7 @@ export const KeyboardShortcutsVisualizer: React.FC = () => {
                 </div>
                 <span style={{
                   fontSize: '11px',
-                  color: '#1e293b',
+                  color: 'rgba(241, 245, 249, 0.88)',
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis'
@@ -913,8 +921,8 @@ export const KeyboardShortcutsVisualizer: React.FC = () => {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
-              <Sparkles size={13} color="#15803d" />
-              <span style={{ fontSize: '10.5px', fontWeight: 700, color: '#15803d' }}>
+              <Sparkles size={13} color="#6ee7b7" />
+              <span style={{ fontSize: '11px', fontWeight: 600, color: '#6ee7b7' }}>
                 Key Illuminated Below
               </span>
             </div>
@@ -927,11 +935,11 @@ export const KeyboardShortcutsVisualizer: React.FC = () => {
         <div
           style={{
             width: '100%',
-            background: '#f8fafc',
-            border: '1.5px solid #e2e8f0',
-            borderRadius: '12px',
+            background: 'rgba(255, 255, 255, 0.05)',
+            border: '1px solid rgba(255, 255, 255, 0.16)',
+            borderRadius: '18px',
             padding: '10px',
-            boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.04)',
+            boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.24)',
             display: 'flex',
             gap: '14px',
             alignItems: 'stretch',
@@ -975,7 +983,7 @@ export const KeyboardShortcutsVisualizer: React.FC = () => {
           <div
             style={{
               width: '1px',
-              background: '#e2e8f0',
+              background: 'rgba(255, 255, 255, 0.14)',
               margin: '0 2px'
             }}
           />
@@ -1017,27 +1025,28 @@ export const KeyboardShortcutsVisualizer: React.FC = () => {
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '5px',
-                background: '#f8fafc',
+                background: 'rgba(255, 255, 255, 0.055)',
                 padding: '12px',
-                borderRadius: '10px',
-                border: '1px solid #f1f5f9'
+                borderRadius: '16px',
+                border: '1px solid rgba(255, 255, 255, 0.14)',
+                boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.2)'
               }}
             >
               <div
                 style={{
                   fontSize: '12px',
-                  fontWeight: 800,
-                  color: '#334155',
+                  fontWeight: 700,
+                  color: '#ffffff',
                   paddingBottom: '6px',
                   marginBottom: '2px',
-                  borderBottom: '1.5px solid #e2e8f0',
+                  borderBottom: '1px solid rgba(255, 255, 255, 0.14)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between'
                 }}
               >
                 <span>Table Navigation (Tally System)</span>
-                <span style={{ fontSize: '10px', color: '#64748b', fontWeight: 600 }}>
+                <span style={{ fontSize: '10px', color: 'rgba(241, 245, 249, 0.78)', fontWeight: 600 }}>
                   {tableShortcuts.length} Shortcuts
                 </span>
               </div>
@@ -1072,7 +1081,7 @@ export const KeyboardShortcutsVisualizer: React.FC = () => {
                       <span style={{
                         fontSize: '11px',
                         fontWeight: isSelected ? 800 : 700,
-                        color: isSelected ? '#ffffff' : '#1e293b',
+                        color: '#ffffff',
                         whiteSpace: 'nowrap',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis'
@@ -1097,27 +1106,28 @@ export const KeyboardShortcutsVisualizer: React.FC = () => {
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '5px',
-                background: '#f8fafc',
+                background: 'rgba(255, 255, 255, 0.055)',
                 padding: '12px',
-                borderRadius: '10px',
-                border: '1px solid #f1f5f9'
+                borderRadius: '16px',
+                border: '1px solid rgba(255, 255, 255, 0.14)',
+                boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.2)'
               }}
             >
               <div
                 style={{
                   fontSize: '12px',
-                  fontWeight: 800,
-                  color: '#334155',
+                  fontWeight: 700,
+                  color: '#ffffff',
                   paddingBottom: '6px',
                   marginBottom: '2px',
-                  borderBottom: '1.5px solid #e2e8f0',
+                  borderBottom: '1px solid rgba(255, 255, 255, 0.14)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between'
                 }}
               >
                 <span>Universal Actions (Har Page Par)</span>
-                <span style={{ fontSize: '10px', color: '#64748b', fontWeight: 600 }}>
+                <span style={{ fontSize: '10px', color: 'rgba(241, 245, 249, 0.78)', fontWeight: 600 }}>
                   {actionShortcuts.length} Shortcuts
                 </span>
               </div>
@@ -1152,7 +1162,7 @@ export const KeyboardShortcutsVisualizer: React.FC = () => {
                       <span style={{
                         fontSize: '11px',
                         fontWeight: isSelected ? 800 : 700,
-                        color: isSelected ? '#ffffff' : '#1e293b',
+                        color: '#ffffff',
                         whiteSpace: 'nowrap',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis'
@@ -1177,27 +1187,28 @@ export const KeyboardShortcutsVisualizer: React.FC = () => {
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '5px',
-                background: '#f8fafc',
+                background: 'rgba(255, 255, 255, 0.055)',
                 padding: '12px',
-                borderRadius: '10px',
-                border: '1px solid #f1f5f9'
+                borderRadius: '16px',
+                border: '1px solid rgba(255, 255, 255, 0.14)',
+                boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.2)'
               }}
             >
               <div
                 style={{
                   fontSize: '12px',
-                  fontWeight: 800,
-                  color: '#334155',
+                  fontWeight: 700,
+                  color: '#ffffff',
                   paddingBottom: '6px',
                   marginBottom: '2px',
-                  borderBottom: '1.5px solid #e2e8f0',
+                  borderBottom: '1px solid rgba(255, 255, 255, 0.14)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between'
                 }}
               >
                 <span>Tabs & Sub-Tabs (Ctrl+1..9 / Alt+1..5)</span>
-                <span style={{ fontSize: '10px', color: '#64748b', fontWeight: 600 }}>
+                <span style={{ fontSize: '10px', color: 'rgba(241, 245, 249, 0.78)', fontWeight: 600 }}>
                   {navShortcuts.length} Shortcuts
                 </span>
               </div>
@@ -1232,7 +1243,7 @@ export const KeyboardShortcutsVisualizer: React.FC = () => {
                       <span style={{
                         fontSize: '11px',
                         fontWeight: isSelected ? 800 : 700,
-                        color: isSelected ? '#ffffff' : '#1e293b',
+                        color: '#ffffff',
                         whiteSpace: 'nowrap',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis'
@@ -1257,19 +1268,19 @@ export const KeyboardShortcutsVisualizer: React.FC = () => {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            borderTop: '1px solid #f1f5f9',
+            borderTop: '1px solid rgba(255, 255, 255, 0.14)',
             paddingTop: '8px',
             flexShrink: 0
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <CheckCircle2 size={13} color="#16a34a" />
-            <span style={{ fontSize: '11px', fontWeight: 700, color: '#16a34a' }}>
+            <CheckCircle2 size={13} color="#6ee7b7" />
+            <span style={{ fontSize: '11px', fontWeight: 700, color: '#6ee7b7' }}>
               All 25 shortcuts active & verified across every page and table
             </span>
           </div>
 
-          <span style={{ fontSize: '10.5px', color: '#94a3b8' }}>
+          <span style={{ fontSize: '10.5px', color: 'rgba(241, 245, 249, 0.78)' }}>
             Hover or click any shortcut to illuminate keys in green • Physical keyboard typing active
           </span>
         </div>
