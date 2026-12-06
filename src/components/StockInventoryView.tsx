@@ -135,12 +135,16 @@ export interface StockBalanceRow {
   inwardQty: number;
   outwardQty: number;
   balanceQty: number;
+  orderQty: number;
+  freeQty: number;
   inwardUCap: number;
   outwardUCap: number;
   balanceUCap: number;
+  orderUCap: number;
   inwardLCap: number;
   outwardLCap: number;
   balanceLCap: number;
+  orderLCap: number;
   status: 'IN STOCK' | 'LOW STOCK' | 'NEGATIVE' | 'ZERO';
 }
 
@@ -581,10 +585,13 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
       category: string;
       inwardQty: number;
       outwardQty: number;
+      orderQty: number;
       inwardUCap: number;
       outwardUCap: number;
+      orderUCap: number;
       inwardLCap: number;
       outwardLCap: number;
+      orderLCap: number;
     }>();
 
     // Helper to get or init item
@@ -597,10 +604,13 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
           category: getCategoryPrefix(cleanName),
           inwardQty: 0,
           outwardQty: 0,
+          orderQty: 0,
           inwardUCap: 0,
           outwardUCap: 0,
+          orderUCap: 0,
           inwardLCap: 0,
-          outwardLCap: 0
+          outwardLCap: 0,
+          orderLCap: 0
         });
       }
       return map.get(key)!;
@@ -614,18 +624,26 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
       row.inwardLCap += inw.lCap;
     });
 
-    // Aggregate Outwards
+    // Aggregate Outwards (keep ORDER bills separate as Booked Order Qty, not deducted from physical Balance)
     outwardItems.forEach((outw) => {
       const row = getOrInit(outw.name);
-      row.outwardQty += outw.qty;
-      row.outwardUCap += outw.uCap;
-      row.outwardLCap += outw.lCap;
+      const isOrder = (outw.docType || '').toUpperCase().includes('ORDER');
+      if (isOrder) {
+        row.orderQty += outw.qty;
+        row.orderUCap += outw.uCap;
+        row.orderLCap += outw.lCap;
+      } else {
+        row.outwardQty += outw.qty;
+        row.outwardUCap += outw.uCap;
+        row.outwardLCap += outw.lCap;
+      }
     });
 
     // Compute balances and status
     const result: StockBalanceRow[] = [];
     map.forEach((item) => {
       const balQty = item.inwardQty - item.outwardQty;
+      const freeQty = balQty - item.orderQty;
       const balUCap = item.inwardUCap - item.outwardUCap;
       const balLCap = item.inwardLCap - item.outwardLCap;
 
@@ -644,12 +662,16 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
         inwardQty: item.inwardQty,
         outwardQty: item.outwardQty,
         balanceQty: balQty,
+        orderQty: item.orderQty,
+        freeQty,
         inwardUCap: item.inwardUCap,
         outwardUCap: item.outwardUCap,
         balanceUCap: balUCap,
+        orderUCap: item.orderUCap,
         inwardLCap: item.inwardLCap,
         outwardLCap: item.outwardLCap,
         balanceLCap: balLCap,
+        orderLCap: item.orderLCap,
         status
       });
     });
@@ -1442,6 +1464,7 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
       if (balanceFilter === 'Positive Balance') matchBal = row.balanceQty > 0;
       if (balanceFilter === 'Negative Balance') matchBal = row.balanceQty < 0;
       if (balanceFilter === 'Zero Balance') matchBal = row.balanceQty === 0;
+      if (balanceFilter === 'Order Booked') matchBal = row.orderQty > 0;
       return matchSearch && matchCat && matchSize && matchBal;
     });
   }, [stockBalanceList, balanceSearch, balanceCategory, balanceSize, balanceFilter]);
@@ -1515,6 +1538,8 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
     { header: 'Inward Qty', key: 'inwardQty', sample: 100 },
     { header: 'Outward Qty', key: 'outwardQty', sample: 30 },
     { header: 'Balance Qty', key: 'balanceQty', sample: 70 },
+    { header: 'Order Booked Qty', key: 'orderQty', sample: 20 },
+    { header: 'Free Qty', key: 'freeQty', sample: 50 },
     { header: 'Inward U-Cap', key: 'inwardUCap', sample: 10 },
     { header: 'Outward U-Cap', key: 'outwardUCap', sample: 3 },
     { header: 'Balance U-Cap', key: 'balanceUCap', sample: 7 },
@@ -1601,8 +1626,9 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
           <td style="padding: 6px 8px; border: 1px solid #cbd5e1; text-align: center;">${r.inwardQty}</td>
           <td style="padding: 6px 8px; border: 1px solid #cbd5e1; text-align: center;">${r.outwardQty}</td>
           <td style="padding: 6px 8px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: ${
-            r.balanceQty < 0 ? '#dc2626' : '#059669'
+            r.balanceQty < 0 ? '#dc2626' : r.orderQty > 0 ? (r.freeQty <= 0 ? '#dc2626' : '#d97706') : '#059669'
           }">${r.balanceQty}</td>
+          <td style="padding: 6px 8px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold; color: ${r.orderQty > 0 ? '#d97706' : '#94a3b8'};">${r.orderQty > 0 ? `${r.orderQty} (Free: ${r.freeQty})` : '-'}</td>
           <td style="padding: 6px 8px; border: 1px solid #cbd5e1; text-align: center;">${r.inwardUCap}</td>
           <td style="padding: 6px 8px; border: 1px solid #cbd5e1; text-align: center;">${r.outwardUCap}</td>
           <td style="padding: 6px 8px; border: 1px solid #cbd5e1; text-align: center; font-weight: bold;">${r.balanceUCap}</td>
@@ -1638,12 +1664,12 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
             <thead>
               <tr>
                 <th rowspan="2">Item Name (With Size)</th>
-                <th colspan="3">ITEM QTY</th>
+                <th colspan="4">ITEM QTY</th>
                 <th colspan="3">U CAP</th>
                 <th colspan="3">L CAP</th>
               </tr>
               <tr>
-                <th>Inward</th><th>Outward</th><th>Balance</th>
+                <th>Inward</th><th>Outward</th><th>Balance</th><th>Order Booked</th>
                 <th>Inward</th><th>Outward</th><th>Balance</th>
                 <th>Inward</th><th>Outward</th><th>Balance</th>
               </tr>
@@ -3779,6 +3805,7 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
                 >
                   <option value="All Items">All Items</option>
                   <option value="Positive Balance">Positive Balance (&gt;0)</option>
+                  <option value="Order Booked">Order Booked (&gt;0)</option>
                   <option value="Negative Balance">Negative Balance (&lt;0)</option>
                   <option value="Zero Balance">Zero Balance (=0)</option>
                 </ShadcnSelect>
@@ -3852,7 +3879,23 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
               </div>
             </div>
 
-            {/* Multi-Column Grouped Table (10 Columns Exact Schema) */}
+            {/* Color Legend for Order Booking & Stock Balance */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap', padding: '4px 6px', fontSize: '11px', color: 'rgba(226, 232, 240, 0.85)' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                <span style={{ width: '9px', height: '9px', borderRadius: '9999px', background: '#6ee7b7', display: 'inline-block' }} />
+                Free Stock (No Order)
+              </span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                <span style={{ width: '9px', height: '9px', borderRadius: '9999px', background: '#fbbf24', display: 'inline-block' }} />
+                Order Booked (Partial Balance Reserved)
+              </span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                <span style={{ width: '9px', height: '9px', borderRadius: '9999px', background: '#fda4af', display: 'inline-block' }} />
+                Full/Over Order Booked or Negative Stock
+              </span>
+            </div>
+
+            {/* Multi-Column Grouped Table (11 Columns with Order Booked) */}
             <div 
               id="balance-wrapper"
               ref={balanceTableWrapperRef}
@@ -3875,7 +3918,7 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
                     <th rowSpan={2} style={{ minWidth: '280px', padding: '9px 14px', textAlign: 'left', color: '#ffffff', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', borderRight: '1px solid rgba(255, 255, 255, 0.12)' }}>
                       ITEM NAME (WITH SIZE)
                     </th>
-                    <th colSpan={3} style={{ padding: '7px 8px', textAlign: 'center', color: '#6ee7b7', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', borderRight: '1px solid rgba(255, 255, 255, 0.12)' }}>
+                    <th colSpan={4} style={{ padding: '7px 8px', textAlign: 'center', color: '#6ee7b7', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', borderRight: '1px solid rgba(255, 255, 255, 0.12)' }}>
                       ITEM QTY
                     </th>
                     <th colSpan={3} style={{ padding: '7px 8px', textAlign: 'center', color: '#7dd3fc', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', borderRight: '1px solid rgba(255, 255, 255, 0.12)' }}>
@@ -3893,7 +3936,8 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
                   <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.18)' }}>
                     <th style={{ width: '65px', padding: '6px 8px', textAlign: 'right', color: 'rgba(241, 245, 249, 0.85)', fontSize: '10.5px', fontWeight: 600, textTransform: 'uppercase' }}>In</th>
                     <th style={{ width: '65px', padding: '6px 8px', textAlign: 'right', color: 'rgba(241, 245, 249, 0.85)', fontSize: '10.5px', fontWeight: 600, textTransform: 'uppercase' }}>Out</th>
-                    <th style={{ width: '78px', padding: '6px 10px', textAlign: 'right', color: '#6ee7b7', fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', borderRight: '1px solid rgba(255, 255, 255, 0.12)' }}>Balance</th>
+                    <th style={{ width: '92px', padding: '6px 10px', textAlign: 'right', color: '#6ee7b7', fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase' }}>Balance</th>
+                    <th style={{ width: '88px', padding: '6px 10px', textAlign: 'right', color: '#fbbf24', fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', borderRight: '1px solid rgba(255, 255, 255, 0.12)' }}>Order</th>
 
                     <th style={{ width: '65px', padding: '6px 8px', textAlign: 'right', color: 'rgba(241, 245, 249, 0.85)', fontSize: '10.5px', fontWeight: 600, textTransform: 'uppercase' }}>In</th>
                     <th style={{ width: '65px', padding: '6px 8px', textAlign: 'right', color: 'rgba(241, 245, 249, 0.85)', fontSize: '10.5px', fontWeight: 600, textTransform: 'uppercase' }}>Out</th>
@@ -3923,16 +3967,81 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
                           transition: 'background-color 0.15s ease'
                         }}
                       >
-                        {/* Item Name */}
+                        {/* Item Name + Separate Size Badge */}
                         <td style={{ padding: '8px 14px', color: '#ffffff', fontWeight: 600, borderRight: '1px solid rgba(255, 255, 255, 0.08)', fontSize: '12px' }}>
-                          {row.itemName}
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                            <span>{extractBaseItemName(row.itemName)}</span>
+                            <span
+                              style={{
+                                fontSize: '10px',
+                                fontWeight: 700,
+                                letterSpacing: '0.03em',
+                                padding: '1px 7px',
+                                borderRadius: '9999px',
+                                background: extractSizeFromItem(row.itemName) === '10 FT'
+                                  ? 'rgba(56, 189, 248, 0.14)'
+                                  : 'rgba(192, 132, 252, 0.18)',
+                                color: extractSizeFromItem(row.itemName) === '10 FT'
+                                  ? '#7dd3fc'
+                                  : '#e9d5ff',
+                                border: extractSizeFromItem(row.itemName) === '10 FT'
+                                  ? '1px solid rgba(125, 211, 252, 0.3)'
+                                  : '1px solid rgba(216, 180, 254, 0.38)'
+                              }}
+                            >
+                              {extractSizeFromItem(row.itemName)}
+                            </span>
+                          </div>
                         </td>
 
-                        {/* Qty In, Out, Balance */}
+                        {/* Qty In, Out, Balance, Order */}
                         <td style={{ padding: '8px 8px', textAlign: 'right', color: 'rgba(241, 245, 249, 0.85)', fontSize: '12px', fontVariantNumeric: 'tabular-nums' }}>{row.inwardQty}</td>
                         <td style={{ padding: '8px 8px', textAlign: 'right', color: 'rgba(226, 232, 240, 0.72)', fontSize: '12px', fontVariantNumeric: 'tabular-nums' }}>{row.outwardQty}</td>
-                        <td style={{ padding: '8px 10px', textAlign: 'right', fontWeight: 700, fontSize: '12.5px', fontVariantNumeric: 'tabular-nums', color: row.balanceQty < 0 ? '#fda4af' : row.balanceQty > 0 ? '#6ee7b7' : '#ffffff', borderRight: '1px solid rgba(255, 255, 255, 0.08)' }}>
-                          {row.balanceQty}
+                        <td
+                          title={row.orderQty > 0 ? `Physical Balance: ${row.balanceQty} | Order Booked: ${row.orderQty} | Free: ${row.freeQty}` : `Physical Balance: ${row.balanceQty}`}
+                          style={{
+                            padding: '8px 10px',
+                            textAlign: 'right',
+                            fontWeight: 700,
+                            fontSize: '12.5px',
+                            fontVariantNumeric: 'tabular-nums',
+                            color: row.balanceQty < 0
+                              ? '#fda4af'
+                              : row.orderQty > 0
+                                ? (row.freeQty <= 0 ? '#fda4af' : '#fcd34d')
+                                : row.balanceQty > 0
+                                  ? '#6ee7b7'
+                                  : '#ffffff'
+                          }}
+                        >
+                          <div>{row.balanceQty}</div>
+                          {row.orderQty > 0 && (
+                            <div style={{ fontSize: '10px', fontWeight: 600, color: row.freeQty <= 0 ? '#fda4af' : '#94a3b8' }}>
+                              Free: {row.freeQty}
+                            </div>
+                          )}
+                        </td>
+                        <td style={{ padding: '8px 10px', textAlign: 'right', fontSize: '12px', fontVariantNumeric: 'tabular-nums', borderRight: '1px solid rgba(255, 255, 255, 0.08)' }}>
+                          {row.orderQty > 0 ? (
+                            <span
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                padding: '2px 8px',
+                                borderRadius: '9999px',
+                                fontWeight: 700,
+                                fontSize: '11.5px',
+                                background: row.freeQty <= 0 ? 'rgba(244, 63, 94, 0.22)' : 'rgba(245, 158, 11, 0.22)',
+                                color: row.freeQty <= 0 ? '#fda4af' : '#fbbf24',
+                                border: row.freeQty <= 0 ? '1px solid rgba(253, 164, 175, 0.45)' : '1px solid rgba(251, 191, 36, 0.45)'
+                              }}
+                            >
+                              {row.orderQty}
+                            </span>
+                          ) : (
+                            <span style={{ color: 'rgba(148, 163, 184, 0.45)' }}>-</span>
+                          )}
                         </td>
 
                         {/* U Cap In, Out, Balance */}

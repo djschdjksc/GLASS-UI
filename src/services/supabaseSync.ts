@@ -22,9 +22,19 @@ export const setSyncNotificationListener = (cb: SyncNotificationCallback) => {
   notificationCallback = cb;
 };
 
+const DESKTOP_LAST_SYNC_KEY = 'glass_desktop_bills_last_sync_iso';
+
 class SupabaseSyncService {
   private isInitialized = false;
   private channel: any = null;
+
+  private updateLastSyncIso(iso?: string) {
+    if (!iso) return;
+    const prev = localStorage.getItem(DESKTOP_LAST_SYNC_KEY) || '';
+    if (!prev || iso > prev) {
+      localStorage.setItem(DESKTOP_LAST_SYNC_KEY, iso);
+    }
+  }
 
   public async init() {
     if (this.isInitialized) return;
@@ -59,6 +69,7 @@ class SupabaseSyncService {
 
               // Always apply to local database so local cache is 100% updated
               await localDb.applyRemoteDelta({ bills: [incomingBill] });
+              if (newRow.updated_at) this.updateLastSyncIso(newRow.updated_at);
 
               if (!isMine) {
                 try {
@@ -88,28 +99,52 @@ class SupabaseSyncService {
     }
   }
 
-  // Pull all existing bills from cloud into local IndexedDB
-  public async pullAllCloudBills(): Promise<number> {
+  // Incremental Delta Pull: only fetch bills updated since last_sync_iso (supports 10,000+ rows)
+  public async pullAllCloudBills(forceFull = false): Promise<number> {
     try {
-      const { data, error } = await supabase
-        .from('bills')
-        .select('*')
-        .order('updated_at', { ascending: false })
-        .limit(500);
+      const lastSyncIso = forceFull ? '' : (localStorage.getItem(DESKTOP_LAST_SYNC_KEY) || '');
+      const PAGE_SIZE = 500;
+      let offset = 0;
+      let totalApplied = 0;
+      let newestIso = lastSyncIso;
 
-      if (error) {
-        console.warn('Error fetching cloud bills:', error.message);
-        return 0;
-      }
+      while (true) {
+        let query = supabase
+          .from('bills')
+          .select('*')
+          .order('updated_at', { ascending: true })
+          .range(offset, offset + PAGE_SIZE - 1);
 
-      if (data && data.length > 0) {
+        if (lastSyncIso) {
+          query = query.gt('updated_at', lastSyncIso);
+        }
+
+        const { data, error } = await query;
+        if (error) {
+          console.warn('Error fetching cloud bills delta:', error.message);
+          break;
+        }
+        if (!data || data.length === 0) break;
+
         const records = data.map(supabaseToBillRecord);
         await localDb.applyRemoteDelta({ bills: records });
-        return records.length;
+        totalApplied += records.length;
+
+        const batchLastIso = data[data.length - 1]?.updated_at;
+        if (batchLastIso && (!newestIso || batchLastIso > newestIso)) {
+          newestIso = batchLastIso;
+        }
+
+        if (data.length < PAGE_SIZE) break;
+        offset += PAGE_SIZE;
       }
-      return 0;
+
+      if (newestIso) {
+        this.updateLastSyncIso(newestIso);
+      }
+      return totalApplied;
     } catch (e) {
-      console.warn('Failed cloud bill sync:', e);
+      console.warn('Failed cloud bill delta sync:', e);
       return 0;
     }
   }

@@ -1928,113 +1928,45 @@ export const SettingsTabView: React.FC<Props> = ({
           </ShadcnCard>
           )}
 
-          {/* CARD 5: APP SECURITY & LOGIN PASSWORD */}
+          {/* CARD 5: ADMIN-CONTROLLED ACCOUNT SESSION */}
           {(generalSection === 'all' || generalSection === 'security') && (
           <ShadcnCard style={{ display: 'flex', flexDirection: 'column' }}>
             <ShadcnCardHeader style={{ padding: '14px 18px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <ShadcnCardTitle style={{ fontSize: '13.5px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '10px', color: '#ffffff' }}>
-                  <div className="apple-liquid-avatar" style={{ width: '28px', height: '28px', borderRadius: '9px', background: authConfig.enabled ? 'linear-gradient(135deg, #34d399 0%, #059669 100%)' : 'linear-gradient(135deg, #fbbf24 0%, #d97706 100%)' }}>
-                    {authConfig.enabled ? <Lock size={14} color="#ffffff" /> : <Unlock size={14} color="#ffffff" />}
+                  <div className="apple-liquid-avatar" style={{ width: '28px', height: '28px', borderRadius: '9px', background: 'linear-gradient(135deg, #34d399 0%, #059669 100%)' }}>
+                    <Lock size={14} color="#ffffff" />
                   </div>
-                  <span>App Security & Login Lock</span>
+                  <span>Account & Admin Security</span>
                 </ShadcnCardTitle>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span
-                    style={{
-                      fontSize: '11px',
-                      fontWeight: 600,
-                      padding: '3px 10px',
-                      borderRadius: '9999px',
-                      background: authConfig.enabled ? 'rgba(16, 185, 129, 0.2)' : 'rgba(245, 158, 11, 0.2)',
-                      color: authConfig.enabled ? '#6ee7b7' : '#fde68a',
-                      border: `1px solid ${authConfig.enabled ? 'rgba(110, 231, 183, 0.42)' : 'rgba(252, 211, 77, 0.45)'}`,
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '5px'
-                    }}
-                  >
-                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: authConfig.enabled ? '#34d399' : '#fbbf24' }} />
-                    {authConfig.enabled ? 'Password Active' : 'No Password'}
-                  </span>
-                  <Tooltip title="Save Login ID & Password" side="bottom">
-                    <ShadcnButton
-                      type="button"
-                      variant="default"
-                      size="sm"
-                      className="apple-liquid-emerald-btn"
-                      onClick={handleSaveSecurityCredentials}
-                      style={{ height: '32px', padding: '0 14px', fontSize: '12px', gap: '6px' }}
-                    >
-                      <Check size={14} />
-                      <span>Save Lock</span>
-                    </ShadcnButton>
-                  </Tooltip>
-                  {authConfig.password && (
-                    <Tooltip title="Remove Password (Opens directly without login panel)" side="bottom">
-                      <ShadcnButton
-                        type="button"
-                        variant="destructive"
-                        size="sm"
-                        onClick={handleRemovePassword}
-                        style={{ height: '32px', padding: '0 13px', fontSize: '12px', gap: '6px' }}
-                      >
-                        <Unlock size={13} />
-                        <span>Remove Lock</span>
-                      </ShadcnButton>
-                    </Tooltip>
-                  )}
-                </div>
+                <ShadcnButton
+                  type="button"
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => {
+                    localStorage.removeItem('glass_desktop_auth_user_v1');
+                    window.dispatchEvent(new Event('desktop_auth_logout'));
+                  }}
+                  style={{ height: '32px', padding: '0 14px', fontSize: '12px', gap: '6px' }}
+                >
+                  <Unlock size={13} />
+                  <span>Logout / Switch User</span>
+                </ShadcnButton>
               </div>
             </ShadcnCardHeader>
 
-            <ShadcnCardContent style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: '12px', flex: 1 }}>
-              <div style={{ borderRadius: '16px', background: 'rgba(255, 255, 255, 0.045)', border: '1px solid rgba(255, 255, 255, 0.14)', overflow: 'hidden' }}>
-                <div className="apple-settings-row">
-                  <div className="apple-settings-row-label">
-                    <span className="apple-settings-row-title">User ID / Login ID</span>
-                    <span className="apple-settings-row-sub">Account username for app lock screen</span>
-                  </div>
-                  <input
-                    type="text"
-                    value={authLoginIdInput}
-                    onChange={(e) => setAuthLoginIdInput(e.target.value)}
-                    placeholder="e.g. BillTrack.org"
-                    style={{ width: '240px', height: '34px', padding: '0 12px', fontSize: '13px', fontWeight: 500, outline: 'none', boxSizing: 'border-box' }}
-                  />
-                </div>
-                <div className="apple-settings-row">
-                  <div className="apple-settings-row-label">
-                    <span className="apple-settings-row-title">Password</span>
-                    <span className="apple-settings-row-sub">Leave blank for instant auto-open</span>
-                  </div>
-                  <div style={{ position: 'relative', display: 'flex', alignItems: 'center', width: '240px' }}>
-                    <input
-                      type={showAuthPassword ? 'text' : 'password'}
-                      value={authPasswordInput}
-                      onChange={(e) => setAuthPasswordInput(e.target.value)}
-                      placeholder="Enter password"
-                      style={{ width: '100%', height: '34px', padding: '0 36px 0 12px', fontSize: '13px', fontWeight: 500, outline: 'none', boxSizing: 'border-box' }}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowAuthPassword(!showAuthPassword)}
-                      style={{
-                        position: 'absolute',
-                        right: '8px',
-                        background: 'none',
-                        border: 'none',
-                        color: '#ffffff',
-                        cursor: 'pointer',
-                        padding: '4px',
-                        display: 'flex',
-                        alignItems: 'center'
-                      }}
-                      title={showAuthPassword ? 'Hide password' : 'Show password'}
-                    >
-                      {showAuthPassword ? <EyeOff size={15} /> : <Eye size={15} />}
-                    </button>
-                  </div>
+            <ShadcnCardContent style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: '10px', flex: 1 }}>
+              <div style={{ borderRadius: '14px', padding: '12px 14px', background: 'rgba(255, 255, 255, 0.045)', border: '1px solid rgba(255, 255, 255, 0.14)', fontSize: '12.5px', color: 'rgba(226, 232, 240, 0.85)' }}>
+                <div>User ID aur Password ab <strong>Admin Panel</strong> se manage hote hain.</div>
+                <div style={{ marginTop: '4px', color: '#6ee7b7' }}>
+                  Logged in: <strong>{(() => {
+                    try {
+                      const u = JSON.parse(localStorage.getItem('glass_desktop_auth_user_v1') || '{}');
+                      return u.full_name ? `${u.full_name} (@${u.username} • ${u.prefix})` : 'Cached User';
+                    } catch {
+                      return 'Cached User';
+                    }
+                  })()}</strong>
                 </div>
               </div>
             </ShadcnCardContent>

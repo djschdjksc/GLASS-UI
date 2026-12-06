@@ -1,35 +1,93 @@
 import React, { useState, useEffect } from 'react';
 import { User, Lock, ArrowRight, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import './LoginPanel.css';
-import { getAuthConfig, isPasswordProtectionActive } from '../utils/authSecurity';
+import { supabase, setUserProfile } from '../services/supabaseClient';
 import { macAudio } from '../utils/macAudio';
+
+export const DESKTOP_AUTH_CACHE_KEY = 'glass_desktop_auth_user_v1';
 
 export const LoginPanel = ({ onLogin }: { onLogin: () => void }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+  const [checking, setChecking] = useState(false);
 
-  // If password protection is disabled or has no password, bypass login immediately!
+  // Cache-first: if already logged in on this PC, enter workspace immediately without online check
   useEffect(() => {
-    if (!isPasswordProtectionActive()) {
-      onLogin();
-    }
+    try {
+      const cached = localStorage.getItem(DESKTOP_AUTH_CACHE_KEY);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed?.username && parsed?.full_name) {
+          setUserProfile({
+            name: parsed.full_name,
+            prefix: parsed.prefix,
+            role: parsed.role || 'Staff'
+          });
+          onLogin();
+        }
+      }
+    } catch {}
   }, [onLogin]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const conf = getAuthConfig();
-    const expectedId = (conf.loginId || 'BillTrack.org').trim().toLowerCase();
-    const expectedPass = conf.password;
+    const uid = email.trim().toLowerCase();
+    const pwd = password.trim();
+    if (!uid || !pwd) {
+      setErrorMsg('User ID aur Password dono daalein.');
+      return;
+    }
 
-    if (email.trim().toLowerCase() === expectedId && password === expectedPass) {
-      sessionStorage.setItem('modern_session_unlocked', '1');
+    setChecking(true);
+    setErrorMsg('');
+    try {
+      const { data, error } = await supabase
+        .from('app_users')
+        .select('*')
+        .eq('username', uid)
+        .eq('password', pwd)
+        .maybeSingle();
+
+      if (error) {
+        macAudio.playClick();
+        setErrorMsg('Cloud connection error: ' + error.message);
+        return;
+      }
+      if (!data) {
+        macAudio.playClick();
+        setErrorMsg('Invalid User ID or Password! Admin Panel se ID/Password lein.');
+        return;
+      }
+      if (!data.is_active) {
+        macAudio.playClick();
+        setErrorMsg('Aapka account Admin ne block kiya hua hai.');
+        return;
+      }
+      if (data.access_scope === 'Mobile') {
+        macAudio.playClick();
+        setErrorMsg('Aapko sirf Phone access mila hai (Desktop access nahi).');
+        return;
+      }
+
+      localStorage.setItem(DESKTOP_AUTH_CACHE_KEY, JSON.stringify({
+        id: data.id,
+        username: data.username,
+        full_name: data.full_name,
+        prefix: data.prefix,
+        role: data.role || 'Staff'
+      }));
+      setUserProfile({
+        name: data.full_name,
+        prefix: data.prefix,
+        role: data.role || 'Staff'
+      });
+      supabase.from('app_users').update({ last_login_at: new Date().toISOString() }).eq('id', data.id).then(() => {});
       macAudio.playSuccess();
       onLogin();
-    } else {
-      macAudio.playClick();
-      setErrorMsg('Invalid ID or Password! Please try again.');
+    } finally {
+      setChecking(false);
     }
   };
 
@@ -134,7 +192,7 @@ export const LoginPanel = ({ onLogin }: { onLogin: () => void }) => {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="login-input"
-                    placeholder="BillTrack.org"
+                    placeholder="Admin dwara diya gaya User ID"
                     required
                   />
                 </div>
@@ -168,8 +226,8 @@ export const LoginPanel = ({ onLogin }: { onLogin: () => void }) => {
               </div>
             </div>
 
-            <button type="submit" className="submit-button">
-              Sign In
+            <button type="submit" className="submit-button" disabled={checking}>
+              {checking ? 'Verifying...' : 'Sign In'}
               <ArrowRight size={20} />
             </button>
           </form>

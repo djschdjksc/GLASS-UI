@@ -54,7 +54,7 @@ const getSharedAudioCtx = (): AudioContext | null => {
       if (AudioCtxClass) sharedAudioCtx = new AudioCtxClass();
     }
     if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') {
-      sharedAudioCtx.resume().catch(() => {});
+      sharedAudioCtx.resume().catch(() => { });
     }
     return sharedAudioCtx;
   } catch {
@@ -76,7 +76,7 @@ const playTapSound = () => {
     gain.connect(audioCtx.destination);
     osc.start();
     osc.stop(audioCtx.currentTime + 0.05);
-  } catch {}
+  } catch { }
 };
 
 export const getTodayLocalDateStr = (): string => {
@@ -93,7 +93,7 @@ export const createBlankHeader = (docType: string = 'SALE'): BillHeader => {
     const allBills = localDb.getBills();
     const profile = getUserProfile();
     nextToken = getNextUserToken(allBills, profile.prefix);
-  } catch {}
+  } catch { }
   return {
     docType: normalizeDocType(docType),
     partyName: '',
@@ -327,7 +327,7 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
         if (parsed.vehicleType === 'OWN VEHICLE') parsed.vehicleType = 'SELF';
         return { ...blank, ...parsed };
       }
-    } catch {}
+    } catch { }
     return blank;
   });
   useEffect(() => {
@@ -342,7 +342,7 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) return parsed;
       }
-    } catch {}
+    } catch { }
     return createBlankRawItems();
   });
   useEffect(() => {
@@ -356,7 +356,7 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) return sanitizeLoadedFinishedItems(parsed);
       }
-    } catch {}
+    } catch { }
     return createBlankFinishedItems();
   });
   useEffect(() => {
@@ -373,7 +373,7 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
   });
   useEffect(() => {
     localStorage.setItem('modern_left_dyncols', JSON.stringify(dynamicCols));
-    setSetting('modern_left_dyncols', JSON.stringify(dynamicCols)).catch(() => {});
+    setSetting('modern_left_dyncols', JSON.stringify(dynamicCols)).catch(() => { });
   }, [dynamicCols]);
 
   const [hasPartyCodeCol, setHasPartyCodeCol] = useState<boolean>(() => {
@@ -385,7 +385,7 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
   });
   useEffect(() => {
     localStorage.setItem('modern_has_party_code_col', String(hasPartyCodeCol));
-    setSetting('modern_has_party_code_col', String(hasPartyCodeCol)).catch(() => {});
+    setSetting('modern_has_party_code_col', String(hasPartyCodeCol)).catch(() => { });
   }, [hasPartyCodeCol]);
 
   // Dual Section Partition (Table Divide below row index)
@@ -441,13 +441,13 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
         'billapp_conversions', 'ctrl_conv_rules_v3', 'billapp_bill_maps',
         'modern_control_groups_data', 'control_group_rules'
       ].forEach(k => localStorage.removeItem(k));
-    } catch {}
+    } catch { }
 
     const fetchMasterData = () => {
-      getConversions().then(res => { if (Array.isArray(res)) setAppConversions(res); }).catch(() => {});
-      getSkipItems().then(res => { if (Array.isArray(res)) setAppSkipItems(res); }).catch(() => {});
-      getSkipSubGroups().then(res => { if (Array.isArray(res)) setAppSkipSubGroups(res); }).catch(() => {});
-      getControlGroups().then(res => { if (Array.isArray(res)) setAppControlGroups(res); }).catch(() => {});
+      getConversions().then(res => { if (Array.isArray(res)) setAppConversions(res); }).catch(() => { });
+      getSkipItems().then(res => { if (Array.isArray(res)) setAppSkipItems(res); }).catch(() => { });
+      getSkipSubGroups().then(res => { if (Array.isArray(res)) setAppSkipSubGroups(res); }).catch(() => { });
+      getControlGroups().then(res => { if (Array.isArray(res)) setAppControlGroups(res); }).catch(() => { });
       getAllSettings().then(settings => {
         if (settings && typeof settings === 'object') {
           if (settings['modern_left_dyncols']) {
@@ -456,13 +456,13 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
               if (Array.isArray(parsed) && parsed.length > 0) {
                 setDynamicCols(prev => prev.length === 0 ? parsed : prev);
               }
-            } catch {}
+            } catch { }
           }
           if (settings['modern_has_party_code_col'] !== undefined) {
             setHasPartyCodeCol(settings['modern_has_party_code_col'] === 'true');
           }
         }
-      }).catch(() => {});
+      }).catch(() => { });
     };
 
     fetchMasterData();
@@ -583,7 +583,7 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
           utter.rate = 1.0;
           window.speechSynthesis.speak(utter);
         }
-      } catch {}
+      } catch { }
       setActiveTab('F1');
       setTimeout(() => {
         const partyInput = document.getElementById('header-party-name') as HTMLInputElement | null;
@@ -614,7 +614,7 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
           utter.rate = 1.0;
           window.speechSynthesis.speak(utter);
         }
-      } catch {}
+      } catch { }
       setActiveTab('F1');
       setActiveTable('left');
       setTimeout(() => {
@@ -650,7 +650,7 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
           utter.rate = 1.0;
           window.speechSynthesis.speak(utter);
         }
-      } catch {}
+      } catch { }
       setActiveTab('F1');
       setActiveTable('left');
       setTimeout(() => {
@@ -711,7 +711,7 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
         updatedAt: Date.now(),
         synced: false
       };
-      localDb.saveParty(autoNewParty).catch(() => {});
+      localDb.saveParty(autoNewParty).catch(() => { });
     }
 
     const tokenStr = String(header.tokenNo || '1');
@@ -728,7 +728,7 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
         if (Array.isArray(parsed.adjustments)) savedAdjs = parsed.adjustments;
         if (parsed.balanceLabel) savedBalLabel = parsed.balanceLabel;
       }
-    } catch {}
+    } catch { }
 
     const billToSave: BillRecord = {
       id: existingId || (tokenStr.startsWith('B-') ? tokenStr : `B-${tokenStr}`),
@@ -812,7 +812,7 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
       localStorage.setItem('modern_left_dyncols', JSON.stringify([]));
       localStorage.setItem('modern_app_custom_item_groups', JSON.stringify([]));
       localStorage.setItem('modern_app_note_text', '');
-    } catch {}
+    } catch { }
 
     // Focus Bill Type dropdown so user can immediately press Home / Enter / continue typing next bill
     setTimeout(() => {
@@ -868,7 +868,7 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
       localStorage.setItem('modern_left_dyncols', JSON.stringify([]));
       localStorage.setItem('modern_app_custom_item_groups', JSON.stringify([]));
       localStorage.setItem('modern_app_note_text', '');
-    } catch {}
+    } catch { }
 
     lastSavedSnapshotRef.current = getBillFingerprint(blankHeader, blankRaws, blankFinished, [], false);
     setConfirmClearDialog(null);
@@ -943,7 +943,7 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
             adjustments: target.adjustments,
             balanceLabel: target.balanceLabel || 'BALANCE'
           }));
-        } catch {}
+        } catch { }
       }
       setRawItems(target.rawItems || []);
       setFinishedItems(sanitizeLoadedFinishedItems(target.finishedItems));
@@ -1031,7 +1031,7 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
             adjustments: target.adjustments,
             balanceLabel: target.balanceLabel || 'BALANCE'
           }));
-        } catch {}
+        } catch { }
       }
       setRawItems(target.rawItems || []);
       setFinishedItems(sanitizeLoadedFinishedItems(target.finishedItems));
@@ -1078,9 +1078,9 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
   const combineItemsRef = useRef<(() => void) | null>(null);
   const voiceSummaryRef = useRef<(() => void) | null>(null);
 
-  const escapeClearRef = useRef<() => void>(() => {});
+  const escapeClearRef = useRef<() => void>(() => { });
   const confirmSaveAndClearRef = useRef<() => Promise<void>>(() => Promise.resolve());
-  const confirmDiscardAndClearRef = useRef<() => void>(() => {});
+  const confirmDiscardAndClearRef = useRef<() => void>(() => { });
   const confirmClearDialogRef = useRef<{ isOpen: boolean; tokenNo: string } | null>(null);
   const dialogFocusRef = useRef<'save' | 'discard' | 'cancel'>('save');
   const activeTabRef = useRef<any>('F1');
@@ -1148,7 +1148,7 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
       // Alt + 1..5: Unified Switch to Subtabs inside Current Active Tab
       if (e.altKey && !isCtrlOrCmd && !e.shiftKey) {
         const digit = getDigitFromEvent(e);
-        if (digit && ['1','2','3','4','5'].includes(digit)) {
+        if (digit && ['1', '2', '3', '4', '5'].includes(digit)) {
           e.preventDefault();
           e.stopPropagation();
           e.stopImmediatePropagation();
@@ -1288,7 +1288,7 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
           return;
         }
         // Allow physical numpad & calculation keys to reach the calculator modal without triggering app shortcuts
-        if (e.code.startsWith('Numpad') || ['0','1','2','3','4','5','6','7','8','9','+','-','*','/','.','=','Enter','Backspace','Delete'].includes(e.key)) {
+        if (e.code.startsWith('Numpad') || ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '+', '-', '*', '/', '.', '=', 'Enter', 'Backspace', 'Delete'].includes(e.key)) {
           return;
         }
       }
@@ -1328,7 +1328,7 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
         }
         return;
       }
-      
+
       // Ctrl + J: Toggle Chat Assistant & Billing Helper
       if (isCtrlOrCmd && (e.key === 'j' || e.key === 'J')) {
         e.preventDefault();
@@ -1454,7 +1454,7 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
 
       // Chrome DevTools (F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+Shift+C)
       if (
-        e.key === 'F12' || 
+        e.key === 'F12' ||
         (isCtrlOrCmd && e.shiftKey && (e.key === 'I' || e.key === 'i' || e.key === 'J' || e.key === 'j' || e.key === 'C' || e.key === 'c'))
       ) {
         e.preventDefault();
@@ -1508,7 +1508,7 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
           adjustments: adjs,
           balanceLabel: slip.balanceLabel || foundBill?.balanceLabel || 'BALANCE'
         }));
-      } catch {}
+      } catch { }
     }
     setRawItems(slip.rawItems || []);
     setFinishedItems(sanitizeLoadedFinishedItems(slip.finishedItems));
@@ -1550,7 +1550,7 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
     localStorage.setItem('modern_app_row_height', JSON.stringify(rowHeight));
   }, [rowHeight]);
 
-    // 3b. Persisted Global Table Font Size (Text Size)
+  // 3b. Persisted Global Table Font Size (Text Size)
   const [tableFontSize, setTableFontSize] = useState<number>(() => loadStored('modern_app_table_font_size', 12));
   useEffect(() => {
     localStorage.setItem('modern_app_table_font_size', JSON.stringify(tableFontSize));
@@ -1788,7 +1788,7 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
     showToast(`Inserted Row at #${index + 1}`, 'info');
   };
 
-  
+
   const handleReorderRawItems = (fromIndex: number, toIndex: number) => {
     setRawItems(prev => {
       const copy = [...prev];
@@ -1943,7 +1943,7 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
 
     // 1. Inspect first row to see if it is a header row from Excel
     const firstRow = workingRows[0];
-    const isHeader = firstRow.some(col => 
+    const isHeader = firstRow.some(col =>
       /item|name|qty|cap|spec|mould|price|total|party|code|\bft\b|\bfeet\b/i.test(col) ||
       /\b(?:12|14|16|18|20|9\.5)\b/i.test(col)
     );
@@ -2000,7 +2000,7 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
       try {
         localStorage.setItem('modern_left_dyncols', JSON.stringify(updatedDynCols));
         localStorage.setItem('modern_has_party_code_col', String(updatedHasPartyCode));
-      } catch {}
+      } catch { }
     }
 
     // 4. Compute allSizeCols sorted descending by size (same order as displayed on screen)
@@ -2294,7 +2294,7 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
           const itName = (it.name || '').trim().toLowerCase();
           if (!itName) return;
 
-          const isMatch = groupItemsLower.some(gItem => 
+          const isMatch = groupItemsLower.some(gItem =>
             itName === gItem || itName.startsWith(gItem + ' ') || itName.startsWith(gItem + '-') || itName.startsWith(gItem + '/')
           );
 
@@ -2413,8 +2413,8 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
       });
 
       if (matchedSkipItem) {
-        const subGrp = skipSubGroups.find((sg: any) => 
-          sg.id === matchedSkipItem.subGroupId || 
+        const subGrp = skipSubGroups.find((sg: any) =>
+          sg.id === matchedSkipItem.subGroupId ||
           sg.groupName === matchedSkipItem.subGroupId ||
           (sg.groupName === matchedSkipItem.groupName && (!matchedSkipItem.mainGroup || sg.mainGroup === matchedSkipItem.mainGroup))
         );
@@ -2698,7 +2698,7 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
       const lowerRes = groupRawItemsForSummary(lowerRaw, dynamicCols);
 
       totalCalculated = Object.keys(upperRes.itemSummary).length + Object.keys(upperRes.groupSummary).length +
-                        Object.keys(lowerRes.itemSummary).length + Object.keys(lowerRes.groupSummary).length;
+        Object.keys(lowerRes.itemSummary).length + Object.keys(lowerRes.groupSummary).length;
 
       if (totalCalculated === 0) {
         showToast('Left Table is empty! Enter items & quantities first.', 'warning');
@@ -3100,7 +3100,7 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
   }, [rawItems, dynamicCols]);
 
   return (
-    <div 
+    <div
       style={{
         position: 'relative',
         width: '100vw',
@@ -3112,7 +3112,7 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
     >
       {/* Dynamic Background: Wallpaper Image (Active in Glass Mode) */}
       {themeMode === 'glass' && (
-        <div 
+        <div
           className="apple-wallpaper"
           style={{
             backgroundImage: `url(${bgImage})`,
@@ -3124,7 +3124,7 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
 
       {/* Background Overlay (in Glass Mode) */}
       {themeMode === 'glass' && (
-        <div 
+        <div
           className="apple-wallpaper-overlay"
           style={{
             backgroundColor: `rgba(5, 7, 12, ${dimOverlay / 100})`
@@ -3133,7 +3133,7 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
       )}
 
       {/* Main App Container */}
-      <div 
+      <div
         style={{
           position: 'relative',
           zIndex: 10,
@@ -3186,7 +3186,7 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
               <AppleHeader
                 header={header}
                 onChange={(up) => setHeader(h => ({ ...h, ...up }))}
-                onCloseApp={() => {}}
+                onCloseApp={() => { }}
                 onAddNewParty={(name) => showToast(`Added "${name}" to Party Registry`, 'success')}
                 onSkipBill={handleTriggerEscapeClear}
                 onSaveBill={handleSaveCurrentBill}
@@ -3201,15 +3201,15 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
 
               {/* Grids Area with Draggable Splitter & Bottom Mode Bar */}
               <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px', height: '100%', minHeight: 0 }}>
-                <div 
+                <div
                   ref={splitContainerRef}
-                  style={{ 
-                    flex: 1, 
-                    display: 'flex', 
-                    gap: '0px', 
-                    height: '100%', 
-                    minHeight: 0, 
-                    position: 'relative' 
+                  style={{
+                    flex: 1,
+                    display: 'flex',
+                    gap: '0px',
+                    height: '100%',
+                    minHeight: 0,
+                    position: 'relative'
                   }}
                 >
                   {/* LEFT GRID */}
@@ -3269,7 +3269,7 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
                   </div>
 
                   {/* DRAGGABLE SPLIT RESIZER BAR */}
-                  <div 
+                  <div
                     className={'split-resizer ' + (isDraggingSplitter ? 'dragging' : '')}
                     onMouseDown={handleMouseDownSplitter}
                     title="Drag to resize tables (Left / Right)"
@@ -3341,7 +3341,7 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
             {/* Right Navigation Rail */}
             <RightNavRail
               activeTab={activeTab}
-              onCloseApp={() => {}}
+              onCloseApp={() => { }}
               onSelectTab={(t) => {
                 setActiveTab(t);
               }}
@@ -3379,7 +3379,7 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
                         adjustments: bill.adjustments,
                         balanceLabel: bill.balanceLabel || 'BALANCE'
                       }));
-                    } catch {}
+                    } catch { }
                   }
                   setNoteText(bill.notes || '');
                   setSplitRowIndex(bill.splitRowIndex ?? null);
@@ -3453,7 +3453,7 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
             {/* Right Navigation Rail */}
             <RightNavRail
               activeTab={activeTab}
-              onCloseApp={() => {}}
+              onCloseApp={() => { }}
               onSelectTab={(t) => {
                 setActiveTab(t);
               }}
@@ -3466,7 +3466,7 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
       </div>
 
       {/* Apple Modals */}
-            {/* Goods Distribution & GST Calculator (Ctrl+G) */}
+      {/* Goods Distribution & GST Calculator (Ctrl+G) */}
       <GoodsDistributionModal
         isOpen={isGoodsModalOpen}
         onClose={() => setIsGoodsModalOpen(false)}
@@ -3556,9 +3556,9 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
 
 
       {/* NumPad Shortcut Navigator (Press '.' on NumPad) */}
-      <NumpadNavigator 
-        isActiveTabBill={activeTab === 'HOME' || activeTab === 'F1'} 
-        onToast={showToast} 
+      <NumpadNavigator
+        isActiveTabBill={activeTab === 'HOME' || activeTab === 'F1'}
+        onToast={showToast}
       />
 
       {/* AI Chatting & Billing Assistant */}
@@ -3646,29 +3646,29 @@ export default function App() {
     localStorage.setItem('modern_app_theme_mode', themeMode);
   }, [themeMode]);
 
-  // Password Protection:
-  // If NO password is set, login panel does NOT open (directly true)!
-  // If password IS set, check if already unlocked in this browser session.
+  // Unified Admin-Controlled Auth (Cached in localStorage so no repeated online check or password prompt)
   const [isAuthenticated, setIsAuthenticated] = React.useState<boolean>(() => {
-    if (!isPasswordProtectionActive()) {
-      return true;
+    try {
+      const raw = localStorage.getItem('glass_desktop_auth_user_v1');
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      return Boolean(parsed?.username && parsed?.full_name);
+    } catch {
+      return false;
     }
-    return sessionStorage.getItem('modern_session_unlocked') === '1';
   });
   const [isAppLoading, setIsAppLoading] = React.useState(false);
 
   React.useEffect(() => {
-    const handleAuthChange = () => {
-      if (!isPasswordProtectionActive()) {
-        setIsAuthenticated(true);
-      }
+    const handleLogoutEvent = () => {
+      localStorage.removeItem('glass_desktop_auth_user_v1');
+      setIsAuthenticated(false);
     };
-    window.addEventListener('auth_config_changed', handleAuthChange);
-    return () => window.removeEventListener('auth_config_changed', handleAuthChange);
+    window.addEventListener('desktop_auth_logout', handleLogoutEvent);
+    return () => window.removeEventListener('desktop_auth_logout', handleLogoutEvent);
   }, []);
 
   const handleLogin = () => {
-    sessionStorage.setItem('modern_session_unlocked', '1');
     setIsAuthenticated(true);
   };
 
@@ -3695,4 +3695,4 @@ export default function App() {
       </SettingsProvider>
     </DatabaseProvider>
   );
-}
+}

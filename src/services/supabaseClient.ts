@@ -122,8 +122,7 @@ export const billRecordToSupabase = (bill: BillRecord, userName: string) => {
     dynamic_cols: storedDynamicCols,
     last_modified_by: operatorName,
     updated_at: new Date().toISOString(),
-    version: ver,
-    edit_id: editId
+    version: ver
   };
 };
 
