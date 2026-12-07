@@ -40,14 +40,14 @@ export const GoodsDistributionModal: React.FC<Props> = ({
   finishedItems,
   onToast
 }) => {
-  if (!isOpen) return null;
-
   // Contributors / Parties paying for this batch
   const [contributors, setContributors] = useState<Contributor[]>([
     { id: '1', name: '3D INTERIORS - Budgam', paidAmount: 85000 },
     { id: '2', name: 'A S PVC CREATION - Jammu', paidAmount: 65000 },
     { id: '3', name: 'A.K.INTERIOR DECORATORS - Pathankot', paidAmount: 50000 }
   ]);
+
+  if (!isOpen) return null;
 
   const totalPaid = contributors.reduce((acc, c) => acc + (Number(c.paidAmount) || 0), 0);
 

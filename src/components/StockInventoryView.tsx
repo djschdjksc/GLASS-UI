@@ -39,6 +39,7 @@ import { SQLITE_CONTROL_CONVERSIONS } from '../data/sqliteControlPanel';
 import { useItemMode } from '../context/ItemModeContext';
 import { resolveItemNameWithMode } from '../utils/itemExpansion';
 import { macAudio } from '../utils/macAudio';
+import { supabaseSyncService } from '../services/supabaseSync';
 import UnsavedChangesModal from './UnsavedChangesModal';
 import {
   loadBarcodeConfig,
@@ -76,6 +77,12 @@ import {
 } from './ui/shadcn';
 import { useTableKeyboardNavigation } from '../hooks/useTableKeyboardNavigation';
 import { ExcelCsvActions, type CsvColumnDef } from './common/ExcelCsvActions';
+import {
+  getActiveFinancialYearId,
+  setActiveFinancialYearId,
+  getFinancialYearRange,
+  getFinancialYearOptions
+} from '../utils/financialYear';
 
 
 // =========================================================================
@@ -132,6 +139,7 @@ export interface OutwardStockItem {
 export interface StockBalanceRow {
   itemName: string;
   category: string;
+  openingQty: number;
   inwardQty: number;
   outwardQty: number;
   balanceQty: number;
@@ -290,10 +298,19 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
   const [outwardTypeFilter, setOutwardTypeFilter] = useState<string>('ALL TYPES');
 
   // --- TAB 4: STOCK BALANCE STATE ---
+  const [selectedFy, setSelectedFy] = useState<string>(() => getActiveFinancialYearId());
   const [balanceSearch, setBalanceSearch] = useState<string>('');
   const [balanceFilter, setBalanceFilter] = useState<string>('All Items');
   const [balanceCategory, setBalanceCategory] = useState<string>('All Categories');
   const [balanceSize, setBalanceSize] = useState<string>('All Sizes');
+
+  useEffect(() => {
+    const onFyChanged = (e: any) => {
+      setSelectedFy(String(e?.detail || getActiveFinancialYearId()));
+    };
+    window.addEventListener('fy_changed', onFyChanged);
+    return () => window.removeEventListener('fy_changed', onFyChanged);
+  }, []);
 
   // --- TAB 5: PRINT BARCODE STATE ---
   const [barcodeSearch, setBarcodeSearch] = useState<string>('');
@@ -403,6 +420,17 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
       console.warn('Failed to save stock vouchers to localStorage', e);
     }
   }, [vouchers]);
+
+  // Listen for real-time Cloud Stock Voucher updates from other PCs
+  useEffect(() => {
+    const onCloudVouchers = (e: any) => {
+      if (Array.isArray(e?.detail)) {
+        setVouchers(e.detail);
+      }
+    };
+    window.addEventListener('cloud_vouchers_updated', onCloudVouchers);
+    return () => window.removeEventListener('cloud_vouchers_updated', onCloudVouchers);
+  }, []);
 
   // Master conversions & shortcuts lookup
   const conversions = useMemo(() => {
@@ -576,13 +604,20 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
     return list;
   }, [vouchers, bills]);
 
+  const fyOptions = useMemo(
+    () => getFinancialYearOptions(bills.map((b) => b.date || '')),
+    [bills]
+  );
+
   // =========================================================================
-  // STOCK BALANCE CALCULATION (PER EXACT ITEM + SIZE)
+  // STOCK BALANCE CALCULATION (PER EXACT ITEM + SIZE + FINANCIAL YEAR)
   // =========================================================================
   const stockBalanceList = useMemo<StockBalanceRow[]>(() => {
+    const { startDate: fyStart, endDate: fyEnd } = getFinancialYearRange(selectedFy);
     const map = new Map<string, {
       itemName: string;
       category: string;
+      openingQty: number;
       inwardQty: number;
       outwardQty: number;
       orderQty: number;
@@ -602,6 +637,7 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
         map.set(key, {
           itemName: cleanName,
           category: getCategoryPrefix(cleanName),
+          openingQty: 0,
           inwardQty: 0,
           outwardQty: 0,
           orderQty: 0,
@@ -616,8 +652,17 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
       return map.get(key)!;
     };
 
-    // Aggregate Inwards
+    // Aggregate Inwards (with Opening Balance prior to FY start)
     inwardItems.forEach((inw) => {
+      const d = (inw.date || '').slice(0, 10);
+      if (fyStart && d && d < fyStart) {
+        const row = getOrInit(inw.name);
+        row.openingQty += inw.qty;
+        row.inwardUCap += inw.uCap;
+        row.inwardLCap += inw.lCap;
+        return;
+      }
+      if (fyEnd && d && d > fyEnd) return;
       const row = getOrInit(inw.name);
       row.inwardQty += inw.qty;
       row.inwardUCap += inw.uCap;
@@ -626,8 +671,20 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
 
     // Aggregate Outwards (keep ORDER bills separate as Booked Order Qty, not deducted from physical Balance)
     outwardItems.forEach((outw) => {
-      const row = getOrInit(outw.name);
+      const d = (outw.date || '').slice(0, 10);
       const isOrder = (outw.docType || '').toUpperCase().includes('ORDER');
+      if (fyStart && d && d < fyStart) {
+        if (!isOrder) {
+          const row = getOrInit(outw.name);
+          row.openingQty -= outw.qty;
+          row.outwardUCap += outw.uCap;
+          row.outwardLCap += outw.lCap;
+        }
+        return;
+      }
+      if (fyEnd && d && d > fyEnd) return;
+
+      const row = getOrInit(outw.name);
       if (isOrder) {
         row.orderQty += outw.qty;
         row.orderUCap += outw.uCap;
@@ -642,7 +699,7 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
     // Compute balances and status
     const result: StockBalanceRow[] = [];
     map.forEach((item) => {
-      const balQty = item.inwardQty - item.outwardQty;
+      const balQty = item.openingQty + item.inwardQty - item.outwardQty;
       const freeQty = balQty - item.orderQty;
       const balUCap = item.inwardUCap - item.outwardUCap;
       const balLCap = item.inwardLCap - item.outwardLCap;
@@ -659,6 +716,7 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
       result.push({
         itemName: item.itemName,
         category: item.category,
+        openingQty: item.openingQty,
         inwardQty: item.inwardQty,
         outwardQty: item.outwardQty,
         balanceQty: balQty,
@@ -677,7 +735,7 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
     });
 
     return result.sort((a, b) => a.itemName.localeCompare(b.itemName));
-  }, [inwardItems, outwardItems]);
+  }, [inwardItems, outwardItems, selectedFy]);
 
   // =========================================================================
   // LIVE BALANCE TRACKER FOR ENTER STOCK ROWS (QTY, U-CAP, L-CAP)
@@ -1224,20 +1282,24 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
 
     if (editingVoucherId !== null) {
       // Update existing voucher
+      let updatedVoucher: StockVoucher | null = null;
       setVouchers((prev) =>
-        prev.map((v) =>
-          v.id === editingVoucherId
-            ? {
-                ...v,
-                date: voucherDate,
-                remarks: voucherRemarks,
-                items: flatItemsToSave,
-                dynamicCols: [...dynamicCols],
-                updatedAt: Date.now()
-              }
-            : v
-        )
+        prev.map((v) => {
+          if (v.id === editingVoucherId) {
+            updatedVoucher = {
+              ...v,
+              date: voucherDate,
+              remarks: voucherRemarks,
+              items: flatItemsToSave,
+              dynamicCols: [...dynamicCols],
+              updatedAt: Date.now()
+            };
+            return updatedVoucher;
+          }
+          return v;
+        })
       );
+      if (updatedVoucher) supabaseSyncService.pushStockVoucher(updatedVoucher);
       macAudio.playSuccess();
       showToast(`Stock Voucher #${editingVoucherId} Updated Successfully!`, 'success');
       setEditingVoucherId(null);
@@ -1263,6 +1325,7 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
       };
 
       setVouchers((prev) => [newVoucher, ...prev]);
+      supabaseSyncService.pushStockVoucher(newVoucher);
       macAudio.playSuccess();
       showToast(`Stock Voucher #${counter} Saved Successfully!`, 'success');
     }
@@ -1360,6 +1423,7 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
     const voucherId = voucherToDelete;
     macAudio.playSuccess();
     setVouchers((prev) => prev.filter((v) => v.id !== voucherId));
+    supabaseSyncService.removeStockVoucher(voucherId);
     if (editingVoucherId === voucherId) {
       handleCancelEdit();
     }
@@ -1535,9 +1599,10 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
   const stockBalanceCsvColumns: CsvColumnDef<StockBalanceRow>[] = useMemo(() => [
     { header: 'Item Name', key: 'itemName', sample: 'Aluminium Profile 6063', required: true },
     { header: 'Category', key: 'category', sample: 'PROFILES' },
+    { header: 'Opening Qty', key: 'openingQty', sample: 20 },
     { header: 'Inward Qty', key: 'inwardQty', sample: 100 },
     { header: 'Outward Qty', key: 'outwardQty', sample: 30 },
-    { header: 'Balance Qty', key: 'balanceQty', sample: 70 },
+    { header: 'Closing Balance', key: 'balanceQty', sample: 90 },
     { header: 'Order Booked Qty', key: 'orderQty', sample: 20 },
     { header: 'Free Qty', key: 'freeQty', sample: 50 },
     { header: 'Inward U-Cap', key: 'inwardUCap', sample: 10 },
@@ -3793,6 +3858,22 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
                   }}
                 />
 
+                {/* Financial Year Filter */}
+                <ShadcnSelect
+                  value={selectedFy}
+                  onChange={(e: any) => {
+                    const nextFy = e.target.value;
+                    setSelectedFy(nextFy);
+                    setActiveFinancialYearId(nextFy);
+                  }}
+                  style={{ width: '132px', height: '32px', fontSize: '12px', fontWeight: 700 }}
+                  title="Filter Stock Opening & Closing by Financial Year"
+                >
+                  {fyOptions.map((fy) => (
+                    <option key={fy.id} value={fy.id}>{fy.label}</option>
+                  ))}
+                </ShadcnSelect>
+
                 {/* Stock Status Filter */}
                 <ShadcnSelect
                   value={balanceFilter}
@@ -3918,7 +3999,7 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
                     <th rowSpan={2} style={{ minWidth: '280px', padding: '9px 14px', textAlign: 'left', color: '#ffffff', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', borderRight: '1px solid rgba(255, 255, 255, 0.12)' }}>
                       ITEM NAME (WITH SIZE)
                     </th>
-                    <th colSpan={4} style={{ padding: '7px 8px', textAlign: 'center', color: '#6ee7b7', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', borderRight: '1px solid rgba(255, 255, 255, 0.12)' }}>
+                    <th colSpan={5} style={{ padding: '7px 8px', textAlign: 'center', color: '#6ee7b7', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', borderRight: '1px solid rgba(255, 255, 255, 0.12)' }}>
                       ITEM QTY
                     </th>
                     <th colSpan={3} style={{ padding: '7px 8px', textAlign: 'center', color: '#7dd3fc', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', borderRight: '1px solid rgba(255, 255, 255, 0.12)' }}>
@@ -3934,9 +4015,10 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
 
                   {/* Sub-Header Row */}
                   <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.18)' }}>
+                    <th style={{ width: '60px', padding: '6px 8px', textAlign: 'right', color: '#fde68a', fontSize: '10.5px', fontWeight: 600, textTransform: 'uppercase' }}>Op</th>
                     <th style={{ width: '65px', padding: '6px 8px', textAlign: 'right', color: 'rgba(241, 245, 249, 0.85)', fontSize: '10.5px', fontWeight: 600, textTransform: 'uppercase' }}>In</th>
                     <th style={{ width: '65px', padding: '6px 8px', textAlign: 'right', color: 'rgba(241, 245, 249, 0.85)', fontSize: '10.5px', fontWeight: 600, textTransform: 'uppercase' }}>Out</th>
-                    <th style={{ width: '92px', padding: '6px 10px', textAlign: 'right', color: '#6ee7b7', fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase' }}>Balance</th>
+                    <th style={{ width: '92px', padding: '6px 10px', textAlign: 'right', color: '#6ee7b7', fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase' }}>Close</th>
                     <th style={{ width: '88px', padding: '6px 10px', textAlign: 'right', color: '#fbbf24', fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', borderRight: '1px solid rgba(255, 255, 255, 0.12)' }}>Order</th>
 
                     <th style={{ width: '65px', padding: '6px 8px', textAlign: 'right', color: 'rgba(241, 245, 249, 0.85)', fontSize: '10.5px', fontWeight: 600, textTransform: 'uppercase' }}>In</th>
@@ -3994,7 +4076,8 @@ export const StockInventoryView: React.FC<StockInventoryViewProps> = ({
                           </div>
                         </td>
 
-                        {/* Qty In, Out, Balance, Order */}
+                        {/* Qty Op, In, Out, Close, Order */}
+                        <td style={{ padding: '8px 8px', textAlign: 'right', color: '#fde68a', fontSize: '12px', fontVariantNumeric: 'tabular-nums' }}>{row.openingQty}</td>
                         <td style={{ padding: '8px 8px', textAlign: 'right', color: 'rgba(241, 245, 249, 0.85)', fontSize: '12px', fontVariantNumeric: 'tabular-nums' }}>{row.inwardQty}</td>
                         <td style={{ padding: '8px 8px', textAlign: 'right', color: 'rgba(226, 232, 240, 0.72)', fontSize: '12px', fontVariantNumeric: 'tabular-nums' }}>{row.outwardQty}</td>
                         <td

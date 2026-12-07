@@ -21,26 +21,19 @@ export const getBillCategory = (b: { docType?: string; typeSelection?: string })
 };
 
 export const getStoredBillPrefix = (): string => {
-  const p = localStorage.getItem('modern_setting_bill_prefix');
-  if (p !== null && p !== undefined && p.trim() !== '') return p.trim();
-  const userP = localStorage.getItem('modern_app_user_prefix');
-  if (userP && userP.trim()) {
-    const clean = userP.trim().toUpperCase();
-    return clean.endsWith('-') ? clean : `${clean}-`;
-  }
-  return 'REAL-';
+  return '';
 };
 
 export const formatBillNumber = (token: string | number | undefined | null, customPrefix?: string): string => {
-  const prefix = customPrefix !== undefined ? customPrefix : getStoredBillPrefix();
+  const prefix = customPrefix !== undefined ? customPrefix : '';
   const str = String(token ?? '').trim();
   if (!str) return prefix ? `${prefix}1` : '1';
 
-  if (!prefix) return str;
-
-  // Extract the numeric part (e.g. from "ROHIT-2" -> 2, "REAL-2" -> 2, "B-2" -> 2, "2" -> 2)
+  // Extract clean normal number (e.g. "ROHIT-2" -> "2", "REAL-528" -> "528", "528" -> "528")
   const match = str.match(/\d+$/);
   const num = match ? match[0] : str;
+
+  if (!prefix) return num;
 
   const normalizedPrefix = (prefix.endsWith('-') || prefix.endsWith('/') || prefix.endsWith('_'))
     ? prefix

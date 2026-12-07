@@ -6,5 +6,16 @@ export default defineConfig({
   server: {
     host: true,
     port: 5175
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor-react': ['react', 'react-dom'],
+          'vendor-supabase': ['@supabase/supabase-js'],
+          'vendor-icons': ['lucide-react']
+        }
+      }
+    }
   }
 });

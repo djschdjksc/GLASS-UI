@@ -43,8 +43,16 @@ import {
 import { useTableKeyboardNavigation } from '../hooks/useTableKeyboardNavigation';
 import { macAudio } from '../utils/macAudio';
 import { downloadCSV } from '../utils/exportCsv';
+import { formatBillNumber } from '../utils/billDocTypes';
 import { ExcelCsvActions, type CsvColumnDef } from './common/ExcelCsvActions';
 import { useDatabase } from '../context/DatabaseContext';
+import { supabaseSyncService } from '../services/supabaseSync';
+import {
+  getActiveFinancialYearId,
+  setActiveFinancialYearId,
+  getFinancialYearRange,
+  getFinancialYearOptions
+} from '../utils/financialYear';
 
 export interface LedgerEntry {
   id: string;
@@ -79,9 +87,27 @@ export const LedgerTabView: React.FC<Props> = ({ onBackToBill, onLoadBillToEdito
   const partyDropdownRef = useRef<HTMLDivElement>(null);
   const partyListDropdownRef = useRef<HTMLDivElement>(null);
 
-  // Date filters (empty by default so entire account history is visible)
-  const [dateFrom, setDateFrom] = useState<string>('');
-  const [dateTo, setDateTo] = useState<string>('');
+  // Financial Year & Date filters (1 April - 31 March)
+  const [selectedFy, setSelectedFy] = useState<string>(() => getActiveFinancialYearId());
+  const [dateFrom, setDateFrom] = useState<string>(() => getFinancialYearRange(getActiveFinancialYearId()).startDate);
+  const [dateTo, setDateTo] = useState<string>(() => getFinancialYearRange(getActiveFinancialYearId()).endDate);
+
+  const fyOptions = useMemo(
+    () => getFinancialYearOptions(contextBills.map((b) => b.date || '')),
+    [contextBills]
+  );
+
+  useEffect(() => {
+    const onFyChanged = (e: any) => {
+      const nextFy = String(e?.detail || getActiveFinancialYearId());
+      setSelectedFy(nextFy);
+      const range = getFinancialYearRange(nextFy);
+      setDateFrom(range.startDate);
+      setDateTo(range.endDate);
+    };
+    window.addEventListener('fy_changed', onFyChanged);
+    return () => window.removeEventListener('fy_changed', onFyChanged);
+  }, []);
 
   // Ledger entries and state
   const [entries, setEntries] = useState<LedgerEntry[]>([]);
@@ -387,7 +413,7 @@ export const LedgerTabView: React.FC<Props> = ({ onBackToBill, onLoadBillToEdito
           rawId: b.id,
           date: bDate,
           type: 'SALE RETURN',
-          voucher: `R-${b.token}`,
+          voucher: formatBillNumber(b.token),
           particulars: 'Sale Return',
           debit: 0,
           credit: tot,
@@ -402,7 +428,7 @@ export const LedgerTabView: React.FC<Props> = ({ onBackToBill, onLoadBillToEdito
           rawId: b.id,
           date: bDate,
           type: isOrder ? 'ORDER' : 'SALE BILL',
-          voucher: isOrder ? `O-${b.token}` : `B-${b.token}`,
+          voucher: formatBillNumber(b.token),
           particulars: isOrder ? 'Order Estimate' : 'Sale Bill',
           debit: tot,
           credit: 0,
@@ -426,6 +452,15 @@ export const LedgerTabView: React.FC<Props> = ({ onBackToBill, onLoadBillToEdito
     }
   }, [selectedParty, dateFrom, dateTo]);
 
+  // Reload ledger in real time when another PC adds/deletes a receipt
+  useEffect(() => {
+    const onCloudReceipts = () => {
+      if (selectedParty) loadLedger(selectedParty);
+    };
+    window.addEventListener('cloud_receipts_updated', onCloudReceipts);
+    return () => window.removeEventListener('cloud_receipts_updated', onCloudReceipts);
+  }, [selectedParty, loadLedger]);
+
   // Robust party selection handler with immediate execution
   const handleSelectParty = useCallback((partyName: string) => {
     const trimmed = (partyName || '').trim();
@@ -438,9 +473,11 @@ export const LedgerTabView: React.FC<Props> = ({ onBackToBill, onLoadBillToEdito
     loadLedger(trimmed);
   }, [loadLedger]);
 
-  // Clear date filters
+  // Clear date filters (switch to All Years)
   const handleClearFilter = () => {
     macAudio.playClick();
+    setSelectedFy('ALL');
+    setActiveFinancialYearId('ALL');
     setDateFrom('');
     setDateTo('');
     setTimeout(() => loadLedger(), 50);
@@ -471,6 +508,14 @@ export const LedgerTabView: React.FC<Props> = ({ onBackToBill, onLoadBillToEdito
         })
       });
       if (res.ok) {
+        const savedData = await res.clone().json().catch(() => null);
+        supabaseSyncService.pushReceipt({
+          id: String(savedData?.id || `rcpt-${Date.now()}`),
+          party: selectedParty,
+          amount: amt,
+          receipt_date: receiptDate,
+          remarks: receiptRemarks.trim() || 'Payment Received'
+        });
         macAudio.playPop();
         setIsAddReceiptOpen(false);
         setReceiptAmount('');
@@ -497,6 +542,7 @@ export const LedgerTabView: React.FC<Props> = ({ onBackToBill, onLoadBillToEdito
         method: 'DELETE'
       });
       if (res.ok) {
+        supabaseSyncService.removeReceipt(String(receiptToDelete.rawId));
         macAudio.playTrash();
         setReceiptToDelete(null);
         toast.success('Receipt Deleted', 'Payment receipt was removed successfully.');
@@ -1037,6 +1083,28 @@ export const LedgerTabView: React.FC<Props> = ({ onBackToBill, onLoadBillToEdito
             )}
           </div>
 
+          {/* Financial Year Selector */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <span style={{ fontSize: '12px', color: '#7dd3fc', fontWeight: 700 }}>FY:</span>
+            <ShadcnSelect
+              value={selectedFy}
+              onChange={(e: any) => {
+                const nextFy = e.target.value;
+                setSelectedFy(nextFy);
+                setActiveFinancialYearId(nextFy);
+                const range = getFinancialYearRange(nextFy);
+                setDateFrom(range.startDate);
+                setDateTo(range.endDate);
+              }}
+              style={{ width: '132px', height: '32px', fontSize: '12px', fontWeight: 700 }}
+              title="Select Financial Year (1 Apr - 31 Mar)"
+            >
+              {fyOptions.map((fy) => (
+                <option key={fy.id} value={fy.id}>{fy.label}</option>
+              ))}
+            </ShadcnSelect>
+          </div>
+
           {/* Date From */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <span style={{ fontSize: '12px', color: '#ffffff', fontWeight: 500 }}>From:</span>
@@ -1264,7 +1332,7 @@ export const LedgerTabView: React.FC<Props> = ({ onBackToBill, onLoadBillToEdito
               <span style={{ fontSize: '11px', fontWeight: 600 }}>{openingBalance > 0 ? 'Dr' : (openingBalance < 0 ? 'Cr' : 'Nil')}</span>
             </div>
             <div style={{ fontSize: '10.5px', color: 'rgba(226, 232, 240, 0.78)', marginTop: '2px' }}>
-              Prior to {dateFrom}
+              {dateFrom ? `Prior to ${dateFrom}` : 'Initial / All Time'}
             </div>
           </div>
           <div className="apple-liquid-avatar" style={{ width: '36px', height: '36px', background: 'linear-gradient(135deg, #fbbf24 0%, #d97706 100%)' }}>

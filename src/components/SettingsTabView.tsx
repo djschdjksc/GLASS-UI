@@ -264,7 +264,7 @@ export const SettingsTabView: React.FC<Props> = ({
 
   // Active Tab - Defaulting to GENERAL
   const [activeTab, setActiveTab] = useState<SettingsMainTab>('GENERAL');
-  const [generalSection, setGeneralSection] = useState<'all' | 'profile' | 'printer' | 'prefixes' | 'backup' | 'security'>('all');
+  const [generalSection, setGeneralSection] = useState<'all' | 'profile' | 'printer' | 'backup'>('all');
 
   // General Settings - Printers & Native Spooler State
   const [availablePrinters, setAvailablePrinters] = useState<string[]>([]);
@@ -1146,9 +1146,7 @@ export const SettingsTabView: React.FC<Props> = ({
                   { id: 'all', label: 'All General', icon: SlidersHorizontal, grad: 'linear-gradient(135deg, #64748b 0%, #334155 100%)' },
                   { id: 'profile', label: 'Profile & Sync', icon: User, grad: 'linear-gradient(135deg, #38bdf8 0%, #0a84ff 100%)' },
                   { id: 'printer', label: 'Printer & Hardware', icon: Printer, grad: 'linear-gradient(135deg, #64d2ff 0%, #0284c7 100%)' },
-                  { id: 'prefixes', label: 'Numbering & Prefixes', icon: FileText, grad: 'linear-gradient(135deg, #a78bfa 0%, #6366f1 100%)' },
-                  { id: 'backup', label: 'Backup & Restore', icon: Database, grad: 'linear-gradient(135deg, #34d399 0%, #059669 100%)' },
-                  { id: 'security', label: 'Security & Lock', icon: authConfig.enabled ? Lock : Unlock, grad: authConfig.enabled ? 'linear-gradient(135deg, #34d399 0%, #059669 100%)' : 'linear-gradient(135deg, #fbbf24 0%, #d97706 100%)' }
+                  { id: 'backup', label: 'Backup & Restore', icon: Database, grad: 'linear-gradient(135deg, #34d399 0%, #059669 100%)' }
                 ] as const
               ).map(({ id, label, icon: Icon, grad }) => {
                 const isActive = generalSection === id;
@@ -1408,35 +1406,6 @@ export const SettingsTabView: React.FC<Props> = ({
                     style={{ width: '240px', height: '34px', padding: '0 12px', fontSize: '13px', fontWeight: 500, outline: 'none', boxSizing: 'border-box' }}
                   />
                 </div>
-                <div className="apple-settings-row">
-                  <div className="apple-settings-row-label">
-                    <span className="apple-settings-row-title">User Prefix</span>
-                    <span className="apple-settings-row-sub">Unique bill prefix for multi-user stations (e.g. R-, V-)</span>
-                  </div>
-                  <input
-                    type="text"
-                    value={userPrefix}
-                    onChange={(e) => {
-                      const clean = e.target.value.toUpperCase();
-                      setUserPrefix(clean);
-                      setIsPrefixCustomized(true);
-                    }}
-                    style={{ width: '140px', height: '34px', padding: '0 12px', color: '#7dd3fc', fontWeight: 700, fontSize: '13px', textAlign: 'center', outline: 'none', boxSizing: 'border-box' }}
-                  />
-                </div>
-                <div className="apple-settings-row">
-                  <div className="apple-settings-row-label">
-                    <span className="apple-settings-row-title">Station / Desk</span>
-                    <span className="apple-settings-row-sub">Terminal identifier on this computer</span>
-                  </div>
-                  <input
-                    type="text"
-                    value={userTerminal}
-                    onChange={(e) => setUserTerminal(e.target.value)}
-                    placeholder="e.g. Counter 01"
-                    style={{ width: '240px', height: '34px', padding: '0 12px', fontSize: '13px', fontWeight: 500, outline: 'none', boxSizing: 'border-box' }}
-                  />
-                </div>
               </div>
 
               {/* Sync Options Strip — iOS 26 Liquid Glass Switches */}
@@ -1565,22 +1534,6 @@ export const SettingsTabView: React.FC<Props> = ({
 
                 <div className="apple-settings-row">
                   <div className="apple-settings-row-label">
-                    <span className="apple-settings-row-title">Counter / Station Name</span>
-                    <span className="apple-settings-row-sub">Printed on thermal & A4 slips</span>
-                  </div>
-                  <input
-                    type="text"
-                    value={stationName}
-                    onChange={(e) => {
-                      setStationName(e.target.value);
-                      localStorage.setItem('modern_app_station_name', e.target.value);
-                    }}
-                    style={{ width: '270px', height: '34px', padding: '0 12px', fontSize: '13px', fontWeight: 500, outline: 'none', boxSizing: 'border-box' }}
-                  />
-                </div>
-
-                <div className="apple-settings-row">
-                  <div className="apple-settings-row-label">
                     <span className="apple-settings-row-title">Standard Paper Size</span>
                     <span className="apple-settings-row-sub">Default page geometry for print engine</span>
                   </div>
@@ -1597,95 +1550,6 @@ export const SettingsTabView: React.FC<Props> = ({
                     <option value="THERMAL_3INCH">3-Inch Thermal Roll (80mm)</option>
                     <option value="THERMAL_4INCH">4-Inch Shipping Label (100mm)</option>
                   </ShadcnSelect>
-                </div>
-              </div>
-            </ShadcnCardContent>
-          </ShadcnCard>
-          )}
-
-          {/* CARD 3: DOCUMENT NUMBERING & PREFIXES */}
-          {(generalSection === 'all' || generalSection === 'prefixes') && (
-          <ShadcnCard style={{ display: 'flex', flexDirection: 'column' }}>
-            <ShadcnCardHeader style={{ padding: '14px 18px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <ShadcnCardTitle style={{ fontSize: '13.5px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '10px', color: '#ffffff' }}>
-                  <div className="apple-liquid-avatar" style={{ width: '28px', height: '28px', borderRadius: '9px', background: 'linear-gradient(135deg, #a78bfa 0%, #6366f1 100%)' }}>
-                    <FileText size={14} color="#ffffff" />
-                  </div>
-                  <span>Document Numbering & Prefixes</span>
-                </ShadcnCardTitle>
-                <Tooltip title="Apply Bill Prefix to All Historical Bills in Database" side="bottom">
-                  <ShadcnButton
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={isUpdatingBills}
-                    onClick={() => handleApplyBillPrefix()}
-                    style={{ height: '32px', padding: '0 13px', fontSize: '12px', gap: '6px' }}
-                  >
-                    <RefreshCw size={13} className={isUpdatingBills ? 'animate-spin' : ''} />
-                    <span>{isUpdatingBills ? 'Applying...' : 'Apply to Bills'}</span>
-                  </ShadcnButton>
-                </Tooltip>
-              </div>
-            </ShadcnCardHeader>
-
-            <ShadcnCardContent style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: '12px', flex: 1 }}>
-              <div style={{ borderRadius: '16px', background: 'rgba(255, 255, 255, 0.045)', border: '1px solid rgba(255, 255, 255, 0.14)', overflow: 'hidden' }}>
-                <div className="apple-settings-row">
-                  <div className="apple-settings-row-label">
-                    <span className="apple-settings-row-title">Bill Number Prefix</span>
-                    <span className="apple-settings-row-sub">
-                      Preview: <span style={{ color: '#7dd3fc', fontWeight: 700 }}>#{formatBillNumber('1', billPrefix)}</span>
-                    </span>
-                  </div>
-                  <input
-                    type="text"
-                    value={billPrefix}
-                    onChange={(e) => {
-                      const v = e.target.value;
-                      setBillPrefix(v);
-                      localStorage.setItem('modern_setting_bill_prefix', v);
-                    }}
-                    placeholder="e.g. REAL-, INV-, BILL-"
-                    style={{ width: '240px', height: '34px', padding: '0 12px', fontSize: '13px', fontWeight: 500, outline: 'none', boxSizing: 'border-box' }}
-                  />
-                </div>
-
-                <div className="apple-settings-row">
-                  <div className="apple-settings-row-label">
-                    <span className="apple-settings-row-title">Slip Prefix</span>
-                    <span className="apple-settings-row-sub">
-                      Preview: <span style={{ color: '#6ee7b7', fontWeight: 700 }}>#{slipPrefix}001</span>
-                    </span>
-                  </div>
-                  <input
-                    type="text"
-                    value={slipPrefix}
-                    onChange={(e) => {
-                      const v = e.target.value;
-                      setSlipPrefix(v);
-                      localStorage.setItem('modern_setting_slip_prefix', v);
-                    }}
-                    placeholder="e.g. S-"
-                    style={{ width: '240px', height: '34px', padding: '0 12px', fontSize: '13px', fontWeight: 500, outline: 'none', boxSizing: 'border-box' }}
-                  />
-                </div>
-
-                <div className="apple-settings-row">
-                  <div className="apple-settings-row-label">
-                    <span className="apple-settings-row-title">Default Slip Header Title</span>
-                    <span className="apple-settings-row-sub">Top title printed on estimate slips</span>
-                  </div>
-                  <input
-                    type="text"
-                    value={slipHeaderTitle}
-                    onChange={(e) => {
-                      setSlipHeaderTitle(e.target.value);
-                      localStorage.setItem('modern_setting_slip_title', e.target.value);
-                    }}
-                    style={{ width: '240px', height: '34px', padding: '0 12px', fontSize: '13px', fontWeight: 500, outline: 'none', boxSizing: 'border-box' }}
-                  />
                 </div>
               </div>
             </ShadcnCardContent>
@@ -1925,51 +1789,6 @@ export const SettingsTabView: React.FC<Props> = ({
                 onChange={handleRestoreFile}
                 style={{ display: 'none' }}
               />
-            </ShadcnCardContent>
-          </ShadcnCard>
-          )}
-
-          {/* CARD 5: ADMIN-CONTROLLED ACCOUNT SESSION */}
-          {(generalSection === 'all' || generalSection === 'security') && (
-          <ShadcnCard style={{ display: 'flex', flexDirection: 'column' }}>
-            <ShadcnCardHeader style={{ padding: '14px 18px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <ShadcnCardTitle style={{ fontSize: '13.5px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '10px', color: '#ffffff' }}>
-                  <div className="apple-liquid-avatar" style={{ width: '28px', height: '28px', borderRadius: '9px', background: 'linear-gradient(135deg, #34d399 0%, #059669 100%)' }}>
-                    <Lock size={14} color="#ffffff" />
-                  </div>
-                  <span>Account & Admin Security</span>
-                </ShadcnCardTitle>
-                <ShadcnButton
-                  type="button"
-                  variant="destructive"
-                  size="sm"
-                  onClick={() => {
-                    localStorage.removeItem('glass_desktop_auth_user_v1');
-                    window.dispatchEvent(new Event('desktop_auth_logout'));
-                  }}
-                  style={{ height: '32px', padding: '0 14px', fontSize: '12px', gap: '6px' }}
-                >
-                  <Unlock size={13} />
-                  <span>Logout / Switch User</span>
-                </ShadcnButton>
-              </div>
-            </ShadcnCardHeader>
-
-            <ShadcnCardContent style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: '10px', flex: 1 }}>
-              <div style={{ borderRadius: '14px', padding: '12px 14px', background: 'rgba(255, 255, 255, 0.045)', border: '1px solid rgba(255, 255, 255, 0.14)', fontSize: '12.5px', color: 'rgba(226, 232, 240, 0.85)' }}>
-                <div>User ID aur Password ab <strong>Admin Panel</strong> se manage hote hain.</div>
-                <div style={{ marginTop: '4px', color: '#6ee7b7' }}>
-                  Logged in: <strong>{(() => {
-                    try {
-                      const u = JSON.parse(localStorage.getItem('glass_desktop_auth_user_v1') || '{}');
-                      return u.full_name ? `${u.full_name} (@${u.username} • ${u.prefix})` : 'Cached User';
-                    } catch {
-                      return 'Cached User';
-                    }
-                  })()}</strong>
-                </div>
-              </div>
             </ShadcnCardContent>
           </ShadcnCard>
           )}

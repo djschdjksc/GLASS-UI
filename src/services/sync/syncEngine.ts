@@ -1,5 +1,5 @@
 import { localDb } from '../db/localDb';
-import type { SyncStatus, SyncStats, SyncEventPayload } from './syncTypes';
+import type { SyncStatus, SyncStats } from './syncTypes';
 
 type SyncListener = (stats: SyncStats) => void;
 

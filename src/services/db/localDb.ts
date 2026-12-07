@@ -736,6 +736,9 @@ class LocalDatabase {
 
     if (enqueueSync) {
       await this.enqueueSync('parties', party.id, 'UPDATE', party);
+      import('../supabaseSync').then(({ supabaseSyncService }) => {
+        supabaseSyncService.pushParty(party);
+      }).catch(() => {});
     }
     return party;
   }
@@ -764,6 +767,9 @@ class LocalDatabase {
     await this.deleteFromStore('parties', id);
     if (enqueueSync) {
       await this.enqueueSync('parties', id, 'DELETE', { id });
+      import('../supabaseSync').then(({ supabaseSyncService }) => {
+        supabaseSyncService.removeParty(id);
+      }).catch(() => {});
     }
   }
 

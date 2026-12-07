@@ -57,10 +57,19 @@ export default function App() {
   const fetchAll = async () => {
     setLoading(true);
     try {
+      const cutoffIso = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+      // Auto-prune logs older than 24h or beyond latest 50
+      supabase.from('bill_change_logs').delete().lt('changed_at', cutoffIso).then(async () => {
+        const { data: excess } = await supabase.from('bill_change_logs').select('id').order('changed_at', { ascending: false }).range(50, 500);
+        if (excess && excess.length > 0) {
+          await supabase.from('bill_change_logs').delete().in('id', excess.map((r: any) => r.id));
+        }
+      });
+
       const [uRes, bRes, lRes] = await Promise.all([
         supabase.from('app_users').select('*').order('created_at', { ascending: false }),
         supabase.from('bills').select('id, token, date, party, doc_type, total, created_by, last_modified_by, updated_at').order('updated_at', { ascending: false }).limit(300),
-        supabase.from('bill_change_logs').select('*').order('changed_at', { ascending: false }).limit(100)
+        supabase.from('bill_change_logs').select('*').gte('changed_at', cutoffIso).order('changed_at', { ascending: false }).limit(50)
       ]);
 
       if (uRes.error) {
@@ -90,14 +99,7 @@ export default function App() {
     const uid = loginId.trim().toLowerCase();
     const pwd = loginPass.trim();
 
-    if (uid === DEFAULT_ADMIN_ID && pwd === DEFAULT_ADMIN_PASS) {
-      localStorage.setItem(ADMIN_SESSION_KEY, 'Owner Admin');
-      setAdminUser('Owner Admin');
-      setLoginErr('');
-      return;
-    }
-
-    // Also allow any Owner role user from Supabase app_users
+    // 1. Check Owner user in Supabase app_users
     const { data } = await supabase
       .from('app_users')
       .select('*')
@@ -111,9 +113,26 @@ export default function App() {
       localStorage.setItem(ADMIN_SESSION_KEY, data.full_name);
       setAdminUser(data.full_name);
       setLoginErr('');
-    } else {
-      setLoginErr('Invalid Admin ID or Password (Default: admin / admin123)');
+      return;
     }
+
+    // 2. Fallback to bootstrap admin/admin123 ONLY if no Owner user exists in app_users yet
+    const { count } = await supabase
+      .from('app_users')
+      .select('id', { count: 'exact', head: true })
+      .eq('role', 'Owner')
+      .eq('is_active', true);
+
+    if ((!count || count === 0) && uid === DEFAULT_ADMIN_ID && pwd === DEFAULT_ADMIN_PASS) {
+      localStorage.setItem(ADMIN_SESSION_KEY, 'Owner Admin (Bootstrap)');
+      setAdminUser('Owner Admin (Bootstrap)');
+      setLoginErr('');
+      return;
+    }
+
+    setLoginErr(count && count > 0
+      ? 'Invalid Owner ID or Password.'
+      : 'Invalid Admin ID or Password (First-time setup: admin / admin123)');
   };
 
   const generatePassword = () => {

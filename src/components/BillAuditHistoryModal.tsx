@@ -21,12 +21,15 @@ export const BillAuditHistoryModal: React.FC<Props> = ({
 }) => {
   const [logs, setLogs] = useState<BillChangeLog[]>([]);
   const [loading, setLoading] = useState(false);
+  const [viewMode, setViewMode] = useState<'ALL' | 'BILL'>('ALL');
+  const [searchText, setSearchText] = useState('');
 
   const fetchLogs = async () => {
-    if (!billId) return;
     setLoading(true);
     try {
-      const data = await supabaseSyncService.getBillAuditHistory(billId);
+      const data = viewMode === 'BILL' && billId
+        ? await supabaseSyncService.getBillAuditHistory(billId)
+        : await supabaseSyncService.getAllRecentAuditHistory(50);
       setLogs(data);
     } finally {
       setLoading(false);
@@ -34,10 +37,22 @@ export const BillAuditHistoryModal: React.FC<Props> = ({
   };
 
   useEffect(() => {
-    if (isOpen && billId) {
+    if (isOpen) {
       fetchLogs();
     }
-  }, [isOpen, billId]);
+  }, [isOpen, billId, viewMode]);
+
+  const filteredLogs = logs.filter((l) => {
+    const q = searchText.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      (l.user_name || '').toLowerCase().includes(q) ||
+      (l.bill_token || '').toLowerCase().includes(q) ||
+      (l.change_type || '').toLowerCase().includes(q) ||
+      (l.field_name || '').toLowerCase().includes(q) ||
+      (l.new_value || '').toLowerCase().includes(q)
+    );
+  });
 
   if (!isOpen) return null;
 
@@ -165,13 +180,81 @@ export const BillAuditHistoryModal: React.FC<Props> = ({
           </div>
         </div>
 
+        {/* Sub-Toolbar: Tabs (All Activity vs This Bill) + Search */}
+        <div
+          style={{
+            padding: '10px 24px',
+            borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '10px',
+            flexWrap: 'wrap',
+            background: 'rgba(255, 255, 255, 0.02)'
+          }}
+        >
+          <div style={{ display: 'flex', gap: '6px' }}>
+            <button
+              type="button"
+              onClick={() => { macAudio.playClick(); setViewMode('ALL'); }}
+              style={{
+                padding: '5px 12px',
+                borderRadius: '9999px',
+                fontSize: '11.5px',
+                fontWeight: 700,
+                cursor: 'pointer',
+                border: viewMode === 'ALL' ? '1px solid rgba(56, 189, 248, 0.6)' : '1px solid rgba(255,255,255,0.12)',
+                background: viewMode === 'ALL' ? 'rgba(56, 189, 248, 0.22)' : 'rgba(255,255,255,0.05)',
+                color: viewMode === 'ALL' ? '#7dd3fc' : 'rgba(255,255,255,0.7)'
+              }}
+            >
+              All Activity (24h / 50)
+            </button>
+            {billId && (
+              <button
+                type="button"
+                onClick={() => { macAudio.playClick(); setViewMode('BILL'); }}
+                style={{
+                  padding: '5px 12px',
+                  borderRadius: '9999px',
+                  fontSize: '11.5px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  border: viewMode === 'BILL' ? '1px solid rgba(192, 132, 252, 0.6)' : '1px solid rgba(255,255,255,0.12)',
+                  background: viewMode === 'BILL' ? 'rgba(192, 132, 252, 0.22)' : 'rgba(255,255,255,0.05)',
+                  color: viewMode === 'BILL' ? '#e9d5ff' : 'rgba(255,255,255,0.7)'
+                }}
+              >
+                This Bill #{billToken}
+              </button>
+            )}
+          </div>
+
+          <input
+            type="text"
+            placeholder="Search user, bill#, voucher..."
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
+            style={{
+              background: 'rgba(15, 23, 42, 0.7)',
+              border: '1px solid rgba(255, 255, 255, 0.14)',
+              borderRadius: '9999px',
+              padding: '5px 12px',
+              fontSize: '11.5px',
+              color: '#fff',
+              outline: 'none',
+              width: '190px'
+            }}
+          />
+        </div>
+
         {/* Timeline Log Content */}
         <div style={{ flex: 1, overflowY: 'auto', padding: '24px' }}>
           {loading ? (
             <div style={{ padding: '40px 0', textAlign: 'center', color: 'rgba(255, 255, 255, 0.5)', fontSize: '12px' }}>
               Cloud se changes load ho rahe hain...
             </div>
-          ) : logs.length === 0 ? (
+          ) : filteredLogs.length === 0 ? (
             <div
               style={{
                 padding: '40px 20px',
@@ -191,7 +274,7 @@ export const BillAuditHistoryModal: React.FC<Props> = ({
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              {logs.map((log) => {
+              {filteredLogs.map((log) => {
                 const dateObj = new Date(log.changed_at);
                 const timeStr = dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
                 const dateStr = dateObj.toLocaleDateString([], { day: '2-digit', month: 'short', year: 'numeric' });

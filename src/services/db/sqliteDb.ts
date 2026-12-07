@@ -169,14 +169,56 @@ export async function getConversions(): Promise<any[]> {
 
 export async function saveConversion(conv: any): Promise<void> {
   await dbPost('/api/db/conversions', conv);
+  import('../supabaseSync').then(({ supabaseSyncService }) => {
+    supabaseSyncService.pushTableRow('conversions', {
+      id: String(conv.id),
+      shortcut: String(conv.shortcut || ''),
+      conversion: String(conv.conversion || ''),
+      size: String(conv.size || ''),
+      u_cap: String(conv.uCap ?? conv.u_cap ?? '0'),
+      l_cap: String(conv.lCap ?? conv.l_cap ?? '0'),
+      multiplication: Number(conv.multiplication ?? 1),
+      color: String(conv.color || '#000000'),
+      box_size: Number(conv.boxSize ?? conv.box_size ?? 1),
+      weight_per_pcs: Number(conv.weightPerPcs ?? conv.weight_per_pcs ?? 0),
+      min_rate: Number(conv.minRate ?? conv.min_rate ?? 0),
+      max_rate: Number(conv.maxRate ?? conv.max_rate ?? 0),
+      real_item_name: String(conv.realItemName ?? conv.real_item_name ?? ''),
+      group_name: String(conv.groupName ?? conv.group_name ?? ''),
+      updated_at: Date.now()
+    });
+  }).catch(() => {});
 }
 
 export async function saveConversionsBulk(conversions: any[], mode: 'replace' | 'append' = 'replace'): Promise<void> {
   await dbPost('/api/db/conversions/bulk', { mode, conversions });
+  import('../supabaseSync').then(({ supabaseSyncService }) => {
+    const now = Date.now();
+    supabaseSyncService.pushTableBulk('conversions', conversions.map((conv) => ({
+      id: String(conv.id),
+      shortcut: String(conv.shortcut || ''),
+      conversion: String(conv.conversion || ''),
+      size: String(conv.size || ''),
+      u_cap: String(conv.uCap ?? conv.u_cap ?? '0'),
+      l_cap: String(conv.lCap ?? conv.l_cap ?? '0'),
+      multiplication: Number(conv.multiplication ?? 1),
+      color: String(conv.color || '#000000'),
+      box_size: Number(conv.boxSize ?? conv.box_size ?? 1),
+      weight_per_pcs: Number(conv.weightPerPcs ?? conv.weight_per_pcs ?? 0),
+      min_rate: Number(conv.minRate ?? conv.min_rate ?? 0),
+      max_rate: Number(conv.maxRate ?? conv.max_rate ?? 0),
+      real_item_name: String(conv.realItemName ?? conv.real_item_name ?? ''),
+      group_name: String(conv.groupName ?? conv.group_name ?? ''),
+      updated_at: now
+    })));
+  }).catch(() => {});
 }
 
 export async function deleteConversion(id: string): Promise<void> {
   await dbDelete(`/api/db/conversions/${encodeURIComponent(id)}`);
+  import('../supabaseSync').then(({ supabaseSyncService }) => {
+    supabaseSyncService.deleteTableRow('conversions', id);
+  }).catch(() => {});
 }
 
 // ─── Skip Bulk Helpers ───────────────────────────────────────────────────────
@@ -206,14 +248,36 @@ export async function getBillItemNames(): Promise<any[]> {
 
 export async function saveBillItemName(item: any): Promise<void> {
   await dbPost('/api/db/bill-item-names', item);
+  import('../supabaseSync').then(({ supabaseSyncService }) => {
+    supabaseSyncService.pushTableRow('bill_item_names', {
+      id: String(item.id),
+      group_name: String(item.groupName ?? item.group_name ?? ''),
+      item_name: String(item.itemName ?? item.item_name ?? ''),
+      value: String(item.value ?? ''),
+      updated_at: Date.now()
+    });
+  }).catch(() => {});
 }
 
 export async function deleteBillItemName(id: string): Promise<void> {
   await dbDelete(`/api/db/bill-item-names/${encodeURIComponent(id)}`);
+  import('../supabaseSync').then(({ supabaseSyncService }) => {
+    supabaseSyncService.deleteTableRow('bill_item_names', id);
+  }).catch(() => {});
 }
 
 export async function saveBillItemNamesBulk(items: any[], mode: 'replace' | 'append' = 'replace'): Promise<void> {
   await dbPost('/api/db/bill-item-names/bulk', { mode, items });
+  import('../supabaseSync').then(({ supabaseSyncService }) => {
+    const now = Date.now();
+    supabaseSyncService.pushTableBulk('bill_item_names', items.map((item) => ({
+      id: String(item.id),
+      group_name: String(item.groupName ?? item.group_name ?? ''),
+      item_name: String(item.itemName ?? item.item_name ?? ''),
+      value: String(item.value ?? ''),
+      updated_at: now
+    })));
+  }).catch(() => {});
 }
 
 // ─── Mould Prices ────────────────────────────────────────────────────────────
@@ -224,6 +288,13 @@ export async function getMouldPrices(): Promise<any[]> {
 
 export async function saveMouldPrice(mouldName: string, price: number): Promise<void> {
   await dbPost('/api/db/mould-prices', { mouldName, price });
+  import('../supabaseSync').then(({ supabaseSyncService }) => {
+    supabaseSyncService.pushTableRow('mould_prices', {
+      mould_name: mouldName,
+      price: Number(price || 0),
+      updated_at: Date.now()
+    });
+  }).catch(() => {});
 }
 
 // ─── Bill Adjustments ────────────────────────────────────────────────────────
@@ -235,10 +306,25 @@ export async function getBillAdjustments(party?: string): Promise<any[]> {
 
 export async function saveBillAdjustment(adj: any): Promise<void> {
   await dbPost('/api/db/bill-adjustments', adj);
+  import('../supabaseSync').then(({ supabaseSyncService }) => {
+    supabaseSyncService.pushTableRow('bill_adjustments', {
+      id: String(adj.id),
+      bill_db_id: adj.billDbId ?? adj.bill_db_id ?? null,
+      party: adj.party || '',
+      bill_date: adj.billDate ?? adj.bill_date ?? '',
+      adj_type: adj.adjType ?? adj.adj_type ?? '',
+      description: adj.description || '',
+      amount: Number(adj.amount || 0),
+      updated_at: Date.now()
+    });
+  }).catch(() => {});
 }
 
 export async function deleteBillAdjustment(id: string): Promise<void> {
   await dbDelete(`/api/db/bill-adjustments/${encodeURIComponent(id)}`);
+  import('../supabaseSync').then(({ supabaseSyncService }) => {
+    supabaseSyncService.deleteTableRow('bill_adjustments', id);
+  }).catch(() => {});
 }
 
 // ─── Control Groups (Manage Groups) ──────────────────────────────────────────
@@ -249,14 +335,48 @@ export async function getControlGroups(): Promise<any[]> {
 
 export async function saveControlGroup(group: any): Promise<void> {
   await dbPost('/api/db/groups', group);
+  import('../supabaseSync').then(({ supabaseSyncService }) => {
+    supabaseSyncService.pushTableRow('control_groups', {
+      id: String(group.id),
+      group_name: String(group.groupName ?? group.group_name ?? ''),
+      group_index: String(group.groupIndex ?? group.group_index ?? ''),
+      weight_per_pc: Number(group.weightPerPc ?? group.weight_per_pc ?? 0),
+      pcs_per_box: Number(group.pcsPerBox ?? group.pcs_per_box ?? 1),
+      multiplication: Number(group.multiplication ?? 1),
+      real_item_name: String(group.realItemName ?? group.real_item_name ?? ''),
+      skip_eq: Number(group.skipEq ?? group.skip_eq ?? 0),
+      chain_parent: String(group.chainParent ?? group.chain_parent ?? 'NONE'),
+      sort_order: Number(group.sortOrder ?? group.sort_order ?? 0),
+      updated_at: Date.now()
+    });
+  }).catch(() => {});
 }
 
 export async function deleteControlGroup(id: string): Promise<void> {
   await dbDelete(`/api/db/groups/${id}`);
+  import('../supabaseSync').then(({ supabaseSyncService }) => {
+    supabaseSyncService.deleteTableRow('control_groups', id);
+  }).catch(() => {});
 }
 
 export async function saveControlGroupsBulk(groups: any[]): Promise<void> {
   await dbPost('/api/db/groups/bulk', groups);
+  import('../supabaseSync').then(({ supabaseSyncService }) => {
+    const now = Date.now();
+    supabaseSyncService.pushTableBulk('control_groups', groups.map((group) => ({
+      id: String(group.id),
+      group_name: String(group.groupName ?? group.group_name ?? ''),
+      group_index: String(group.groupIndex ?? group.group_index ?? ''),
+      weight_per_pc: Number(group.weightPerPc ?? group.weight_per_pc ?? 0),
+      pcs_per_box: Number(group.pcsPerBox ?? group.pcs_per_box ?? 1),
+      multiplication: Number(group.multiplication ?? 1),
+      real_item_name: String(group.realItemName ?? group.real_item_name ?? ''),
+      skip_eq: Number(group.skipEq ?? group.skip_eq ?? 0),
+      chain_parent: String(group.chainParent ?? group.chain_parent ?? 'NONE'),
+      sort_order: Number(group.sortOrder ?? group.sort_order ?? 0),
+      updated_at: now
+    })));
+  }).catch(() => {});
 }
 
 // ─── Stock ────────────────────────────────────────────────────────────────────

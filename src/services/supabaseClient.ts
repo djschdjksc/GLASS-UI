@@ -63,30 +63,28 @@ export const setUserProfile = (profile: Partial<UserProfile>) => {
   window.dispatchEvent(new Event('storage'));
 };
 
-// Generates next token for this operator (e.g. ROHIT-1, ROHIT-2)
-export const getNextUserToken = (allBills: BillRecord[], userPrefix: string): string => {
-  const prefixUpper = (userPrefix || 'BILL').toUpperCase().replace(/[^A-Z0-9]/g, '');
+// Generates next normal sequential bill/voucher number (1, 2, 3, ...)
+export const getNextUserToken = (allBills: BillRecord[], _userPrefix?: string): string => {
   let maxNum = 0;
 
   for (const b of allBills) {
-    const tok = String(b.token || '').toUpperCase().trim();
-    if (tok.startsWith(`${prefixUpper}-`)) {
-      const numPart = parseInt(tok.substring(prefixUpper.length + 1), 10);
+    const tok = String(b.token || '').trim();
+    const match = tok.match(/(\d+)$/);
+    if (match) {
+      const numPart = parseInt(match[1], 10);
       if (!isNaN(numPart) && numPart > maxNum) {
         maxNum = numPart;
       }
     }
   }
 
-  return `${prefixUpper}-${maxNum + 1}`;
+  return String(maxNum + 1);
 };
 
 // Convert internal BillRecord to Supabase public.bills row
 export const billRecordToSupabase = (bill: BillRecord, userName: string) => {
   const ver = bill.version || 1;
   const operatorName = userName || bill.lastModifiedBy || 'User';
-  const prefix = getUserPrefix(operatorName);
-  const editId = bill.editId || `${prefix}-${ver}`;
 
   // Package dynamic cols and extra metadata (adjustments, balanceLabel, vehicleType, notes, hasPartyCodeCol, splitRowIndex)
   // inside dynamic_cols JSONB column so all 4-5 computers receive full data without Supabase schema mismatch!

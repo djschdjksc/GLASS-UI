@@ -23,10 +23,31 @@ export const setSyncNotificationListener = (cb: SyncNotificationCallback) => {
 };
 
 const DESKTOP_LAST_SYNC_KEY = 'glass_desktop_bills_last_sync_iso';
+const PENDING_CLOUD_BILLS_KEY = 'glass_pending_cloud_bills_v1';
 
 class SupabaseSyncService {
   private isInitialized = false;
   private channel: any = null;
+
+  private queuePendingBill(row: any) {
+    try {
+      const existing: any[] = JSON.parse(localStorage.getItem(PENDING_CLOUD_BILLS_KEY) || '[]');
+      const filtered = existing.filter((r) => r.id !== row.id);
+      filtered.push(row);
+      localStorage.setItem(PENDING_CLOUD_BILLS_KEY, JSON.stringify(filtered));
+    } catch {}
+  }
+
+  public async flushPendingBills(): Promise<void> {
+    try {
+      const pending: any[] = JSON.parse(localStorage.getItem(PENDING_CLOUD_BILLS_KEY) || '[]');
+      if (!pending.length) return;
+      const { error } = await supabase.from('bills').upsert(pending);
+      if (!error) {
+        localStorage.removeItem(PENDING_CLOUD_BILLS_KEY);
+      }
+    } catch {}
+  }
 
   private updateLastSyncIso(iso?: string) {
     if (!iso) return;
@@ -41,12 +62,19 @@ class SupabaseSyncService {
     this.isInitialized = true;
 
     try {
-      // 1. Initial Cloud Pull & Local Merge
-      await this.pullAllCloudBills();
+      // 1. Flush any offline queued bills + Initial Cloud Pull & Local Merge
+      await this.flushPendingBills();
+      await Promise.all([
+        this.pullAllCloudBills(),
+        this.pullAllMasterTables()
+      ]);
+      window.addEventListener('online', () => {
+        this.flushPendingBills();
+      });
 
-      // 2. Realtime Subscription to 'bills' table
+      // 2. Realtime Subscription to 'bills', 'parties', 'stock_vouchers', 'party_receipts', 'conversions'
       this.channel = supabase
-        .channel('public:bills:all')
+        .channel('public:glass_all_tables')
         .on(
           'postgres_changes',
           { event: '*', schema: 'public', table: 'bills' },
@@ -91,6 +119,58 @@ class SupabaseSyncService {
                 window.dispatchEvent(new CustomEvent('cloud_bill_received', { detail: incomingBill }));
               }
             }
+          }
+        )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'parties' },
+          async (payload: any) => {
+            const { eventType, new: newRow, old: oldRow } = payload;
+            if (eventType === 'DELETE' && oldRow?.id) {
+              await localDb.deleteParty(oldRow.id, false);
+              return;
+            }
+            if (newRow?.id) {
+              await localDb.applyRemoteDelta({
+                parties: [{
+                  id: newRow.id,
+                  name: newRow.name || '',
+                  contact: newRow.phone || '',
+                  phone: newRow.phone || '',
+                  city: newRow.station || '',
+                  station: newRow.station || '',
+                  district: newRow.district || '',
+                  state: newRow.state_name || '',
+                  pincode: newRow.pincode || '',
+                  balance: Number(newRow.balance || 0),
+                  limit: Number(newRow.party_limit || 500000),
+                  gstin: newRow.gstin || '',
+                  updatedAt: Number(newRow.updated_at || Date.now()),
+                  synced: true
+                }]
+              });
+            }
+          }
+        )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'stock_vouchers' },
+          () => {
+            this.pullStockVouchers();
+          }
+        )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'party_receipts' },
+          () => {
+            window.dispatchEvent(new CustomEvent('cloud_receipts_updated'));
+          }
+        )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'conversions' },
+          () => {
+            this.pullConversions();
           }
         )
         .subscribe();
@@ -149,43 +229,57 @@ class SupabaseSyncService {
     }
   }
 
-  // Push Bill to Cloud + Detect & Log Cell-level Changes
+  // 0ms Optimistic Save: Local Cache First, Cloud Sync & Audit in Background
   public async saveAndSyncBill(bill: BillRecord, previousBill?: BillRecord): Promise<BillRecord> {
     const user = getUserProfile();
     const userName = user.name || 'User';
 
-    // 1. Instantly save locally (0ms)
+    // 1. Instantly save locally (0ms — UI never waits on network)
     await localDb.saveBill(bill, false);
 
-    // 2. Async Push to Cloud
+    // 2. Background Push to Cloud (non-blocking)
     const row = billRecordToSupabase(bill, userName);
     if (!previousBill) {
       (row as any).created_by = userName;
     }
 
-    try {
-      const { error } = await supabase.from('bills').upsert(row);
-      if (error) {
-        console.error('Supabase push error:', error.message);
-      } else {
-        // 3. Log Cell/Field level audit history
-        await this.auditBillChanges(bill, previousBill, userName);
+    void (async () => {
+      try {
+        const { error } = await supabase.from('bills').upsert(row);
+        if (error) {
+          console.warn('Supabase push queued for retry:', error.message);
+          this.queuePendingBill(row);
+        } else {
+          await this.auditBillChanges(bill, previousBill, userName);
+        }
+      } catch (err: any) {
+        console.warn('Cloud bill sync queued offline:', err);
+        this.queuePendingBill(row);
       }
-    } catch (err: any) {
-      console.error('Cloud bill sync error:', err);
-    }
+    })();
 
     return bill;
   }
 
-  // Delete Bill from Cloud & Local
+  // 0ms Optimistic Delete: Local Cache First, Cloud Delete & Audit in Background
   public async deleteBill(id: string): Promise<void> {
+    const existing = localDb.getBills().find((b) => b.id === id);
     await localDb.deleteBill(id, false);
-    try {
-      await supabase.from('bills').delete().eq('id', id);
-    } catch (e) {
-      console.warn('Failed to delete bill from cloud:', e);
-    }
+    void (async () => {
+      try {
+        await supabase.from('bills').delete().eq('id', id);
+        await this.logActivity({
+          billId: id,
+          billToken: String(existing?.token || id),
+          changeType: 'DELETE',
+          fieldName: 'Bill Deleted',
+          oldValue: existing ? `${existing.party} (₹${existing.total || 0})` : id,
+          newValue: 'Deleted'
+        });
+      } catch (e) {
+        console.warn('Failed to delete bill from cloud:', e);
+      }
+    })();
   }
 
   // Compare previousBill with new bill and log every single cell change
@@ -410,9 +504,68 @@ class SupabaseSyncService {
     if (changes.length > 0) {
       try {
         await supabase.from('bill_change_logs').insert(changes);
+        await this.pruneOldAuditLogs();
       } catch (e) {
         console.warn('Failed to insert audit change logs:', e);
       }
+    }
+  }
+
+  // Keep ONLY latest 50 logs AND delete logs older than 24 hours
+  public async pruneOldAuditLogs(): Promise<void> {
+    try {
+      const cutoffIso = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+      await supabase.from('bill_change_logs').delete().lt('changed_at', cutoffIso);
+
+      const { data: excess } = await supabase
+        .from('bill_change_logs')
+        .select('id')
+        .order('changed_at', { ascending: false })
+        .range(50, 500);
+      if (excess && excess.length > 0) {
+        await supabase.from('bill_change_logs').delete().in('id', excess.map((r: any) => r.id));
+      }
+    } catch {}
+  }
+
+  public async logActivity(params: {
+    billId: string;
+    billToken: string;
+    changeType: string;
+    fieldName: string;
+    oldValue?: string;
+    newValue?: string;
+  }): Promise<void> {
+    try {
+      const user = getUserProfile();
+      await supabase.from('bill_change_logs').insert({
+        bill_id: params.billId,
+        bill_token: params.billToken,
+        user_name: user.name || 'User',
+        change_type: params.changeType,
+        field_name: params.fieldName,
+        old_value: params.oldValue ?? '-',
+        new_value: params.newValue ?? '-'
+      });
+      await this.pruneOldAuditLogs();
+    } catch {}
+  }
+
+  // Fetch all recent activity across the software (latest 50 within last 24h)
+  public async getAllRecentAuditHistory(limit = 50): Promise<BillChangeLog[]> {
+    try {
+      const cutoffIso = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+      const { data, error } = await supabase
+        .from('bill_change_logs')
+        .select('*')
+        .gte('changed_at', cutoffIso)
+        .order('changed_at', { ascending: false })
+        .limit(limit);
+
+      if (error) return [];
+      return data || [];
+    } catch {
+      return [];
     }
   }
 
@@ -433,6 +586,224 @@ class SupabaseSyncService {
     } catch {
       return [];
     }
+  }
+
+  // =========================================================================
+  // MULTI-USER MASTER DATA & VOUCHERS REALTIME SYNC
+  // =========================================================================
+  public async pullAllMasterTables(): Promise<void> {
+    await Promise.allSettled([
+      this.pullParties(),
+      this.pullStockVouchers(),
+      this.pullConversions()
+    ]);
+  }
+
+  public async pullParties(): Promise<void> {
+    try {
+      const PAGE = 1000;
+      let offset = 0;
+      const all: any[] = [];
+      while (true) {
+        const { data, error } = await supabase
+          .from('parties')
+          .select('*')
+          .range(offset, offset + PAGE - 1);
+        if (error || !data || data.length === 0) break;
+        all.push(...data);
+        if (data.length < PAGE) break;
+        offset += PAGE;
+      }
+      if (all.length > 0) {
+        await localDb.applyRemoteDelta({
+          parties: all.map((p) => ({
+            id: p.id,
+            name: p.name || '',
+            contact: p.phone || '',
+            phone: p.phone || '',
+            city: p.station || '',
+            station: p.station || '',
+            district: p.district || '',
+            state: p.state_name || '',
+            pincode: p.pincode || '',
+            balance: Number(p.balance || 0),
+            limit: Number(p.party_limit || 500000),
+            gstin: p.gstin || '',
+            updatedAt: Number(p.updated_at || Date.now()),
+            synced: true
+          }))
+        });
+      }
+    } catch {}
+  }
+
+  public async pushParty(party: any): Promise<void> {
+    try {
+      await supabase.from('parties').upsert({
+        id: party.id,
+        name: party.name || '',
+        phone: party.phone || '',
+        station: party.station || '',
+        district: party.district || '',
+        state_name: party.state || '',
+        pincode: party.pincode || '',
+        balance: Number(party.balance || 0),
+        party_limit: Number(party.limit || 500000),
+        gstin: party.gstin || '',
+        updated_at: Number(party.updatedAt || Date.now())
+      });
+    } catch {}
+  }
+
+  public async removeParty(id: string): Promise<void> {
+    try {
+      await supabase.from('parties').delete().eq('id', id);
+    } catch {}
+  }
+
+  public async pullStockVouchers(): Promise<void> {
+    try {
+      const { data, error } = await supabase
+        .from('stock_vouchers')
+        .select('*')
+        .order('id', { ascending: false })
+        .limit(1000);
+      if (!error && Array.isArray(data) && data.length > 0) {
+        const mapped = data.map((v: any) => ({
+          id: v.id,
+          voucherNo: v.voucher_no,
+          date: v.date,
+          partyName: v.party_name || '',
+          remarks: v.remarks || '',
+          items: Array.isArray(v.items) ? v.items : [],
+          dynamicCols: Array.isArray(v.dynamic_cols) ? v.dynamic_cols : [],
+          createdAt: Number(v.created_at || Date.now()),
+          updatedAt: Number(v.updated_at || Date.now())
+        }));
+        localStorage.setItem('modern_stock_vouchers', JSON.stringify(mapped));
+        window.dispatchEvent(new CustomEvent('cloud_vouchers_updated', { detail: mapped }));
+      }
+    } catch {}
+  }
+
+  public async pushStockVoucher(v: any): Promise<void> {
+    try {
+      await supabase.from('stock_vouchers').upsert({
+        id: Number(v.id),
+        voucher_no: String(v.voucherNo || ''),
+        date: String(v.date || ''),
+        party_name: String(v.partyName || ''),
+        remarks: String(v.remarks || ''),
+        items: v.items || [],
+        dynamic_cols: v.dynamicCols || [],
+        created_at: Number(v.createdAt || Date.now()),
+        updated_at: Number(v.updatedAt || Date.now())
+      });
+      await this.logActivity({
+        billId: `VOUCHER-${v.id}`,
+        billToken: String(v.voucherNo || `VOUCHER-${v.id}`),
+        changeType: 'VOUCHER_SAVE',
+        fieldName: 'Stock Voucher Saved',
+        oldValue: '-',
+        newValue: `${(v.items || []).length} items (${v.date || ''})`
+      });
+    } catch {}
+  }
+
+  public async removeStockVoucher(id: number): Promise<void> {
+    try {
+      await supabase.from('stock_vouchers').delete().eq('id', id);
+      await this.logActivity({
+        billId: `VOUCHER-${id}`,
+        billToken: `VOUCHER-${id}`,
+        changeType: 'VOUCHER_DELETE',
+        fieldName: 'Stock Voucher Deleted',
+        oldValue: `Voucher #${id}`,
+        newValue: 'Deleted'
+      });
+    } catch {}
+  }
+
+  public async pushReceipt(r: { id: string; party: string; amount: number; receipt_date: string; remarks?: string }): Promise<void> {
+    try {
+      await supabase.from('party_receipts').upsert({
+        id: r.id,
+        party: r.party,
+        amount: Number(r.amount || 0),
+        receipt_date: r.receipt_date,
+        remarks: r.remarks || 'Payment Received',
+        created_at: Date.now()
+      });
+      await this.logActivity({
+        billId: r.id,
+        billToken: 'RECEIPT',
+        changeType: 'RECEIPT_CREATE',
+        fieldName: `Receipt (${r.party})`,
+        oldValue: '-',
+        newValue: `₹${r.amount} (${r.receipt_date})`
+      });
+    } catch {}
+  }
+
+  public async removeReceipt(id: string): Promise<void> {
+    try {
+      await supabase.from('party_receipts').delete().eq('id', id);
+      await this.logActivity({
+        billId: id,
+        billToken: 'RECEIPT',
+        changeType: 'RECEIPT_DELETE',
+        fieldName: 'Receipt Deleted',
+        oldValue: id,
+        newValue: 'Deleted'
+      });
+    } catch {}
+  }
+
+  public async pullConversions(): Promise<void> {
+    try {
+      const { data, error } = await supabase.from('conversions').select('*').limit(1000);
+      if (!error && Array.isArray(data) && data.length > 0) {
+        const mapped = data.map((c: any) => ({
+          id: c.id,
+          shortcut: c.shortcut,
+          conversion: c.conversion,
+          size: c.size || '',
+          uCap: c.u_cap || '0',
+          lCap: c.l_cap || '0',
+          multiplication: Number(c.multiplication ?? 1),
+          color: c.color || '#000000',
+          boxSize: Number(c.box_size ?? 1),
+          weightPerPcs: Number(c.weight_per_pcs ?? 0),
+          minRate: Number(c.min_rate ?? 0),
+          maxRate: Number(c.max_rate ?? 0),
+          realItemName: c.real_item_name || '',
+          groupName: c.group_name || ''
+        }));
+        localStorage.setItem('billapp_conversions', JSON.stringify(mapped));
+        window.dispatchEvent(new CustomEvent('cloud_conversions_updated', { detail: mapped }));
+      }
+    } catch {}
+  }
+
+  public async pushTableRow(table: string, row: Record<string, any>): Promise<void> {
+    try {
+      await supabase.from(table).upsert(row);
+    } catch {}
+  }
+
+  public async pushTableBulk(table: string, rows: Record<string, any>[]): Promise<void> {
+    if (!rows.length) return;
+    try {
+      for (let i = 0; i < rows.length; i += 100) {
+        await supabase.from(table).upsert(rows.slice(i, i + 100));
+      }
+    } catch {}
+  }
+
+  public async deleteTableRow(table: string, id: string, idCol = 'id'): Promise<void> {
+    try {
+      await supabase.from(table).delete().eq(idCol, id);
+    } catch {}
   }
 }
 

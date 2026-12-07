@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import React, { createContext, useContext, useState, useCallback } from 'react';
 import { preferencesStorage, DEFAULT_PREFERENCES } from '../services/settings/preferencesStorage';
 import type { AppPreferences } from '../services/db/schema';
 

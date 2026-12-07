@@ -735,9 +735,17 @@ export default function App() {
     setSavingOrder(true);
     try {
       const now = new Date();
-      const tokenNum = Math.floor(100 + Math.random() * 900);
-      const token = `${user.prefix}-${tokenNum}`;
-      const id = `ord-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      let maxNum = 0;
+      for (const b of bills) {
+        const tok = String(b.token || '').trim();
+        const m = tok.match(/(\d+)$/);
+        if (m) {
+          const numPart = parseInt(m[1], 10);
+          if (!isNaN(numPart) && numPart > maxNum) maxNum = numPart;
+        }
+      }
+      const token = String(maxNum + 1);
+      const id = `B-${token}`;
 
       const payload = {
         id,
@@ -762,6 +770,23 @@ export default function App() {
       if (error) {
         showToast('Order save failed: ' + error.message);
       } else {
+        // Log Order Create & auto-prune (>24h or >50)
+        supabase.from('bill_change_logs').insert({
+          bill_id: id,
+          bill_token: token,
+          user_name: user.name,
+          change_type: 'ORDER_CREATE',
+          field_name: 'Mobile Order Created',
+          old_value: '-',
+          new_value: `${party} (${validItems.length} items)`
+        }).then(async () => {
+          const cutoffIso = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+          await supabase.from('bill_change_logs').delete().lt('changed_at', cutoffIso);
+          const { data: excess } = await supabase.from('bill_change_logs').select('id').order('changed_at', { ascending: false }).range(50, 500);
+          if (excess && excess.length > 0) {
+            await supabase.from('bill_change_logs').delete().in('id', excess.map((r: any) => r.id));
+          }
+        });
         showToast(`Order #${token} save ho gaya!`);
         setNewParty('');
         setDeliveryDate(new Date().toISOString().split('T')[0]);

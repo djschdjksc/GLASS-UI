@@ -262,17 +262,19 @@ export const ChattingPanel: React.FC<ChattingPanelProps> = ({
   useEffect(() => {
     let channel: any = null;
 
+    const MAX_CHAT_HISTORY = 80;
+
     const initCloudChat = async () => {
       try {
         const { data, error } = await supabase
           .from('team_chat')
           .select('*')
-          .order('created_at', { ascending: true })
-          .limit(100);
+          .order('created_at', { ascending: false })
+          .limit(MAX_CHAT_HISTORY);
 
         if (!error && data && data.length > 0) {
           const currentProfile = getUserProfile();
-          const cloudMessages: TeamMessage[] = data.map((row: any) => ({
+          const cloudMessages: TeamMessage[] = [...data].reverse().map((row: any) => ({
             id: row.id,
             senderName: row.sender_name || 'Team Member',
             senderRole: row.sender_name === currentProfile.name ? currentProfile.role : 'Counter Operator',
@@ -287,7 +289,7 @@ export const ChattingPanel: React.FC<ChattingPanelProps> = ({
           setTeamMessages(cloudMessages);
         }
 
-        // Realtime subscription
+        // Realtime subscription (INSERT + auto-cleanup DELETE)
         channel = supabase
           .channel('public:team_chat:live')
           .on(
@@ -314,13 +316,23 @@ export const ChattingPanel: React.FC<ChattingPanelProps> = ({
 
               setTeamMessages((prev) => {
                 if (prev.some((m) => m.id === incoming.id)) return prev;
-                return [...prev, incoming];
+                return [...prev, incoming].slice(-MAX_CHAT_HISTORY);
               });
 
               if (!isMine) {
                 try { macAudio.playSuccess(); } catch {}
                 window.dispatchEvent(new CustomEvent('team_chat_message_received', { detail: incoming }));
                 onShowToast?.(`💬 ${row.sender_name}: ${row.message.slice(0, 30)}...`, 'info');
+              }
+            }
+          )
+          .on(
+            'postgres_changes',
+            { event: 'DELETE', schema: 'public', table: 'team_chat' },
+            (payload: any) => {
+              const oldId = payload?.old?.id;
+              if (oldId) {
+                setTeamMessages((prev) => prev.filter((m) => m.id !== oldId));
               }
             }
           )
@@ -583,8 +595,23 @@ export const ChattingPanel: React.FC<ChattingPanelProps> = ({
           message: finalMsgText,
           bill_ref_id: String(header.tokenNo || '')
         })
-        .then(({ error }) => {
-          if (error) console.error('Supabase team_chat send error:', error.message);
+        .then(async ({ error }) => {
+          if (error) {
+            console.error('Supabase team_chat send error:', error.message);
+            return;
+          }
+          // Auto-trim old chat messages beyond latest 80 permanently from Supabase
+          try {
+            const { data: oldRows } = await supabase
+              .from('team_chat')
+              .select('id')
+              .order('created_at', { ascending: false })
+              .range(80, 500);
+            if (oldRows && oldRows.length > 0) {
+              const oldIds = oldRows.map((r: any) => r.id);
+              await supabase.from('team_chat').delete().in('id', oldIds);
+            }
+          } catch {}
         });
     } else {
       const userMsg: ChatMessage = {

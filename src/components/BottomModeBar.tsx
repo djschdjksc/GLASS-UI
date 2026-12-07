@@ -9,7 +9,8 @@ import {
   Calculator,
   MessageSquare,
   Moon,
-  Sparkles
+  Sparkles,
+  History
 } from 'lucide-react';
 import { localDb } from '../services/db/localDb';
 import type { RawItem, FinishedItem, BillItemGroup } from '../types';
@@ -143,6 +144,7 @@ interface Props {
   themeMode?: 'dark' | 'glass';
   onChangeThemeMode?: (mode: 'dark' | 'glass') => void;
   activeDocType?: string;
+  onOpenActivityHistory?: () => void;
 }
 
 export const BottomModeBar: React.FC<Props> = ({
@@ -159,7 +161,8 @@ export const BottomModeBar: React.FC<Props> = ({
   unreadChatCount = 0,
   themeMode = 'dark',
   onChangeThemeMode,
-  activeDocType
+  activeDocType,
+  onOpenActivityHistory
 }) => {
   const [searchSlipQuery, setSearchSlipQuery] = useState('');
 
@@ -380,6 +383,28 @@ export const BottomModeBar: React.FC<Props> = ({
                   {unreadChatCount}
                 </span>
               )}
+            </button>
+          </Tooltip>
+        )}
+
+        {/* Activity History Button */}
+        {onOpenActivityHistory && (
+          <Tooltip title="Activity & Audit History (Alt+H)" placement="top">
+            <button
+              type="button"
+              onMouseEnter={() => macAudio.playHover()}
+              onClick={() => {
+                macAudio.playClick();
+                onOpenActivityHistory();
+              }}
+              className="apple-box-btn"
+              style={{
+                width: '36px',
+                height: '36px',
+                borderRadius: '8px'
+              }}
+            >
+              <History size={16} color="#c084fc" />
             </button>
           </Tooltip>
         )}

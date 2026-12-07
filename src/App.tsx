@@ -42,7 +42,6 @@ const OtherTabsView = React.lazy(() => import('./components/OtherTabsView').then
 const LoginPanel = React.lazy(() => import('./components/LoginPanel').then(m => ({ default: m.LoginPanel })));
 const ChattingPanel = React.lazy(() => import('./components/ChattingPanel').then(m => ({ default: m.ChattingPanel })));
 const DigitalCalculatorModal = React.lazy(() => import('./components/DigitalCalculatorModal').then(m => ({ default: m.DigitalCalculatorModal })));
-const UserIdentityModal = React.lazy(() => import('./components/UserIdentityModal').then(m => ({ default: m.UserIdentityModal })));
 const BillAuditHistoryModal = React.lazy(() => import('./components/BillAuditHistoryModal').then(m => ({ default: m.BillAuditHistoryModal })));
 const RateHistoryModal = React.lazy(() => import('./components/RateHistoryModal').then(m => ({ default: m.RateHistoryModal })));
 
@@ -406,8 +405,6 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
   }, [splitRowIndex]);
 
   // Multi-device User Identity & Audit History state
-  const [isUserIdentityOpen, setIsUserIdentityOpen] = useState(false);
-  const [isInitialIdentitySetup, setIsInitialIdentitySetup] = useState(false);
   const [isAuditModalOpen, setIsAuditModalOpen] = useState(false);
   const [auditTarget, setAuditTarget] = useState<{ id: string; token: string; party?: string } | null>(null);
   const loadedBillSnapshotRef = useRef<BillRecord | null>(null);
@@ -1350,14 +1347,19 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
         return;
       }
 
-      // Ctrl+S: Universal Save across all modules
+      // Ctrl+S: Universal Save across all modules (flush active input first so 1st press always saves!)
       if (isCtrlOrCmd && !e.shiftKey && (e.key === 's' || e.key === 'S')) {
         e.preventDefault();
-        if (activeTabRef.current === 'F1') {
-          saveBillRef.current();
-        } else {
-          window.dispatchEvent(new CustomEvent('app-save'));
+        if (document.activeElement instanceof HTMLElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) {
+          document.activeElement.blur();
         }
+        setTimeout(() => {
+          if (activeTabRef.current === 'F1') {
+            saveBillRef.current();
+          } else {
+            window.dispatchEvent(new CustomEvent('app-save'));
+          }
+        }, 0);
         return;
       }
 
@@ -3161,10 +3163,6 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
                 });
                 setIsAuditModalOpen(true);
               }}
-              onOpenUserProfile={() => {
-                setIsInitialIdentitySetup(false);
-                setIsUserIdentityOpen(true);
-              }}
               onSave={handleSaveCurrentBill}
               onPrintSlip={() => handleOpenPrintModal('estimate')}
               onAddRawRow={handleAddRawItem}
@@ -3334,6 +3332,15 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
                   themeMode={themeMode}
                   onChangeThemeMode={onChangeThemeMode}
                   activeDocType={header.docType}
+                  onOpenActivityHistory={() => {
+                    const cb = loadedBillSnapshotRef.current || localDb.getBills().find(b => String(b.token) === String(header.tokenNo));
+                    setAuditTarget({
+                      id: cb?.id || `B-${header.tokenNo}`,
+                      token: formatBillNumber(header.tokenNo || '1'),
+                      party: header.partyName
+                    });
+                    setIsAuditModalOpen(true);
+                  }}
                 />
               </div>
             </div>
@@ -3358,7 +3365,6 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
                 activeTab={activeTab}
                 onSelectTab={setActiveTab}
                 onBackToBill={() => setActiveTab('F1')}
-                onOpenUserProfile={() => setIsUserIdentityOpen(true)}
                 themeMode={themeMode}
                 onChangeThemeMode={onChangeThemeMode}
                 onLoadBillToEditor={(bill: any) => {
@@ -3569,7 +3575,6 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
         rawItems={rawItems}
         finishedItems={finishedItems}
         onShowToast={showToast}
-        onOpenUserProfile={() => setIsUserIdentityOpen(true)}
       />
 
 
@@ -3581,13 +3586,6 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
           showToast(`Calculator Value: ${val}`, 'info');
         }}
         onToast={showToast}
-      />
-
-      {/* Operator Identity Setup for Multi-device Cloud Sync */}
-      <UserIdentityModal
-        isOpen={isUserIdentityOpen}
-        onClose={() => setIsUserIdentityOpen(false)}
-        isInitialSetup={isInitialIdentitySetup}
       />
 
       {/* Real-time Bill Cell & Edit Audit History Modal */}
