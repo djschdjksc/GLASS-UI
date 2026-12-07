@@ -122,14 +122,14 @@ html, body, #root {
   transform: translateX(-50%);
   width: 100%;
   max-width: 480px;
-  padding: 8px 14px calc(10px + env(safe-area-inset-bottom));
+  padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
   background: rgba(6, 9, 19, 0.86);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
   border-top: 1px solid rgba(255, 255, 255, 0.12);
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
   z-index: 50;
 }
 

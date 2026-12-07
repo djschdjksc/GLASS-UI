@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import type { BillHeader, RawItem, FinishedItem } from '../types';
+import { PRINT_URL } from '../services/db/sqliteDb';
 import {
   X,
   Printer,
@@ -533,7 +534,7 @@ export const BillPrintModal: React.FC<BillPrintModalProps> = ({
 
     // Detect default Windows printer & status
     const fetchStatus = () => {
-      fetch('http://127.0.0.1:5005/api/status')
+      fetch(`${PRINT_URL}/api/status`)
         .then(res => res.json())
         .then(statusData => {
           if (active && statusData.status === 'ok') {
@@ -790,7 +791,7 @@ export const BillPrintModal: React.FC<BillPrintModalProps> = ({
     setIsPrintingNative(true);
     setPrintStatusToast(null);
     try {
-      const res = await fetch('http://127.0.0.1:5005/api/print/direct-print', {
+      const res = await fetch(`${PRINT_URL}/api/print/direct-print`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -864,7 +865,7 @@ export const BillPrintModal: React.FC<BillPrintModalProps> = ({
   const handleOpenFolder = async () => {
     if (!lastSavedPdfPath) return;
     try {
-      await fetch('http://127.0.0.1:5005/api/print/open-path', {
+      await fetch(`${PRINT_URL}/api/print/open-path`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ path: lastSavedPdfPath })

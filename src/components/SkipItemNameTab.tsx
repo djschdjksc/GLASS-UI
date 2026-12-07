@@ -272,10 +272,8 @@ export const SkipItemNameTab: React.FC<SkipItemNameTabProps> = ({
       simpleMode
     });
     const toSave = finalName || rawVal;
-    handleItemChange(id, toSave);
-
     const cleanLower = toSave.trim().toLowerCase();
-    
+
     // Find all groups where this itemPrefix already appears (excluding this item itself)
     const duplicateMatches = skipItems.filter(
       si => si.id !== id && (si.itemPrefix || '').trim().toLowerCase() === cleanLower
@@ -286,9 +284,13 @@ export const SkipItemNameTab: React.FC<SkipItemNameTabProps> = ({
       const groupNames = Array.from(new Set(
         duplicateMatches.map(m => (m.groupName || subGroups.find(s => s.id === m.subGroupId)?.groupName || 'Unassigned').trim())
       ));
-      
+
       const groupListStr = groupNames.join(', ');
-      toast.warning('Duplicate Item Found', `"${toSave}" pehle se group(s): [${groupListStr}] me maujood hai!`);
+      toast.warning('Duplicate Item Blocked', `"${toSave}" pehle se group(s): [${groupListStr}] me maujood hai!`);
+
+      // Clear the duplicate value so it is never persisted in SQLite
+      handleItemChange(id, '');
+      setEditingItemId(id);
 
       // Trigger modal alert so the user immediately knows where the duplicate exists
       setDuplicateWarning({
@@ -296,16 +298,17 @@ export const SkipItemNameTab: React.FC<SkipItemNameTabProps> = ({
         existingGroups: groupNames,
         onKeep: () => {
           setDuplicateWarning(null);
-          setEditingItemId(null);
+          setEditingItemId(id);
         },
         onCancel: () => {
-          // Revert or reopen editing
           setDuplicateWarning(null);
           setEditingItemId(id);
         }
       });
+      return '';
     }
 
+    handleItemChange(id, toSave);
     return toSave;
   };
 
@@ -388,16 +391,40 @@ export const SkipItemNameTab: React.FC<SkipItemNameTabProps> = ({
     const text = e.clipboardData.getData('text');
     if (!text || (!text.includes('\n') && !text.includes('\t'))) return;
     e.preventDefault();
-    macAudio.playSuccess();
     const curSub = subGroups.find(s => s.id === selectedMainGroupId);
-    const newItems: SkipItemSeed[] = text.trim().split(/\r?\n/).map(l => l.trim()).filter(l => l).map((line, idx) => ({
-      id: 'si-' + (Date.now() + idx),
-      subGroupId: selectedMainGroupId,
-      mainGroup:  curSub?.mainGroup || '',
-      groupName:  curSub?.groupName || '',
-      itemPrefix: line.split('\t')[0].trim()
-    }));
-    if (newItems.length > 0) saveSkipItems([...newItems, ...skipItems]);
+    const existingSet = new Set(skipItems.map(si => (si.itemPrefix || '').trim().toLowerCase()).filter(Boolean));
+    const skippedDuplicates: string[] = [];
+    const newItems: SkipItemSeed[] = [];
+
+    text.trim().split(/\r?\n/).map(l => l.trim()).filter(Boolean).forEach((line, idx) => {
+      const prefix = line.split('\t')[0].trim();
+      const key = prefix.toLowerCase();
+      if (!prefix) return;
+      if (existingSet.has(key)) {
+        skippedDuplicates.push(prefix);
+        return;
+      }
+      existingSet.add(key);
+      newItems.push({
+        id: 'si-' + (Date.now() + idx),
+        subGroupId: selectedMainGroupId,
+        mainGroup: curSub?.mainGroup || '',
+        groupName: curSub?.groupName || '',
+        itemPrefix: prefix
+      });
+    });
+
+    if (newItems.length > 0) {
+      macAudio.playSuccess();
+      saveSkipItems([...newItems, ...skipItems]);
+    }
+    if (skippedDuplicates.length > 0) {
+      macAudio.playPop();
+      toast.warning(
+        'Duplicate Items Blocked',
+        `${skippedDuplicates.length} duplicate item(s) skip kiye gaye: ${skippedDuplicates.slice(0, 5).join(', ')}${skippedDuplicates.length > 5 ? '...' : ''}`
+      );
+    }
   };
 
   useEffect(() => {
@@ -1825,7 +1852,7 @@ export const SkipItemNameTab: React.FC<SkipItemNameTabProps> = ({
             </div>
 
             <p style={{ margin: 0, fontSize: '12px', color: '#d4d4d8', lineHeight: 1.4 }}>
-              Kya aap is item ko <span style={{ color: '#f87171', fontWeight: 600 }}>Duplicate</span> ke taur par save rakhna chahte hain ya wapas edit karna chahte hain?
+              Skip Item list me <span style={{ color: '#f87171', fontWeight: 600 }}>Duplicate</span> item allow nahi hai. Kripya koi doosra naam dalein ya wapas edit karein.
             </p>
 
             {/* Action Buttons */}
@@ -1852,32 +1879,6 @@ export const SkipItemNameTab: React.FC<SkipItemNameTabProps> = ({
                 autoFocus
               >
                 <span>✏️ Wapas Edit Karein (Esc)</span>
-              </button>
-              <button
-                type="button"
-                onClick={duplicateWarning.onKeep}
-                style={{
-                  height: '36px',
-                  padding: '0 14px',
-                  borderRadius: '8px',
-                  background: 'transparent',
-                  border: '1px solid #3f3f46',
-                  color: '#a1a1aa',
-                  fontWeight: 600,
-                  fontSize: '11.5px',
-                  cursor: 'pointer',
-                  transition: 'all 0.15s ease'
-                }}
-                onMouseEnter={e => {
-                  (e.currentTarget as HTMLButtonElement).style.borderColor = '#ef4444';
-                  (e.currentTarget as HTMLButtonElement).style.color = '#ef4444';
-                }}
-                onMouseLeave={e => {
-                  (e.currentTarget as HTMLButtonElement).style.borderColor = '#3f3f46';
-                  (e.currentTarget as HTMLButtonElement).style.color = '#a1a1aa';
-                }}
-              >
-                Phir Bhi Rakhein (Enter)
               </button>
             </div>
           </div>

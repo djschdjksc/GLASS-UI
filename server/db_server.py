@@ -4,8 +4,8 @@ USB-portable: billapp.db stored alongside this file
 Speed: WAL mode, in-memory cache for reads
 Port: 5006
 """
-import sys, os, json, sqlite3, time, re
-from http.server import HTTPServer, BaseHTTPRequestHandler
+import sys, os, json, sqlite3, time, re, urllib.request, subprocess
+from http.server import ThreadingHTTPServer, HTTPServer, BaseHTTPRequestHandler
 from threading import Lock
 
 # ─── DB Path (same folder as this script = USB portable) ──────────────────────
@@ -1333,11 +1333,45 @@ class DBHandler(BaseHTTPRequestHandler):
 
 
 # ─── Start ────────────────────────────────────────────────────────────────────
+def _is_db_healthy(port=5006):
+    try:
+        req = urllib.request.Request(f'http://127.0.0.1:{port}/api/db/status')
+        with urllib.request.urlopen(req, timeout=1.5) as resp:
+            return resp.status == 200
+    except Exception:
+        return False
+
+def _free_db_port_if_hung(port=5006):
+    try:
+        out = subprocess.check_output(
+            f'netstat -ano | findstr :{port}',
+            shell=True,
+            text=True,
+            stderr=subprocess.DEVNULL
+        )
+        my_pid = os.getpid()
+        for line in out.splitlines():
+            parts = line.strip().split()
+            if len(parts) >= 5 and f':{port}' in parts[1]:
+                pid = int(parts[-1])
+                if pid > 0 and pid != my_pid:
+                    subprocess.run(f'taskkill /F /PID {pid}', shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception:
+        pass
+
 if __name__ == '__main__':
-    init_db()
     port = 5006
-    server = HTTPServer(('127.0.0.1', port), DBHandler)
-    print(f"[DB Server] Running on http://127.0.0.1:{port}")
-    print(f"[DB Server] Database: {DB_PATH}")
-    print(f"[DB Server] Ready for connections...")
+    if _is_db_healthy(port):
+        print(f"[DB Server] Already active and healthy on port {port}", flush=True)
+        sys.exit(0)
+    _free_db_port_if_hung(port)
+    init_db()
+    DBHandler.timeout = 20
+    ThreadingHTTPServer.allow_reuse_address = True
+    ThreadingHTTPServer.daemon_threads = True
+    server = ThreadingHTTPServer(('0.0.0.0', port), DBHandler)
+    print(f"[DB Server] Running on http://0.0.0.0:{port}", flush=True)
+    print(f"[DB Server] Database: {DB_PATH}", flush=True)
+    print(f"[DB Server] Ready for connections...", flush=True)
     server.serve_forever()
+

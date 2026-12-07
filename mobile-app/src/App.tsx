@@ -18,7 +18,8 @@ import {
   ChevronRight,
   Trash2,
   Share2,
-  ArrowUpDown
+  ArrowUpDown,
+  FileText
 } from 'lucide-react';
 import { supabase, type MobileBill, type MobileUser } from './lib/supabase';
 import {
@@ -37,12 +38,36 @@ import {
 
 const STOCK_PAGE_SIZE = 30;
 const ORDER_PAGE_SIZE = 25;
+const VOUCHER_PAGE_SIZE = 25;
 
 const AUTH_STORAGE_KEY = 'glass_mobile_auth_v2';
 
-type TabKey = 'stock' | 'orders' | 'profile';
+type TabKey = 'stock' | 'orders' | 'vouchers' | 'profile';
 type StockFilter = 'ALL' | 'FREE' | 'ORDERED' | 'ALERT';
 type StockSort = 'NAME' | 'ORDER' | 'BAL';
+type VoucherTypeFilter = 'ALL' | 'SALE' | 'PURCHASE' | 'SALE_RETURN' | 'ORDER';
+
+function classifyVoucherType(docType?: string): Exclude<VoucherTypeFilter, 'ALL'> {
+  const doc = (docType || 'SALE BILL').toUpperCase();
+  if (doc.includes('RETURN')) return 'SALE_RETURN';
+  if (doc.includes('PURCHASE')) return 'PURCHASE';
+  if (doc.includes('ORDER')) return 'ORDER';
+  return 'SALE';
+}
+
+function getVoucherMeta(kind: Exclude<VoucherTypeFilter, 'ALL'>) {
+  switch (kind) {
+    case 'PURCHASE':
+      return { label: 'PURCHASE', color: '#7dd3fc', bg: 'rgba(14, 165, 233, 0.16)', border: 'rgba(125, 211, 252, 0.4)' };
+    case 'SALE_RETURN':
+      return { label: 'SALE RETURN', color: '#fda4af', bg: 'rgba(244, 63, 94, 0.16)', border: 'rgba(253, 164, 175, 0.4)' };
+    case 'ORDER':
+      return { label: 'ORDER', color: '#fbbf24', bg: 'rgba(245, 158, 11, 0.18)', border: 'rgba(251, 191, 36, 0.45)' };
+    case 'SALE':
+    default:
+      return { label: 'SALE', color: '#6ee7b7', bg: 'rgba(16, 185, 129, 0.16)', border: 'rgba(110, 231, 183, 0.4)' };
+  }
+}
 
 interface StockSummaryRow {
   itemName: string;
@@ -137,6 +162,14 @@ export default function App() {
   const [showItemSuggest, setShowItemSuggest] = useState(false);
   const [savingOrder, setSavingOrder] = useState(false);
   const [numKeyboardMode, setNumKeyboardMode] = useState(true);
+
+  // Vouchers (read-only) filters & pagination
+  const [voucherSearch, setVoucherSearch] = useState('');
+  const deferredVoucherSearch = useDeferredValue(voucherSearch);
+  const [voucherTypeFilter, setVoucherTypeFilter] = useState<VoucherTypeFilter>('ALL');
+  const [voucherTodayOnly, setVoucherTodayOnly] = useState(false);
+  const [voucherPage, setVoucherPage] = useState(1);
+  const [expandedVoucherId, setExpandedVoucherId] = useState<string | null>(null);
 
   const focusScroll = (el: HTMLElement | null) => {
     if (!el) return;
@@ -563,6 +596,42 @@ export default function App() {
     return orderBills.slice(start, start + ORDER_PAGE_SIZE);
   }, [orderBills, orderPage]);
 
+  const voucherCounts = useMemo(() => {
+    const counts = { ALL: bills.length, SALE: 0, PURCHASE: 0, SALE_RETURN: 0, ORDER: 0 };
+    for (const b of bills) {
+      counts[classifyVoucherType(b.doc_type)] += 1;
+    }
+    return counts;
+  }, [bills]);
+
+  const filteredVouchers = useMemo(() => {
+    const q = deferredVoucherSearch.trim().toLowerCase();
+    const todayStr = new Date().toISOString().split('T')[0];
+
+    return bills
+      .filter((b) => voucherTypeFilter === 'ALL' || classifyVoucherType(b.doc_type) === voucherTypeFilter)
+      .filter((b) => !voucherTodayOnly || b.date === todayStr)
+      .filter((b) => {
+        if (!q) return true;
+        const inParty = (b.party || '').toLowerCase().includes(q);
+        const inTok = String(b.token || '').toLowerCase().includes(q);
+        const inVeh = String(b.vehicle || '').toLowerCase().includes(q);
+        const inDoc = String(b.doc_type || '').toLowerCase().includes(q);
+        const inItems = (b.raw_items || []).some((it) => (it.name || '').toLowerCase().includes(q));
+        return inParty || inTok || inVeh || inDoc || inItems;
+      });
+  }, [bills, deferredVoucherSearch, voucherTypeFilter, voucherTodayOnly]);
+
+  useEffect(() => {
+    setVoucherPage(1);
+  }, [deferredVoucherSearch, voucherTypeFilter, voucherTodayOnly]);
+
+  const voucherTotalPages = Math.max(1, Math.ceil(filteredVouchers.length / VOUCHER_PAGE_SIZE));
+  const voucherSlice = useMemo(() => {
+    const start = (voucherPage - 1) * VOUCHER_PAGE_SIZE;
+    return filteredVouchers.slice(start, start + VOUCHER_PAGE_SIZE);
+  }, [filteredVouchers, voucherPage]);
+
   // Sorted shortcuts by length descending for longest-prefix & compound matching (e.g. "2161" -> "C.M 161")
   const sortedShortcuts = useMemo(() => {
     return conversions
@@ -718,18 +787,21 @@ export default function App() {
     }
   };
 
-  const handleShareOrder = async (ord: MobileBill) => {
-    const lines = (ord.raw_items || []).map((it) => `• ${it.name}: ${it.qty}`).join('\n');
-    const text = `*ORDER #${ord.token}*\nParty: ${ord.party}\nDate: ${ord.date}\n${lines}`;
+  const handleShareBill = async (bill: MobileBill, labelOverride?: string) => {
+    const label = labelOverride || getVoucherMeta(classifyVoucherType(bill.doc_type)).label;
+    const lines = (bill.raw_items || []).map((it) => `• ${it.name}: ${it.qty}`).join('\n');
+    const text = `*${label} #${bill.token}*\nParty: ${bill.party}\nDate: ${bill.date}${bill.vehicle ? `\nVehicle: ${bill.vehicle}` : ''}\n${lines}`;
     try {
       if (navigator.share) {
-        await navigator.share({ title: `Order #${ord.token}`, text });
+        await navigator.share({ title: `${label} #${bill.token}`, text });
       } else {
         await navigator.clipboard.writeText(text);
-        showToast('Order details copied!');
+        showToast(`${label} details copied!`);
       }
     } catch {}
   };
+
+  const handleShareOrder = (ord: MobileBill) => handleShareBill(ord, 'ORDER');
 
   // =========================================================================
   // LOGIN PAGE
@@ -829,7 +901,13 @@ export default function App() {
       >
         <div>
           <div style={{ fontSize: '16px', fontWeight: 800, letterSpacing: '-0.01em' }}>
-            {activeTab === 'orders' ? 'Live Orders' : activeTab === 'stock' ? 'Stock Balance' : 'Account'}
+            {activeTab === 'orders'
+              ? 'Live Orders'
+              : activeTab === 'vouchers'
+                ? 'Vouchers'
+                : activeTab === 'stock'
+                  ? 'Stock Balance'
+                  : 'Account'}
           </div>
           <div style={{ fontSize: '11px', color: 'var(--muted)', display: 'flex', alignItems: 'center', gap: '6px' }}>
             <Wifi size={11} color="#6ee7b7" />
@@ -1230,7 +1308,238 @@ export default function App() {
           </>
         )}
 
-        {/* ================= TAB 3: PROFILE ================= */}
+        {/* ================= TAB 3: VOUCHERS (READ-ONLY) ================= */}
+        {activeTab === 'vouchers' && (
+          <>
+            <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+              <div style={{ position: 'relative', flex: 1 }}>
+                <Search size={15} color="#94a3b8" style={{ position: 'absolute', left: '12px', top: '12px' }} />
+                <input
+                  className="glass-input"
+                  placeholder="Party, token, vehicle ya item search karein..."
+                  value={voucherSearch}
+                  onChange={(e) => setVoucherSearch(e.target.value)}
+                  style={{ paddingLeft: '36px', paddingRight: voucherSearch ? '34px' : '12px' }}
+                />
+                {voucherSearch && (
+                  <button
+                    type="button"
+                    onClick={() => setVoucherSearch('')}
+                    style={{ position: 'absolute', right: '8px', top: '9px', background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', padding: '4px' }}
+                  >
+                    <X size={15} />
+                  </button>
+                )}
+              </div>
+              <div
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  padding: '9px 11px',
+                  borderRadius: '12px',
+                  background: 'rgba(148, 163, 184, 0.12)',
+                  border: '1px solid rgba(148, 163, 184, 0.25)',
+                  color: '#cbd5e1',
+                  fontSize: '11px',
+                  fontWeight: 700,
+                  whiteSpace: 'nowrap'
+                }}
+              >
+                <Lock size={12} />
+                <span>View Only</span>
+              </div>
+            </div>
+
+            {/* Voucher Type Filter Pills */}
+            <div className="no-scrollbar" style={{ display: 'flex', gap: '7px', overflowX: 'auto', paddingBottom: '2px' }}>
+              {(
+                [
+                  { key: 'ALL', label: `All (${voucherCounts.ALL})` },
+                  { key: 'SALE', label: `Sale (${voucherCounts.SALE})` },
+                  { key: 'PURCHASE', label: `Purchase (${voucherCounts.PURCHASE})` },
+                  { key: 'SALE_RETURN', label: `Sale Return (${voucherCounts.SALE_RETURN})` },
+                  { key: 'ORDER', label: `Order (${voucherCounts.ORDER})` }
+                ] as { key: VoucherTypeFilter; label: string }[]
+              ).map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  className={`pill-btn ${voucherTypeFilter === tab.key ? 'active' : ''}`}
+                  onClick={() => setVoucherTypeFilter(tab.key)}
+                >
+                  {tab.label}
+                </button>
+              ))}
+              <button
+                type="button"
+                className={`pill-btn ${voucherTodayOnly ? 'active' : ''}`}
+                onClick={() => setVoucherTodayOnly((v) => !v)}
+              >
+                Today
+              </button>
+            </div>
+
+            {loading ? (
+              <div className="glass-card" style={{ padding: '28px', textAlign: 'center', color: 'var(--muted)', fontSize: '13px' }}>
+                Cloud se vouchers load ho rahe hain...
+              </div>
+            ) : filteredVouchers.length === 0 ? (
+              <div className="glass-card" style={{ padding: '28px', textAlign: 'center', color: 'var(--muted)', fontSize: '13px' }}>
+                Koi voucher nahi mila.
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                {voucherSlice.map((v) => {
+                  const isOpen = expandedVoucherId === v.id;
+                  const kind = classifyVoucherType(v.doc_type);
+                  const meta = getVoucherMeta(kind);
+                  const dynCols = Array.isArray(v.dynamic_cols)
+                    ? v.dynamic_cols.filter((c: any) => c && !c.__meta && c.field)
+                    : [];
+                  const totalQty = (v.raw_items || []).reduce((acc, it) => {
+                    let rowQty = Number(it.qty) || 0;
+                    for (const col of dynCols) {
+                      rowQty += Number(it[col.field]) || 0;
+                    }
+                    return acc + rowQty;
+                  }, 0);
+
+                  return (
+                    <div
+                      key={v.id}
+                      className="glass-card"
+                      style={{ padding: '13px 14px', borderLeft: `3px solid ${meta.color}`, cursor: 'pointer' }}
+                      onClick={() => setExpandedVoucherId(isOpen ? null : v.id)}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
+                        <div style={{ minWidth: 0, flex: 1 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                            <span
+                              style={{
+                                background: meta.bg,
+                                color: meta.color,
+                                border: `1px solid ${meta.border}`,
+                                borderRadius: '6px',
+                                padding: '2px 6px',
+                                fontSize: '10px',
+                                fontWeight: 800,
+                                letterSpacing: '0.03em'
+                              }}
+                            >
+                              {meta.label}
+                            </span>
+                            <span style={{ fontSize: '14.5px', fontWeight: 700, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                              {v.party || 'Walk-in'}
+                            </span>
+                          </div>
+                          <div style={{ fontSize: '11.5px', color: 'var(--muted)', marginTop: '4px' }}>
+                            #{v.token} • {v.date}
+                            {v.vehicle ? ` • ${v.vehicle}` : ''}
+                            {v.last_modified_by ? ` • ${v.last_modified_by}` : ''}
+                          </div>
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                          <div style={{ textAlign: 'right' }}>
+                            <div style={{ fontSize: '12px', fontWeight: 800, color: meta.color, fontVariantNumeric: 'tabular-nums' }}>
+                              {totalQty} Qty
+                            </div>
+                            {Number(v.total) > 0 && (
+                              <div style={{ fontSize: '11px', color: '#cbd5e1', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+                                ₹{Number(v.total).toLocaleString('en-IN')}
+                              </div>
+                            )}
+                          </div>
+                          {isOpen ? <ChevronUp size={16} color="#94a3b8" /> : <ChevronDown size={16} color="#94a3b8" />}
+                        </div>
+                      </div>
+
+                      {isOpen && (
+                        <div style={{ marginTop: '10px', paddingTop: '10px', borderTop: '1px solid rgba(255,255,255,0.08)', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 56px 50px 50px', gap: '6px', padding: '4px 6px', borderRadius: '8px', background: 'rgba(255,255,255,0.04)', fontSize: '10px', fontWeight: 700, color: 'var(--muted)', letterSpacing: '0.04em' }}>
+                            <span>ITEM</span>
+                            <span style={{ textAlign: 'right', color: '#6ee7b7' }}>QTY</span>
+                            <span style={{ textAlign: 'right', color: '#7dd3fc' }}>U CAP</span>
+                            <span style={{ textAlign: 'right', color: '#d8b4fe' }}>L CAP</span>
+                          </div>
+
+                          {(v.raw_items || []).map((it, i) => {
+                            const extraCols = dynCols
+                              .map((col: any) => ({ label: col.label || col.field, qty: Number(it[col.field]) || 0 }))
+                              .filter((x: any) => x.qty > 0);
+                            const mainQty = Number(it.qty) || 0;
+                            const rowTotalQty = mainQty + extraCols.reduce((s: number, c: any) => s + c.qty, 0);
+
+                            return (
+                              <div key={i} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)', padding: '4px 6px' }}>
+                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 56px 50px 50px', gap: '6px', fontSize: '12.5px', alignItems: 'center', fontVariantNumeric: 'tabular-nums' }}>
+                                  <span style={{ color: '#e2e8f0', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                    {it.name}
+                                  </span>
+                                  <span style={{ textAlign: 'right', color: meta.color, fontWeight: 700 }}>{rowTotalQty}</span>
+                                  <span style={{ textAlign: 'right', color: '#7dd3fc', fontWeight: 600 }}>{Number(it.uCap) || 0}</span>
+                                  <span style={{ textAlign: 'right', color: '#d8b4fe', fontWeight: 600 }}>{Number(it.lCap) || 0}</span>
+                                </div>
+                                {extraCols.length > 0 && (
+                                  <div style={{ fontSize: '10.5px', color: 'var(--muted)', marginTop: '2px' }}>
+                                    {mainQty > 0 ? `10FT: ${mainQty}` : ''}
+                                    {extraCols.map((c: any) => `${mainQty > 0 ? ' • ' : ''}${c.label}: ${c.qty}`).join('')}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginTop: '6px' }} onClick={(e) => e.stopPropagation()}>
+                            <span style={{ fontSize: '11px', color: 'var(--muted)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                              <Lock size={11} /> Read-only voucher
+                            </span>
+                            <button
+                              type="button"
+                              className="pill-btn"
+                              onClick={() => handleShareBill(v, meta.label)}
+                            >
+                              <Share2 size={13} /> Share
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {filteredVouchers.length > VOUCHER_PAGE_SIZE && (
+              <div className="glass-card" style={{ padding: '8px 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderRadius: '14px' }}>
+                <button
+                  type="button"
+                  className="pill-btn"
+                  disabled={voucherPage <= 1}
+                  onClick={() => { setVoucherPage((p) => Math.max(1, p - 1)); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                  style={{ opacity: voucherPage <= 1 ? 0.45 : 1 }}
+                >
+                  <ChevronLeft size={14} /> Prev
+                </button>
+                <span style={{ fontSize: '12px', color: 'var(--muted)', fontWeight: 600 }}>
+                  Page {voucherPage} / {voucherTotalPages} • {filteredVouchers.length} vouchers
+                </span>
+                <button
+                  type="button"
+                  className="pill-btn"
+                  disabled={voucherPage >= voucherTotalPages}
+                  onClick={() => { setVoucherPage((p) => Math.min(voucherTotalPages, p + 1)); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                  style={{ opacity: voucherPage >= voucherTotalPages ? 0.45 : 1 }}
+                >
+                  Next <ChevronRight size={14} />
+                </button>
+              </div>
+            )}
+          </>
+        )}
+
+        {/* ================= TAB 4: PROFILE ================= */}
         {activeTab === 'profile' && (
           <div className="glass-card" style={{ padding: '18px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -1710,6 +2019,14 @@ export default function App() {
         >
           <ShoppingBag size={19} />
           <span>Orders</span>
+        </button>
+        <button
+          type="button"
+          className={`nav-item ${activeTab === 'vouchers' ? 'active' : ''}`}
+          onClick={() => setActiveTab('vouchers')}
+        >
+          <FileText size={19} />
+          <span>Vouchers</span>
         </button>
         <button
           type="button"

@@ -2,6 +2,10 @@ import sys
 import os
 import json
 import base64
+import threading
+import time
+import urllib.request
+import subprocess
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from PyQt6.QtWidgets import QApplication
 from PyQt6.QtGui import QImage, QPainter, QColor, QPageSize, QPageLayout
@@ -14,15 +18,33 @@ from bill_painter_engine import BillPainter, format_indian_currency, format_disp
 from ledger_painter_engine import LedgerPainter
 
 app = QApplication.instance() or QApplication(sys.argv if sys.argv else [''])
+QT_LOCK = threading.RLock()
+_PRINTER_CACHE = {'default': None, 'available': [], 'ts': 0.0}
+
+def get_cached_printers(force=False):
+    now = time.time()
+    if not force and _PRINTER_CACHE['ts'] > 0 and (now - _PRINTER_CACHE['ts']) < 10.0:
+        return _PRINTER_CACHE['default'], _PRINTER_CACHE['available']
+    with QT_LOCK:
+        try:
+            default_printer = QPrinterInfo.defaultPrinterName()
+            available = [p.printerName() for p in QPrinterInfo.availablePrinters()]
+            _PRINTER_CACHE['default'] = default_printer
+            _PRINTER_CACHE['available'] = available
+            _PRINTER_CACHE['ts'] = now
+        except Exception as pe:
+            print(f'Warning querying printers: {pe}', flush=True)
+    return _PRINTER_CACHE['default'], _PRINTER_CACHE['available']
 
 def render_ledger_qimage(ledger_data, page_num=0):
-    lp = LedgerPainter(ledger_data)
-    img = QImage(lp.W, lp.H, QImage.Format.Format_ARGB32)
-    img.fill(QColor('#FFFFFF'))
-    p = QPainter(img)
-    lp.paint(p, img.rect(), page_num=page_num)
-    p.end()
-    return img, lp
+    with QT_LOCK:
+        lp = LedgerPainter(ledger_data)
+        img = QImage(lp.W, lp.H, QImage.Format.Format_ARGB32)
+        img.fill(QColor('#FFFFFF'))
+        p = QPainter(img)
+        lp.paint(p, img.rect(), page_num=page_num)
+        p.end()
+        return img, lp
 
 
 def get_real_desktop_dir():
@@ -139,45 +161,49 @@ def map_payload_to_bill_data(payload):
     return bill_data
 
 def render_qimage(bill_data, page_num=0):
-    if page_num == -1 or bill_data.get('is_image_mode'):
-        bill_data['is_image_mode'] = True
-    bp = BillPainter(bill_data)
-    target_h = bp.full_h if (page_num == -1 or bill_data.get('is_image_mode')) else bp.H
-    img = QImage(bp.W, target_h, QImage.Format.Format_ARGB32)
-    img.fill(QColor('#FFFFFF'))
-    p = QPainter(img)
-    bp.paint(p, img.rect(), page_num=page_num)
-    p.end()
-    return img, bp
+    with QT_LOCK:
+        if page_num == -1 or bill_data.get('is_image_mode'):
+            bill_data['is_image_mode'] = True
+        bp = BillPainter(bill_data)
+        target_h = bp.full_h if (page_num == -1 or bill_data.get('is_image_mode')) else bp.H
+        img = QImage(bp.W, target_h, QImage.Format.Format_ARGB32)
+        img.fill(QColor('#FFFFFF'))
+        p = QPainter(img)
+        bp.paint(p, img.rect(), page_num=page_num)
+        p.end()
+        return img, bp
 
 class PrintRequestHandler(BaseHTTPRequestHandler):
+    timeout = 25
+
+    def log_message(self, format, *args):
+        pass
+
     def _send_cors_headers(self):
         self.send_header('Access-Control-Allow-Origin', '*')
         self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
         self.send_header('Access-Control-Allow-Headers', 'Content-Type')
 
     def do_OPTIONS(self):
-        self.send_response(200)
-        self._send_cors_headers()
-        self.end_headers()
+        try:
+            self.send_response(200)
+            self._send_cors_headers()
+            self.end_headers()
+        except Exception:
+            pass
 
     def do_GET(self):
         try:
             clean_path = self.path.split('?')[0]
             if clean_path in ('/api/status', '/api/print/status', '/api/printers', '/api/print/printers'):
+                force_refresh = clean_path in ('/api/printers', '/api/print/printers')
+                default_printer, available = get_cached_printers(force=force_refresh)
+                desktop_dir = get_real_desktop_dir()
+                downloads_dir = os.path.join(os.path.expanduser('~'), 'Downloads')
                 self.send_response(200)
                 self._send_cors_headers()
                 self.send_header('Content-Type', 'application/json')
                 self.end_headers()
-                try:
-                    default_printer = QPrinterInfo.defaultPrinterName()
-                    available = [p.printerName() for p in QPrinterInfo.availablePrinters()]
-                except Exception as pe:
-                    print(f'Warning querying printers: {pe}', flush=True)
-                    default_printer = None
-                    available = []
-                desktop_dir = get_real_desktop_dir()
-                downloads_dir = os.path.join(os.path.expanduser('~'), 'Downloads')
                 self.wfile.write(json.dumps({
                     'status': 'ok',
                     'engine': 'PyQt6 BillPainter Native',
@@ -193,22 +219,38 @@ class PrintRequestHandler(BaseHTTPRequestHandler):
             print(f'Error in do_GET: {ex}', flush=True)
 
     def do_POST(self):
+        try:
+            self._handle_post()
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            pass
+        except Exception as ex:
+            try:
+                self.send_response(500)
+                self._send_cors_headers()
+                self.send_header('Content-Type', 'application/json')
+                self.end_headers()
+                self.wfile.write(json.dumps({'success': False, 'error': str(ex)}).encode('utf-8'))
+            except Exception:
+                pass
+
+    def _handle_post(self):
         length = int(self.headers.get('Content-Length', 0))
-        body = self.rfile.read(length).decode('utf-8')
+        body = self.rfile.read(length).decode('utf-8') if length > 0 else ''
         try:
             payload = json.loads(body) if body else {}
-        except Exception as e:
+        except Exception:
             payload = {}
 
         bill_data = map_payload_to_bill_data(payload)
         page_num = int(payload.get('pageNum', 0))
 
         if self.path == '/api/print/render-image':
-            img, bp = render_qimage(bill_data, page_num=page_num)
-            buf = QBuffer()
-            buf.open(QIODevice.OpenModeFlag.WriteOnly)
-            img.save(buf, 'PNG')
-            b64 = base64.b64encode(buf.data().data()).decode('utf-8')
+            with QT_LOCK:
+                img, bp = render_qimage(bill_data, page_num=page_num)
+                buf = QBuffer()
+                buf.open(QIODevice.OpenModeFlag.WriteOnly)
+                img.save(buf, 'PNG')
+                b64 = base64.b64encode(buf.data().data()).decode('utf-8')
             data_url = f'data:image/png;base64,{b64}'
 
             res = {
@@ -226,8 +268,9 @@ class PrintRequestHandler(BaseHTTPRequestHandler):
             self.wfile.write(json.dumps(res).encode('utf-8'))
 
         elif self.path == '/api/print/copy-to-clipboard':
-            img, _ = render_qimage(bill_data, page_num=-1)
-            QApplication.clipboard().setImage(img)
+            with QT_LOCK:
+                img, _ = render_qimage(bill_data, page_num=-1)
+                QApplication.clipboard().setImage(img)
             self.send_response(200)
             self._send_cors_headers()
             self.send_header('Content-Type', 'application/json')
@@ -236,12 +279,13 @@ class PrintRequestHandler(BaseHTTPRequestHandler):
 
         elif self.path == '/api/print/direct-print':
             try:
-                printer = QPrinter(QPrinter.PrinterMode.HighResolution)
-                target_printer = payload.get('printerName')
-                if target_printer:
-                    printer.setPrinterName(target_printer)
-                printer.setPageOrientation(QPageLayout.Orientation.Portrait)
-                printer.setPageSize(QPageSize(QPageSize.PageSizeId.A4))
+                with QT_LOCK:
+                    printer = QPrinter(QPrinter.PrinterMode.HighResolution)
+                    target_printer = payload.get('printerName')
+                    if target_printer:
+                        printer.setPrinterName(target_printer)
+                    printer.setPageOrientation(QPageLayout.Orientation.Portrait)
+                    printer.setPageSize(QPageSize(QPageSize.PageSizeId.A4))
                 copies = int(payload.get('copies', 1) or 1)
                 if copies > 1:
                     printer.setCopyCount(copies)
@@ -683,12 +727,48 @@ class PrintRequestHandler(BaseHTTPRequestHandler):
             self.end_headers()
 
 
+def _is_server_healthy(port=5005):
+    try:
+        req = urllib.request.Request(f'http://127.0.0.1:{port}/api/status')
+        with urllib.request.urlopen(req, timeout=1.5) as resp:
+            return resp.status == 200
+    except Exception:
+        return False
+
+
+def _free_port_if_hung(port=5005):
+    try:
+        out = subprocess.check_output(
+            f'netstat -ano | findstr :{port}',
+            shell=True,
+            text=True,
+            stderr=subprocess.DEVNULL
+        )
+        my_pid = os.getpid()
+        for line in out.splitlines():
+            parts = line.strip().split()
+            if len(parts) >= 5 and f':{port}' in parts[1]:
+                pid = int(parts[-1])
+                if pid > 0 and pid != my_pid:
+                    subprocess.run(f'taskkill /F /PID {pid}', shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception:
+        pass
+
 
 def run_server(port=5005):
-    ThreadingHTTPServer.allow_reuse_address = False
-    server = ThreadingHTTPServer(('127.0.0.1', port), PrintRequestHandler)
-    print(f'Native PyQt6 Print Service started on http://127.0.0.1:{port}', flush=True)
+    if _is_server_healthy(port):
+        print(f'Native PyQt6 Print Service already active and healthy on port {port}.', flush=True)
+        return
+
+    _free_port_if_hung(port)
+    get_cached_printers(force=True)
+
+    ThreadingHTTPServer.allow_reuse_address = True
+    ThreadingHTTPServer.daemon_threads = True
+    server = ThreadingHTTPServer(('0.0.0.0', port), PrintRequestHandler)
+    print(f'Native PyQt6 Print Service started on http://0.0.0.0:{port}', flush=True)
     server.serve_forever()
 
 if __name__ == '__main__':
     run_server(5005)
+

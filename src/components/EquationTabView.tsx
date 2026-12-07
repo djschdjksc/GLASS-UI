@@ -5,7 +5,7 @@ import { useDatabase } from '../context/DatabaseContext';
 import { useSettings } from '../context/SettingsContext';
 import { SQLITE_CONTROL_CONVERSIONS } from '../data/sqliteControlPanel';
 import type { SqliteControlRow } from '../data/sqliteControlPanel';
-import { getConversions } from '../services/db/sqliteDb';
+import { getConversions, PRINT_URL } from '../services/db/sqliteDb';
 import { downloadCSV } from '../utils/exportCsv';
 import { ExcelCsvActions, type CsvColumnDef } from './common/ExcelCsvActions';
 import {
@@ -82,7 +82,7 @@ export interface EquationResultRow {
   partyPaidAmt: number;
 }
 
-const PRINT_API_URL = 'http://localhost:5005';
+const PRINT_API_URL = PRINT_URL;
 
 export const EquationTabView: React.FC = () => {
   const { bills, parties } = useDatabase();

@@ -3,6 +3,7 @@ import { macAudio } from '../utils/macAudio';
 import { useDatabase } from '../context/DatabaseContext';
 import { useSettings } from '../context/SettingsContext';
 import { localDb } from '../services/db/localDb';
+import { PRINT_URL } from '../services/db/sqliteDb';
 import type { BillRecord, PartyRecord, StockItemRecord } from '../services/db/schema';
 import { getStoredBillPrefix, formatBillNumber } from '../utils/billDocTypes';
 import { getAuthConfig, setAuthConfig, type AuthConfig } from '../utils/authSecurity';
@@ -281,7 +282,7 @@ export const SettingsTabView: React.FC<Props> = ({
     setIsPrinterChecking(true);
     setPrinterEngineStatus('checking');
     try {
-      const resp = await fetch('http://127.0.0.1:5005/api/status');
+      const resp = await fetch(`${PRINT_URL}/api/status`);
       const data = await resp.json();
       if (data && data.status === 'ok') {
         setPrinterEngineStatus('online');
@@ -311,7 +312,7 @@ export const SettingsTabView: React.FC<Props> = ({
     macAudio.playClick();
     const target = defaultPrinter || systemDefaultPrinter || 'Default Printer';
     try {
-      const resp = await fetch('http://127.0.0.1:5005/api/print/test-print', {
+      const resp = await fetch(`${PRINT_URL}/api/print/test-print`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ printerName: target })
@@ -551,7 +552,7 @@ export const SettingsTabView: React.FC<Props> = ({
   const handleSendRawPrint = async (commands: string) => {
     setIsSendingRawPrint(true);
     try {
-      const resp = await fetch('http://127.0.0.1:5005/api/print/raw-thermal', {
+      const resp = await fetch(`${PRINT_URL}/api/print/raw-thermal`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ commands })

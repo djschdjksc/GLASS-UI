@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { createPortal } from 'react-dom';
+import { DB_URL, PRINT_URL } from '../services/db/sqliteDb';
 import {
   Search,
   Calendar,
@@ -63,8 +64,8 @@ interface Props {
   onLoadBillToEditor?: (billId: string) => void;
 }
 
-const DB_API_URL = 'http://127.0.0.1:5006';
-const PRINT_API_URL = 'http://127.0.0.1:5005';
+const DB_API_URL = DB_URL;
+const PRINT_API_URL = PRINT_URL;
 
 export const LedgerTabView: React.FC<Props> = ({ onBackToBill, onLoadBillToEditor }) => {
   const { parties: contextParties, bills: contextBills } = useDatabase();

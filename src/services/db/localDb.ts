@@ -1,5 +1,6 @@
 import { SQLITE_BILLS, SQLITE_PARTIES } from '../../data/sqliteData';
 import type { BillRecord, PartyRecord, StockItemRecord, LedgerEntryRecord, SyncQueueItem } from './schema';
+import { DB_URL } from './sqliteDb';
 
 const DB_NAME = 'ModernAccountingDB';
 const DB_VERSION = 1;
@@ -238,8 +239,8 @@ class LocalDatabase {
   public async syncFromBackend(): Promise<void> {
     try {
       const [billsRes, partiesRes] = await Promise.all([
-        fetch('http://127.0.0.1:5006/api/db/bills').then(r => r.ok ? r.json() : null).catch(() => null),
-        fetch('http://127.0.0.1:5006/api/db/parties').then(r => r.ok ? r.json() : null).catch(() => null)
+        fetch(`${DB_URL}/api/db/bills`).then(r => r.ok ? r.json() : null).catch(() => null),
+        fetch(`${DB_URL}/api/db/parties`).then(r => r.ok ? r.json() : null).catch(() => null)
       ]);
 
       if (Array.isArray(billsRes) && billsRes.length > 0) {
@@ -594,7 +595,7 @@ class LocalDatabase {
     }
 
     // Direct background SQLite persistence to billapp.db (USB drive)
-    fetch('http://127.0.0.1:5006/api/db/bills', {
+    fetch(`${DB_URL}/api/db/bills`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(bill)
@@ -630,7 +631,7 @@ class LocalDatabase {
     } catch {}
 
     // Direct background SQLite deletion from billapp.db
-    fetch(`http://127.0.0.1:5006/api/db/bills/${id}`, { method: 'DELETE' }).catch(() => {});
+    fetch(`${DB_URL}/api/db/bills/${id}`, { method: 'DELETE' }).catch(() => {});
 
     this.notify('bills', this.getBills());
 
@@ -678,13 +679,13 @@ class LocalDatabase {
       } catch {}
 
       // Bulk POST to SQLite server
-      fetch('http://127.0.0.1:5006/api/db/bills/bulk-prefix', {
+      fetch(`${DB_URL}/api/db/bills/bulk-prefix`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ prefix: formattedPrefix })
       }).catch(() => {
         bills.forEach(b => {
-          fetch('http://127.0.0.1:5006/api/db/bills', {
+          fetch(`${DB_URL}/api/db/bills`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(b)
@@ -724,7 +725,7 @@ class LocalDatabase {
     }
 
     // Direct background SQLite persistence to billapp.db
-    fetch('http://127.0.0.1:5006/api/db/parties', {
+    fetch(`${DB_URL}/api/db/parties`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(party)
@@ -757,7 +758,7 @@ class LocalDatabase {
     } catch {}
 
     // Direct background SQLite deletion from billapp.db
-    fetch(`http://127.0.0.1:5006/api/db/parties/${id}`, { method: 'DELETE' }).catch(() => {});
+    fetch(`${DB_URL}/api/db/parties/${id}`, { method: 'DELETE' }).catch(() => {});
 
     this.notify('parties', this.getParties());
     await this.deleteFromStore('parties', id);

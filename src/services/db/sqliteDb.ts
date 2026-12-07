@@ -4,7 +4,13 @@
  * Falls back gracefully if server not running
  */
 
-const DB_URL = 'http://127.0.0.1:5006';
+const HOST =
+  typeof window !== 'undefined' && window.location.hostname
+    ? window.location.hostname
+    : '127.0.0.1';
+
+export const DB_URL = `http://${HOST}:5006`;
+export const PRINT_URL = `http://${HOST}:5005`;
 
 // ─── Core fetch helpers ───────────────────────────────────────────────────────
 
