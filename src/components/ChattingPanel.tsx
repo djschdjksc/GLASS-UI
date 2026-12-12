@@ -22,8 +22,10 @@ import {
   TrendingUp,
   Package,
   History,
-  IndianRupee
+  IndianRupee,
+  Building
 } from 'lucide-react';
+import { PartySearchInput } from './common/PartySearchInput';
 import { localDb } from '../services/db/localDb';
 import type { BillRecord, PartyRecord } from '../services/db/schema';
 import { macAudio } from '../utils/macAudio';
@@ -1051,28 +1053,33 @@ export const ChattingPanel: React.FC<ChattingPanelProps> = ({
                     Change
                   </button>
                   {showPartySearch && (
-                    <div style={{ position: 'absolute', top: '100%', left: '20px', marginTop: '4px', background: '#1e293b', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', width: '200px', zIndex: 10, boxShadow: '0 10px 25px rgba(0,0,0,0.5)' }}>
-                      <div style={{ padding: '8px', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
-                        <input
-                          autoFocus
-                          type="text"
-                          placeholder="Search party..."
-                          value={partySearchText}
-                          onChange={(e) => setPartySearchText(e.target.value)}
-                          style={{ width: '100%', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', padding: '4px 8px', borderRadius: '4px', fontSize: '11px', outline: 'none' }}
-                        />
-                      </div>
-                      <div style={{ maxHeight: '150px', overflowY: 'auto' }}>
-                        {localDb.getParties().filter(p => p.name.toLowerCase().includes(partySearchText.toLowerCase())).map(p => (
-                          <div
-                            key={p.id}
-                            onClick={() => { setSelectedPartyForQuery(p.name); setShowPartySearch(false); setPartySearchText(''); }}
-                            style={{ padding: '6px 8px', fontSize: '11px', color: '#fff', cursor: 'pointer', borderBottom: '1px solid rgba(255,255,255,0.05)' }}
-                          >
-                            {p.name}
-                          </div>
-                        ))}
-                      </div>
+                    <div
+                      style={{
+                        position: 'absolute',
+                        top: '100%',
+                        left: '20px',
+                        marginTop: '6px',
+                        width: '250px',
+                        zIndex: 100,
+                      }}
+                    >
+                      <PartySearchInput
+                        autoFocus
+                        value={partySearchText}
+                        selectedParty={selectedPartyForQuery}
+                        parties={localDb.getParties().map((p) => ({
+                          name: p.name,
+                          subtitle: p.district || p.station || undefined,
+                        }))}
+                        placeholder="Search party name..."
+                        height="32px"
+                        onChange={(val) => setPartySearchText(val)}
+                        onSelect={(partyName) => {
+                          setSelectedPartyForQuery(partyName);
+                          setShowPartySearch(false);
+                          setPartySearchText('');
+                        }}
+                      />
                     </div>
                   )}
                 </div>
@@ -1574,29 +1581,88 @@ export const ChattingPanel: React.FC<ChattingPanelProps> = ({
                 <div style={{ height: '1px', background: 'rgba(255,255,255,0.1)', margin: '4px 0' }} />
                 
                 <div style={{ padding: '0 4px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px', padding: '4px', background: 'rgba(0,0,0,0.2)', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.05)' }}>
-                    <Search size={11} color="rgba(255,255,255,0.5)" />
+                  <div style={{ position: 'relative', display: 'flex', alignItems: 'center', marginBottom: '6px' }}>
+                    <Building size={13} style={{ position: 'absolute', left: '9px', color: '#71717a', pointerEvents: 'none' }} />
                     <input
                       type="text"
-                      placeholder="Select Party Context..."
+                      placeholder="Search party name..."
                       value={partySearchText}
                       onChange={(e) => setPartySearchText(e.target.value)}
-                      style={{ background: 'transparent', border: 'none', color: '#fff', fontSize: '11px', outline: 'none', width: '100%' }}
+                      style={{
+                        width: '100%',
+                        height: '30px',
+                        background: '#09090b',
+                        border: '1px solid #27272a',
+                        borderRadius: '6px',
+                        paddingLeft: '28px',
+                        paddingRight: partySearchText ? '24px' : '8px',
+                        color: '#f4f4f5',
+                        fontSize: '11.5px',
+                        fontWeight: 500,
+                        outline: 'none',
+                        boxSizing: 'border-box',
+                      }}
+                      onFocus={(e) => {
+                        e.currentTarget.style.borderColor = '#38bdf8';
+                        e.currentTarget.style.boxShadow = '0 0 0 2px rgba(56, 189, 248, 0.25)';
+                      }}
+                      onBlur={(e) => {
+                        e.currentTarget.style.borderColor = '#27272a';
+                        e.currentTarget.style.boxShadow = 'none';
+                      }}
                     />
-                  </div>
-                  <div style={{ maxHeight: '120px', overflowY: 'auto' }}>
-                    {localDb.getParties().filter(p => p.name.toLowerCase().includes(partySearchText.toLowerCase())).map(p => (
-                      <div
-                        key={p.id}
-                        onClick={() => { setSelectedPartyForQuery(p.name); setShowAttachMenu(false); }}
-                        style={{ padding: '6px 8px', fontSize: '10.5px', color: '#fff', cursor: 'pointer', borderRadius: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}
-                        onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)')}
-                        onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                    {partySearchText && (
+                      <button
+                        type="button"
+                        onClick={() => setPartySearchText('')}
+                        style={{
+                          position: 'absolute',
+                          right: '6px',
+                          background: 'transparent',
+                          border: 'none',
+                          color: '#71717a',
+                          cursor: 'pointer',
+                          padding: '2px',
+                          display: 'flex',
+                          alignItems: 'center',
+                        }}
                       >
-                        <Users size={11} color="#ff9f0a" />
-                        {p.name}
-                      </div>
-                    ))}
+                        <X size={11} />
+                      </button>
+                    )}
+                  </div>
+                  <div style={{ maxHeight: '140px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                    {localDb.getParties().filter(p => p.name.toLowerCase().includes(partySearchText.toLowerCase())).slice(0, 50).map(p => {
+                      const isSelected = selectedPartyForQuery.toLowerCase() === p.name.toLowerCase();
+                      return (
+                        <div
+                          key={p.id}
+                          onClick={() => { setSelectedPartyForQuery(p.name); setShowAttachMenu(false); setPartySearchText(''); }}
+                          style={{
+                            padding: '6px 9px',
+                            fontSize: '11.5px',
+                            color: isSelected ? '#7dd3fc' : '#ffffff',
+                            background: isSelected ? 'rgba(56, 189, 248, 0.2)' : 'transparent',
+                            fontWeight: isSelected ? 600 : 500,
+                            cursor: 'pointer',
+                            borderRadius: '8px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: '6px',
+                          }}
+                          onMouseEnter={(e) => {
+                            if (!isSelected) e.currentTarget.style.background = 'rgba(255, 255, 255, 0.16)';
+                          }}
+                          onMouseLeave={(e) => {
+                            if (!isSelected) e.currentTarget.style.background = 'transparent';
+                          }}
+                        >
+                          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</span>
+                          {isSelected && <Check size={12} style={{ color: '#7dd3fc', flexShrink: 0 }} />}
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               </div>

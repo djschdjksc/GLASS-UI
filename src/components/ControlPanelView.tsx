@@ -207,11 +207,11 @@ export const ControlPanelView: React.FC = () => {
     }
   };
 
-  // Table state directly from SQLite Database (NO Cache)
+  // Table state directly from SQLite Database (with bundled seed fallback when DB server is offline)
   const [groups, setGroups] = useState<GroupRule[]>(DEFAULT_GROUPS);
-  const [skipItemsList, setSkipItemsList] = useState<any[]>([]);
-  const [billItemsList, setBillItemsList] = useState<any[]>([]);
-  const [conversionsList, setConversionsList] = useState<any[]>([]);
+  const [skipItemsList, setSkipItemsList] = useState<any[]>(SQLITE_SKIP_ITEMS);
+  const [billItemsList, setBillItemsList] = useState<any[]>(PREFILLED_BILL_MAPS);
+  const [conversionsList, setConversionsList] = useState<any[]>(SQLITE_CONTROL_CONVERSIONS);
 
   // Fetch true database state on mount and keep synced from SQLite backend (Port 5006)
   useEffect(() => {
@@ -226,15 +226,15 @@ export const ControlPanelView: React.FC = () => {
       }).catch(console.warn);
 
       getSkipItems().then(items => {
-        if (isMounted && Array.isArray(items)) setSkipItemsList(items);
+        if (isMounted && Array.isArray(items) && items.length > 0) setSkipItemsList(items);
       }).catch(console.warn);
 
       getBillItemNames().then(items => {
-        if (isMounted && Array.isArray(items)) setBillItemsList(items);
+        if (isMounted && Array.isArray(items) && items.length > 0) setBillItemsList(items);
       }).catch(console.warn);
 
       getConversions().then(items => {
-        if (isMounted && Array.isArray(items)) setConversionsList(items);
+        if (isMounted && Array.isArray(items) && items.length > 0) setConversionsList(items);
       }).catch(console.warn);
     };
 

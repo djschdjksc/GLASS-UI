@@ -8,6 +8,7 @@ import type { SqliteControlRow } from '../data/sqliteControlPanel';
 import { getConversions, PRINT_URL } from '../services/db/sqliteDb';
 import { downloadCSV } from '../utils/exportCsv';
 import { ExcelCsvActions, type CsvColumnDef } from './common/ExcelCsvActions';
+import { PartySearchInput } from './common/PartySearchInput';
 import {
   Button,
   Input,
@@ -169,12 +170,6 @@ export const EquationTabView: React.FC = () => {
     { id: 'c1', name: 'Primary Party', paidAmount: '' }
   ]);
 
-  // Active party suggestions (Portal Floating Popover outside scrolling table)
-  const [partyDropdownOpenFor, setPartyDropdownOpenFor] = useState<string | null>(null);
-  const [partyFilterText, setPartyFilterText] = useState<string>('');
-  const [dropdownPos, setDropdownPos] = useState<{ top: number; left: number; width: number } | null>(null);
-  const [focusedSuggestionIndex, setFocusedSuggestionIndex] = useState<number>(-1);
-
   // Bill search suggestions (Left Panel)
   const [billDropdownOpen, setBillDropdownOpen] = useState<boolean>(false);
   const [billDropdownPos, setBillDropdownPos] = useState<{ top: number; left: number; width: number } | null>(null);
@@ -201,7 +196,6 @@ export const EquationTabView: React.FC = () => {
   const [modalPartyName, setModalPartyName] = useState<string>('');
   const [modalPartyAmount, setModalPartyAmount] = useState<number | ''>('');
   const [modalPartyPercent, setModalPartyPercent] = useState<number | ''>('');
-  const [modalPartySuggestionsOpen, setModalPartySuggestionsOpen] = useState<boolean>(false);
 
   const billInputRef = useRef<HTMLInputElement>(null);
   const tableWrapperRef = useRef<HTMLDivElement>(null);
@@ -223,16 +217,6 @@ export const EquationTabView: React.FC = () => {
     else if (type === 'error') macAudio.playPop();
     else macAudio.playHover();
     setTimeout(() => setStatusMsg(null), 4000);
-  }, []);
-
-  // Helper to update party dropdown coordinates
-  const updateDropdownPos = useCallback((el: HTMLElement) => {
-    const rect = el.getBoundingClientRect();
-    setDropdownPos({
-      top: rect.bottom + 4,
-      left: rect.left,
-      width: Math.max(rect.width, 360)
-    });
   }, []);
 
   // Load Bill Function (Defaults to most recent bill if no query provided)
@@ -504,7 +488,6 @@ export const EquationTabView: React.FC = () => {
     } else {
       setModalPartyPercent('');
     }
-    setModalPartySuggestionsOpen(false);
     setIsAddPartyModalOpen(true);
   };
 
@@ -546,12 +529,9 @@ export const EquationTabView: React.FC = () => {
       const input = document.getElementById(`party-input-${newId}`) as HTMLInputElement | null;
       if (input) {
         input.focus();
-        setPartyDropdownOpenFor(newId);
-        setPartyFilterText('');
-        updateDropdownPos(input);
       }
     }, 60);
-  }, [updateDropdownPos, showNotification]);
+  }, [showNotification]);
 
   const handleRemoveContributor = (id: string) => {
     macAudio.playClick();
@@ -895,56 +875,14 @@ export const EquationTabView: React.FC = () => {
     return list;
   }, [parties, bills]);
 
-  // Filtered party list for suggestions
-  const filteredPartySuggestions = useMemo(() => {
-    const q = partyFilterText.toLowerCase().trim();
-    if (!q) return allPartyNames.slice(0, 40);
-    return allPartyNames
-      .filter(
-        (p) =>
-          p.name.toLowerCase().includes(q) ||
-          (p.station || '').toLowerCase().includes(q) ||
-          (p.district || '').toLowerCase().includes(q)
-      )
-      .slice(0, 40);
-  }, [allPartyNames, partyFilterText]);
-
-  // Sync floating party dropdown position on window scroll or resize
-  useEffect(() => {
-    if (!partyDropdownOpenFor) return;
-    const handleReposition = () => {
-      const inputEl = document.getElementById(`party-input-${partyDropdownOpenFor}`);
-      if (inputEl) {
-        updateDropdownPos(inputEl);
-      } else {
-        setPartyDropdownOpenFor(null);
-      }
-    };
-    window.addEventListener('scroll', handleReposition, true);
-    window.addEventListener('resize', handleReposition);
-    return () => {
-      window.removeEventListener('scroll', handleReposition, true);
-      window.removeEventListener('resize', handleReposition);
-    };
-  }, [partyDropdownOpenFor, updateDropdownPos]);
-
-  // Click outside listener for party suggestions portal
-  useEffect(() => {
-    if (!partyDropdownOpenFor) return;
-    const handleClickOutside = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      if (
-        !target.closest('#equation-party-dropdown') &&
-        !target.closest(`[data-party-input="${partyDropdownOpenFor}"]`)
-      ) {
-        setPartyDropdownOpenFor(null);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [partyDropdownOpenFor]);
+  const equationPartyOptions = useMemo(
+    () =>
+      allPartyNames.map((p) => ({
+        name: p.name,
+        subtitle: p.station || p.district || undefined,
+      })),
+    [allPartyNames]
+  );
 
   // Bill search suggestions list for left panel (sorted most recent first)
   const filteredBillSuggestions = useMemo(() => {
@@ -1015,7 +953,7 @@ export const EquationTabView: React.FC = () => {
         padding: '10px 12px',
         overflow: 'hidden',
         color: '#ffffff',
-        fontFamily: "'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif"
+        fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, "Inter", sans-serif'
       }}
     >
       {/* ─────────────────────────────────────────────────────────────────── */}
@@ -1182,11 +1120,11 @@ export const EquationTabView: React.FC = () => {
           overflow: 'hidden'
         }}
       >
-        {/* ── LEFT PANEL: Bill Selector & Contributors Manager (~340px) ───── */}
+        {/* ── LEFT PANEL: Bill Selector & Contributors Manager (~316px) ───── */}
         <div
           style={{
-            flex: '0 0 340px',
-            width: '340px',
+            flex: '0 0 316px',
+            width: '316px',
             display: 'flex',
             flexDirection: 'column',
             gap: '8px',
@@ -1219,10 +1157,10 @@ export const EquationTabView: React.FC = () => {
               </div>
             </div>
 
-            {/* Bill Search & Load Input */}
+            {/* Bill Search & Load Input (Ledger Style) */}
             <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-              <div style={{ flex: 1, position: 'relative' }}>
-                <Search size={13} style={{ position: 'absolute', left: '8px', top: '7.5px', color: '#71717a' }} />
+              <div style={{ flex: 1, minWidth: 0, position: 'relative', display: 'flex', alignItems: 'center' }}>
+                <Search size={14} style={{ position: 'absolute', left: '10px', color: '#71717a', pointerEvents: 'none', zIndex: 1 }} />
                 <input
                   ref={billInputRef}
                   type="text"
@@ -1233,7 +1171,7 @@ export const EquationTabView: React.FC = () => {
                     setBillDropdownOpen(true);
                     const rect = e.currentTarget.getBoundingClientRect();
                     setBillDropdownPos({
-                      top: rect.bottom + 4,
+                      top: rect.bottom + 6,
                       left: rect.left,
                       width: Math.max(rect.width, 340)
                     });
@@ -1243,7 +1181,7 @@ export const EquationTabView: React.FC = () => {
                     setBillDropdownOpen(true);
                     const rect = e.currentTarget.getBoundingClientRect();
                     setBillDropdownPos({
-                      top: rect.bottom + 4,
+                      top: rect.bottom + 6,
                       left: rect.left,
                       width: Math.max(rect.width, 340)
                     });
@@ -1259,21 +1197,92 @@ export const EquationTabView: React.FC = () => {
                   }}
                   style={{
                     width: '100%',
-                    height: '30px',
-                    background: 'rgba(255, 255, 255, 0.08)',
-                    backdropFilter: 'blur(16px)',
-                    WebkitBackdropFilter: 'blur(16px)',
-                    border: billDropdownOpen ? '1px solid rgba(125, 211, 252, 0.7)' : '1px solid rgba(255, 255, 255, 0.18)',
-                    borderRadius: '9999px',
-                    paddingLeft: '28px',
-                    paddingRight: '10px',
-                    color: '#ffffff',
-                    fontSize: '12px',
-                    boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.22)',
+                    height: '34px',
+                    background: '#09090b',
+                    border: billDropdownOpen ? '1px solid #38bdf8' : '1px solid #27272a',
+                    borderRadius: '6px',
+                    paddingLeft: '32px',
+                    paddingRight: '50px',
+                    color: '#f4f4f5',
+                    fontSize: '13px',
+                    fontWeight: 500,
+                    boxShadow: billDropdownOpen ? '0 0 0 2px rgba(56, 189, 248, 0.25)' : 'none',
                     outline: 'none',
                     boxSizing: 'border-box'
                   }}
                 />
+                <div style={{ position: 'absolute', right: '6px', display: 'flex', alignItems: 'center', gap: '2px' }}>
+                  {billSearchInput && (
+                    <Tooltip title="Clear search" side="bottom">
+                      <button
+                        type="button"
+                        tabIndex={-1}
+                        onClick={() => {
+                          setBillSearchInput('');
+                          setBillDropdownOpen(true);
+                          if (billInputRef.current) {
+                            const rect = billInputRef.current.getBoundingClientRect();
+                            setBillDropdownPos({
+                              top: rect.bottom + 6,
+                              left: rect.left,
+                              width: Math.max(rect.width, 340)
+                            });
+                            billInputRef.current.focus();
+                          }
+                        }}
+                        style={{
+                          background: 'transparent',
+                          border: 'none',
+                          color: '#71717a',
+                          cursor: 'pointer',
+                          padding: '3px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          borderRadius: '4px'
+                        }}
+                      >
+                        <X size={12} />
+                      </button>
+                    </Tooltip>
+                  )}
+                  <Tooltip title="Toggle bill list" side="bottom">
+                    <button
+                      type="button"
+                      tabIndex={-1}
+                      onClick={() => {
+                        const nextOpen = !billDropdownOpen;
+                        setBillDropdownOpen(nextOpen);
+                        if (nextOpen && billInputRef.current) {
+                          const rect = billInputRef.current.getBoundingClientRect();
+                          setBillDropdownPos({
+                            top: rect.bottom + 6,
+                            left: rect.left,
+                            width: Math.max(rect.width, 340)
+                          });
+                          billInputRef.current.focus();
+                        }
+                      }}
+                      style={{
+                        background: 'transparent',
+                        border: 'none',
+                        color: '#71717a',
+                        cursor: 'pointer',
+                        padding: '3px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        borderRadius: '4px'
+                      }}
+                    >
+                      <ChevronDown
+                        size={13}
+                        style={{
+                          transform: billDropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                          transition: 'transform 0.15s ease'
+                        }}
+                      />
+                    </button>
+                  </Tooltip>
+                </div>
               </div>
 
               <Tooltip title="Load Selected Bill (Enter)" side="bottom">
@@ -1304,14 +1313,15 @@ export const EquationTabView: React.FC = () => {
               </Tooltip>
             </div>
 
-            {/* Loaded Bill Summary Strip */}
+            {/* Loaded Bill Summary Strip — Apple Liquid Glass Inset */}
             {loadedBillParty && (
               <div
                 style={{
-                  background: '#18181b',
-                  border: '1px solid #27272a',
-                  borderRadius: '6px',
-                  padding: '7px 9px',
+                  background: 'rgba(255, 255, 255, 0.06)',
+                  border: '1px solid rgba(255, 255, 255, 0.14)',
+                  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.2)',
+                  borderRadius: '14px',
+                  padding: '8px 10px',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '4px',
@@ -1453,11 +1463,11 @@ export const EquationTabView: React.FC = () => {
                       WebkitBackdropFilter: 'blur(16px)',
                       border: '1px solid rgba(255, 255, 255, 0.16)',
                       boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 16px rgba(0, 0, 0, 0.25)',
-                      borderRadius: '16px',
-                      padding: '10px 11px',
+                      borderRadius: '14px',
+                      padding: '9px 10px',
                       display: 'flex',
                       flexDirection: 'column',
-                      gap: '8px',
+                      gap: '7px',
                       transition: 'border-color 0.15s ease'
                     }}
                   >
@@ -1476,71 +1486,67 @@ export const EquationTabView: React.FC = () => {
                       >
                         #{idx + 1}
                       </span>
-                      <div style={{ flex: 1, position: 'relative' }}>
-                        <input
+                      <div style={{ flex: 1, minWidth: 0, position: 'relative' }}>
+                        <PartySearchInput
                           id={`party-input-${c.id}`}
-                          data-party-input={c.id}
-                          type="text"
+                          dataPartyInput={c.id}
                           value={c.name}
+                          selectedParty={c.name}
+                          parties={equationPartyOptions}
                           placeholder="Select or enter party..."
-                          autoComplete="off"
-                          autoCorrect="off"
-                          spellCheck={false}
-                          onFocus={(e) => {
-                            setPartyDropdownOpenFor(c.id);
-                            setPartyFilterText(c.name);
-                            setFocusedSuggestionIndex(-1);
-                            updateDropdownPos(e.currentTarget);
+                          height="30px"
+                          dropdownMinWidth={240}
+                          onChange={(val) => handleUpdateContributor(c.id, 'name', val)}
+                          onSelect={(partyName) => {
+                            macAudio.playClick();
+                            handleUpdateContributor(c.id, 'name', partyName);
                           }}
-                          onChange={(e) => {
-                            handleUpdateContributor(c.id, 'name', e.target.value);
-                            setPartyFilterText(e.target.value);
-                            setFocusedSuggestionIndex(-1);
-                            if (!partyDropdownOpenFor) setPartyDropdownOpenFor(c.id);
-                            updateDropdownPos(e.currentTarget);
+                          onAfterSelect={() => {
+                            const amtInput = document.getElementById(`party-amount-${c.id}`);
+                            if (amtInput) amtInput.focus();
                           }}
-                          onKeyDown={(e) => {
-                            if (e.key === 'ArrowDown') {
-                              e.preventDefault();
-                              if (!partyDropdownOpenFor) {
-                                setPartyDropdownOpenFor(c.id);
-                                setPartyFilterText(c.name);
-                                updateDropdownPos(e.currentTarget);
-                              }
-                              setFocusedSuggestionIndex((prev) => Math.min(prev + 1, filteredPartySuggestions.length - 1));
-                            } else if (e.key === 'ArrowUp') {
-                              e.preventDefault();
-                              setFocusedSuggestionIndex((prev) => Math.max(prev - 1, 0));
-                            } else if (e.key === 'Enter') {
-                              e.preventDefault();
-                              if (partyDropdownOpenFor && filteredPartySuggestions.length > 0 && focusedSuggestionIndex >= 0) {
-                                const chosen = filteredPartySuggestions[focusedSuggestionIndex];
-                                handleUpdateContributor(c.id, 'name', chosen.name);
-                                setPartyDropdownOpenFor(null);
-                              } else if (partyFilterText.trim()) {
-                                handleUpdateContributor(c.id, 'name', partyFilterText.trim());
-                                setPartyDropdownOpenFor(null);
-                              }
-                              const amtInput = document.getElementById(`party-amount-${c.id}`);
-                              if (amtInput) amtInput.focus();
-                            } else if (e.key === 'Escape') {
-                              e.preventDefault();
-                              setPartyDropdownOpenFor(null);
+                          onEnterUnmatched={(entered, closeDropdown) => {
+                            if (entered) {
+                              handleUpdateContributor(c.id, 'name', entered);
                             }
+                            closeDropdown();
+                            const amtInput = document.getElementById(`party-amount-${c.id}`);
+                            if (amtInput) amtInput.focus();
                           }}
-                          style={{
-                            width: '100%',
-                            height: '26px',
-                            background: '#09090b',
-                            border: partyDropdownOpenFor === c.id ? '1px solid #38bdf8' : '1px solid #27272a',
-                            borderRadius: '5px',
-                            padding: '0 8px',
-                            color: '#f4f4f5',
-                            fontSize: '12px',
-                            fontWeight: 600,
-                            outline: 'none',
-                            boxSizing: 'border-box'
-                          }}
+                          renderCreateOption={(query, closeDropdown) => (
+                            <div
+                              onMouseDown={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                macAudio.playClick();
+                                handleUpdateContributor(c.id, 'name', query);
+                                closeDropdown();
+                              }}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                macAudio.playClick();
+                                handleUpdateContributor(c.id, 'name', query);
+                                closeDropdown();
+                              }}
+                              style={{
+                                padding: '8px 11px',
+                                fontSize: '12px',
+                                cursor: 'pointer',
+                                borderRadius: '10px',
+                                background: 'rgba(56, 189, 248, 0.16)',
+                                border: '1px dashed rgba(56, 189, 248, 0.45)',
+                                color: '#7dd3fc',
+                                fontWeight: 600,
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '6px',
+                              }}
+                            >
+                              <Plus size={13} />
+                              <span>Use "{query}" as Party Name</span>
+                            </div>
+                          )}
                         />
                       </div>
 
@@ -1575,9 +1581,9 @@ export const EquationTabView: React.FC = () => {
                     {/* Middle Row: Amount in Bill + % Share */}
                     <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '6px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        <span style={{ color: '#71717a', fontSize: '10.5px', fontWeight: 500 }}>Amount:</span>
+                        <span style={{ color: 'rgba(226, 232, 240, 0.72)', fontSize: '10.5px', fontWeight: 500 }}>Amount:</span>
                         <div style={{ position: 'relative', flex: 1 }}>
-                          <span style={{ position: 'absolute', left: '5px', top: '3.5px', fontSize: '10.5px', color: '#71717a' }}>₹</span>
+                          <span style={{ position: 'absolute', left: '7px', top: '5px', fontSize: '10.5px', color: '#71717a' }}>₹</span>
                           <input
                             id={`party-amount-${c.id}`}
                             type="number"
@@ -1589,21 +1595,29 @@ export const EquationTabView: React.FC = () => {
                             }}
                             style={{
                               width: '100%',
-                              height: '23px',
-                              background: '#09090b',
-                              border: '1px solid #27272a',
-                              borderRadius: '4px',
-                              paddingLeft: '14px',
-                              paddingRight: '4px',
-                              color: isAutoSplit ? '#a1a1aa' : '#34d399',
-                              fontSize: '11px',
+                              height: '26px',
+                              background: 'rgba(9, 9, 11, 0.72)',
+                              border: '1px solid rgba(255, 255, 255, 0.14)',
+                              borderRadius: '8px',
+                              paddingLeft: '16px',
+                              paddingRight: '6px',
+                              color: isAutoSplit ? '#a1a1aa' : '#6ee7b7',
+                              fontSize: '11.5px',
+                              fontVariantNumeric: 'tabular-nums',
                               textAlign: 'right',
                               outline: 'none',
                               fontWeight: 600,
-                              boxSizing: 'border-box'
+                              boxSizing: 'border-box',
+                              transition: 'border-color 0.15s ease, box-shadow 0.15s ease'
                             }}
-                            onFocus={(e) => (e.currentTarget.style.borderColor = '#38bdf8')}
-                            onBlur={(e) => (e.currentTarget.style.borderColor = '#27272a')}
+                            onFocus={(e) => {
+                              e.currentTarget.style.borderColor = '#38bdf8';
+                              e.currentTarget.style.boxShadow = '0 0 0 2px rgba(56, 189, 248, 0.22)';
+                            }}
+                            onBlur={(e) => {
+                              e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.14)';
+                              e.currentTarget.style.boxShadow = 'none';
+                            }}
                           />
                         </div>
                       </div>
@@ -1622,23 +1636,31 @@ export const EquationTabView: React.FC = () => {
                             }}
                             style={{
                               width: '100%',
-                              height: '23px',
-                              background: '#09090b',
-                              border: '1px solid #27272a',
-                              borderRadius: '4px',
-                              paddingLeft: '4px',
-                              paddingRight: '14px',
-                              color: isAutoSplit ? '#38bdf8' : '#c084fc',
-                              fontSize: '11px',
+                              height: '26px',
+                              background: 'rgba(9, 9, 11, 0.72)',
+                              border: '1px solid rgba(255, 255, 255, 0.14)',
+                              borderRadius: '8px',
+                              paddingLeft: '6px',
+                              paddingRight: '16px',
+                              color: isAutoSplit ? '#7dd3fc' : '#d8b4fe',
+                              fontSize: '11.5px',
+                              fontVariantNumeric: 'tabular-nums',
                               textAlign: 'right',
                               outline: 'none',
                               fontWeight: 600,
-                              boxSizing: 'border-box'
+                              boxSizing: 'border-box',
+                              transition: 'border-color 0.15s ease, box-shadow 0.15s ease'
                             }}
-                            onFocus={(e) => (e.currentTarget.style.borderColor = '#c084fc')}
-                            onBlur={(e) => (e.currentTarget.style.borderColor = '#27272a')}
+                            onFocus={(e) => {
+                              e.currentTarget.style.borderColor = '#c084fc';
+                              e.currentTarget.style.boxShadow = '0 0 0 2px rgba(192, 132, 252, 0.22)';
+                            }}
+                            onBlur={(e) => {
+                              e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.14)';
+                              e.currentTarget.style.boxShadow = 'none';
+                            }}
                           />
-                          <span style={{ position: 'absolute', right: '4px', top: '3.5px', fontSize: '10.5px', color: '#71717a' }}>%</span>
+                          <span style={{ position: 'absolute', right: '6px', top: '5px', fontSize: '10.5px', color: '#71717a' }}>%</span>
                         </div>
                       </div>
                     </div>
@@ -1733,10 +1755,11 @@ export const EquationTabView: React.FC = () => {
               </span>
             </div>
 
-            <div style={{ position: 'relative' }}>
-              <Search size={12} style={{ position: 'absolute', left: '10px', top: '8px', color: 'rgba(241, 245, 249, 0.78)', zIndex: 2 }} />
+            <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+              <Search size={12} style={{ position: 'absolute', left: '10px', color: 'rgba(241, 245, 249, 0.78)', zIndex: 2, pointerEvents: 'none' }} />
               <input
                 type="text"
+                placeholder="Filter party or item..."
                 value={tableSearchQuery}
                 onChange={(e) => {
                   setTableSearchQuery(e.target.value);
@@ -1751,13 +1774,43 @@ export const EquationTabView: React.FC = () => {
                   border: '1px solid rgba(255, 255, 255, 0.18)',
                   borderRadius: '9999px',
                   paddingLeft: '28px',
-                  paddingRight: '10px',
+                  paddingRight: tableSearchQuery ? '26px' : '12px',
                   fontSize: '11.5px',
                   color: '#ffffff',
                   boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.22)',
                   outline: 'none'
                 }}
+                onFocus={(e) => {
+                  e.currentTarget.style.borderColor = 'rgba(125, 211, 252, 0.7)';
+                  e.currentTarget.style.boxShadow = '0 0 0 2px rgba(56, 189, 248, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.22)';
+                }}
+                onBlur={(e) => {
+                  e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.18)';
+                  e.currentTarget.style.boxShadow = 'inset 0 1px 0 rgba(255, 255, 255, 0.22)';
+                }}
               />
+              {tableSearchQuery && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTableSearchQuery('');
+                    setCurrentPage(1);
+                  }}
+                  style={{
+                    position: 'absolute',
+                    right: '8px',
+                    background: 'transparent',
+                    border: 'none',
+                    color: 'rgba(241, 245, 249, 0.72)',
+                    cursor: 'pointer',
+                    padding: '2px',
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}
+                >
+                  <X size={11} />
+                </button>
+              )}
             </div>
           </div>
 
@@ -1780,19 +1833,28 @@ export const EquationTabView: React.FC = () => {
             containerStyle={{ flex: 1, minHeight: 0, height: '100%', overflow: 'auto', background: 'transparent' }}
             style={{ width: '100%', borderCollapse: 'collapse', fontSize: '11.5px' }}
           >
-            <TableHeader style={{ position: 'sticky', top: 0, zIndex: 10, background: '#18181b' }}>
-              <TableRow style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.08)' }}>
-                <TableHead style={{ width: '36px', padding: '8px 6px', textAlign: 'center', color: '#94a3b8', fontSize: '10.5px', fontWeight: 600 }}>#</TableHead>
-                <TableHead style={{ width: '170px', padding: '8px 10px', textAlign: 'left', color: '#94a3b8', fontSize: '10.5px', fontWeight: 600 }}>PARTY NAME</TableHead>
-                <TableHead style={{ width: '75px', padding: '8px 8px', textAlign: 'center', color: '#94a3b8', fontSize: '10.5px', fontWeight: 600 }}>% SHARE</TableHead>
-                <TableHead style={{ minWidth: '180px', padding: '8px 10px', textAlign: 'left', color: '#94a3b8', fontSize: '10.5px', fontWeight: 600 }}>ITEM NAME</TableHead>
-                <TableHead style={{ width: '85px', padding: '8px 8px', textAlign: 'right', color: '#94a3b8', fontSize: '10.5px', fontWeight: 600 }}>PCS QTY</TableHead>
-                <TableHead style={{ width: '75px', padding: '8px 8px', textAlign: 'right', color: '#94a3b8', fontSize: '10.5px', fontWeight: 600 }}>BOXES</TableHead>
-                <TableHead style={{ width: '75px', padding: '8px 8px', textAlign: 'center', color: '#94a3b8', fontSize: '10.5px', fontWeight: 600 }}>SQM/MULT</TableHead>
-                <TableHead style={{ width: '110px', padding: '8px 8px', textAlign: 'right', color: '#94a3b8', fontSize: '10.5px', fontWeight: 600 }}>BILL QTY (SHARE)</TableHead>
-                <TableHead style={{ width: '95px', padding: '8px 8px', textAlign: 'right', color: '#94a3b8', fontSize: '10.5px', fontWeight: 600 }}>WEIGHT (KG)</TableHead>
-                <TableHead style={{ width: '95px', padding: '8px 8px', textAlign: 'right', color: '#94a3b8', fontSize: '10.5px', fontWeight: 600 }}>PRICE (₹)</TableHead>
-                <TableHead style={{ width: '130px', padding: '8px 10px', textAlign: 'right', color: '#94a3b8', fontSize: '10.5px', fontWeight: 600 }}>TOTAL (+18% GST)</TableHead>
+            <TableHeader
+              style={{
+                position: 'sticky',
+                top: 0,
+                zIndex: 10,
+                background: 'rgba(15, 23, 42, 0.78)',
+                backdropFilter: 'blur(20px) saturate(180%)',
+                WebkitBackdropFilter: 'blur(20px) saturate(180%)',
+              }}
+            >
+              <TableRow style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.14)' }}>
+                <TableHead style={{ width: '36px', padding: '8px 6px', textAlign: 'center', color: '#cbd5e1', fontSize: '10.5px', fontWeight: 600 }}>#</TableHead>
+                <TableHead style={{ width: '170px', padding: '8px 10px', textAlign: 'left', color: '#cbd5e1', fontSize: '10.5px', fontWeight: 600 }}>PARTY NAME</TableHead>
+                <TableHead style={{ width: '75px', padding: '8px 8px', textAlign: 'center', color: '#cbd5e1', fontSize: '10.5px', fontWeight: 600 }}>% SHARE</TableHead>
+                <TableHead style={{ minWidth: '180px', padding: '8px 10px', textAlign: 'left', color: '#cbd5e1', fontSize: '10.5px', fontWeight: 600 }}>ITEM NAME</TableHead>
+                <TableHead style={{ width: '85px', padding: '8px 8px', textAlign: 'right', color: '#cbd5e1', fontSize: '10.5px', fontWeight: 600 }}>PCS QTY</TableHead>
+                <TableHead style={{ width: '75px', padding: '8px 8px', textAlign: 'right', color: '#cbd5e1', fontSize: '10.5px', fontWeight: 600 }}>BOXES</TableHead>
+                <TableHead style={{ width: '75px', padding: '8px 8px', textAlign: 'center', color: '#cbd5e1', fontSize: '10.5px', fontWeight: 600 }}>SQM/MULT</TableHead>
+                <TableHead style={{ width: '110px', padding: '8px 8px', textAlign: 'right', color: '#cbd5e1', fontSize: '10.5px', fontWeight: 600 }}>BILL QTY (SHARE)</TableHead>
+                <TableHead style={{ width: '95px', padding: '8px 8px', textAlign: 'right', color: '#cbd5e1', fontSize: '10.5px', fontWeight: 600 }}>WEIGHT (KG)</TableHead>
+                <TableHead style={{ width: '95px', padding: '8px 8px', textAlign: 'right', color: '#cbd5e1', fontSize: '10.5px', fontWeight: 600 }}>PRICE (₹)</TableHead>
+                <TableHead style={{ width: '130px', padding: '8px 10px', textAlign: 'right', color: '#cbd5e1', fontSize: '10.5px', fontWeight: 600 }}>TOTAL (+18% GST)</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -1830,7 +1892,7 @@ export const EquationTabView: React.FC = () => {
                         cursor: 'pointer'
                       }}
                     >
-                      <td style={{ textAlign: 'center', color: '#ffffff', fontSize: '11px', fontWeight: 600, fontFamily: "'JetBrains Mono', monospace" }}>{globalIdx}</td>
+                      <td style={{ textAlign: 'center', color: '#ffffff', fontSize: '11px', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{globalIdx}</td>
 
                       {/* Party Name */}
                       <td style={{ padding: '4px 10px', fontWeight: 600, color: '#f4f4f5', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -1842,14 +1904,14 @@ export const EquationTabView: React.FC = () => {
                         <span
                           style={{
                             display: 'inline-block',
-                            padding: '1px 6px',
-                            borderRadius: '4px',
-                            background: 'rgba(192, 132, 252, 0.1)',
-                            border: '1px solid rgba(192, 132, 252, 0.25)',
-                            color: '#c084fc',
+                            padding: '2px 7px',
+                            borderRadius: '9999px',
+                            background: 'rgba(192, 132, 252, 0.14)',
+                            border: '1px solid rgba(192, 132, 252, 0.28)',
+                            color: '#d8b4fe',
                             fontWeight: 700,
                             fontSize: '10.5px',
-                            fontFamily: "'JetBrains Mono', monospace"
+                            fontVariantNumeric: 'tabular-nums'
                           }}
                         >
                           {(r.sharePct * 100).toFixed(1)}%
@@ -1862,27 +1924,27 @@ export const EquationTabView: React.FC = () => {
                       </td>
 
                       {/* PCS Qty */}
-                      <td style={{ padding: '4px 8px', textAlign: 'right', fontWeight: 600, color: '#f4f4f5', fontFamily: "'JetBrains Mono', monospace", fontVariantNumeric: 'tabular-nums' }}>
+                      <td style={{ padding: '4px 8px', textAlign: 'right', fontWeight: 600, color: '#f4f4f5', fontVariantNumeric: 'tabular-nums' }}>
                         {r.pcsQty.toLocaleString('en-IN')}
                       </td>
 
                       {/* Boxes */}
-                      <td style={{ padding: '4px 8px', textAlign: 'right', color: '#38bdf8', fontWeight: 600, fontFamily: "'JetBrains Mono', monospace", fontVariantNumeric: 'tabular-nums' }}>
+                      <td style={{ padding: '4px 8px', textAlign: 'right', color: '#7dd3fc', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
                         {r.boxes.toLocaleString('en-IN')}
                       </td>
 
                       {/* SQM / Mult */}
-                      <td style={{ padding: '4px 8px', textAlign: 'center', color: '#a1a1aa', fontFamily: "'JetBrains Mono', monospace", fontVariantNumeric: 'tabular-nums' }}>
+                      <td style={{ padding: '4px 8px', textAlign: 'center', color: '#a1a1aa', fontVariantNumeric: 'tabular-nums' }}>
                         {r.mult}
                       </td>
 
                       {/* Bill Qty Share */}
-                      <td style={{ padding: '4px 8px', textAlign: 'right', fontWeight: 600, color: '#34d399', fontFamily: "'JetBrains Mono', monospace", fontVariantNumeric: 'tabular-nums' }}>
+                      <td style={{ padding: '4px 8px', textAlign: 'right', fontWeight: 600, color: '#6ee7b7', fontVariantNumeric: 'tabular-nums' }}>
                         {Math.round(r.billQtyShare).toLocaleString('en-IN')}
                       </td>
 
                       {/* Weight KG */}
-                      <td style={{ padding: '4px 8px', textAlign: 'right', fontWeight: 600, color: '#2dd4bf', fontFamily: "'JetBrains Mono', monospace", fontVariantNumeric: 'tabular-nums' }}>
+                      <td style={{ padding: '4px 8px', textAlign: 'right', fontWeight: 600, color: '#5eead4', fontVariantNumeric: 'tabular-nums' }}>
                         {r.weightKg.toFixed(2)}
                       </td>
 
@@ -1896,17 +1958,16 @@ export const EquationTabView: React.FC = () => {
                           onChange={(e) => handleUpdatePrice(r.id, parseFloat(e.target.value) || 0)}
                           style={{
                             width: '76px',
-                            height: '23px',
-                            background: 'rgba(0, 0, 0, 0.45)',
-                            border: '1px solid rgba(255, 255, 255, 0.12)',
-                            borderRadius: '4px',
-                            padding: '0 6px',
-                            color: '#38bdf8',
-                            fontSize: '11px',
+                            height: '24px',
+                            background: 'rgba(9, 9, 11, 0.65)',
+                            border: '1px solid rgba(255, 255, 255, 0.14)',
+                            borderRadius: '7px',
+                            padding: '0 7px',
+                            color: '#7dd3fc',
+                            fontSize: '11.5px',
                             textAlign: 'right',
                             outline: 'none',
                             fontWeight: 700,
-                            fontFamily: "'JetBrains Mono', monospace",
                             fontVariantNumeric: 'tabular-nums'
                           }}
                           onFocus={(e) => {
@@ -1914,13 +1975,13 @@ export const EquationTabView: React.FC = () => {
                             e.currentTarget.select();
                           }}
                           onBlur={(e) => {
-                            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.12)';
+                            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.14)';
                           }}
                         />
                       </td>
 
                       {/* Total (+18% GST) */}
-                      <td style={{ padding: '4px 10px', textAlign: 'right', fontWeight: 700, color: '#f4f4f5', fontFamily: "'JetBrains Mono', monospace", fontVariantNumeric: 'tabular-nums' }}>
+                      <td style={{ padding: '4px 10px', textAlign: 'right', fontWeight: 700, color: '#f4f4f5', fontVariantNumeric: 'tabular-nums' }}>
                         {formatINR(r.totalGst)}
                       </td>
                     </TableRow>
@@ -1929,20 +1990,22 @@ export const EquationTabView: React.FC = () => {
               )}
             </TableBody>
 
-            {/* ── STICKY TFOOT: Column-Aligned Totals Directly Under Each Column (Matching Enter Stock) ── */}
+            {/* ── STICKY TFOOT: Apple Liquid Glass Totals Bar ── */}
             <tfoot
               style={{
                 position: 'sticky',
                 bottom: 0,
                 zIndex: 10,
-                background: '#141417',
-                borderTop: '2px solid rgba(56, 189, 248, 0.4)',
-                boxShadow: '0 -4px 16px rgba(0, 0, 0, 0.8)'
+                background: 'rgba(15, 23, 42, 0.86)',
+                backdropFilter: 'blur(20px) saturate(180%)',
+                WebkitBackdropFilter: 'blur(20px) saturate(180%)',
+                borderTop: '1px solid rgba(125, 211, 252, 0.35)',
+                boxShadow: '0 -4px 16px rgba(0, 0, 0, 0.45)'
               }}
             >
-              <tr style={{ height: '34px', background: '#141417' }}>
+              <tr style={{ height: '34px', background: 'transparent' }}>
                 {/* 1. # Index */}
-                <td style={{ textAlign: 'center', color: '#71717a', fontSize: '11px', fontWeight: 800 }}>Σ</td>
+                <td style={{ textAlign: 'center', color: '#94a3b8', fontSize: '11px', fontWeight: 800 }}>Σ</td>
 
                 {/* 2. Party Name + 3. % Share + 4. Item Name -> Span 3 columns */}
                 <td
@@ -1950,11 +2013,10 @@ export const EquationTabView: React.FC = () => {
                   style={{
                     padding: '4px 10px',
                     textAlign: 'left',
-                    color: '#38bdf8',
+                    color: '#7dd3fc',
                     fontSize: '11px',
-                    fontWeight: 800,
-                    letterSpacing: '0.05em',
-                    fontFamily: "'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+                    fontWeight: 700,
+                    letterSpacing: '0.04em',
                   }}
                 >
                   TOTAL SUMMARY ({filteredResults.length} ROWS)
@@ -1967,8 +2029,8 @@ export const EquationTabView: React.FC = () => {
                     textAlign: 'right',
                     color: '#f4f4f5',
                     fontSize: '12px',
-                    fontWeight: 800,
-                    fontFamily: "'JetBrains Mono', monospace",
+                    fontWeight: 700,
+                    fontVariantNumeric: 'tabular-nums',
                     borderLeft: '1px solid rgba(255, 255, 255, 0.08)'
                   }}
                 >
@@ -1980,10 +2042,10 @@ export const EquationTabView: React.FC = () => {
                   style={{
                     padding: '4px 8px',
                     textAlign: 'right',
-                    color: '#38bdf8',
+                    color: '#7dd3fc',
                     fontSize: '12px',
-                    fontWeight: 800,
-                    fontFamily: "'JetBrains Mono', monospace",
+                    fontWeight: 700,
+                    fontVariantNumeric: 'tabular-nums',
                     borderLeft: '1px solid rgba(255, 255, 255, 0.08)'
                   }}
                 >
@@ -2008,10 +2070,10 @@ export const EquationTabView: React.FC = () => {
                   style={{
                     padding: '4px 8px',
                     textAlign: 'right',
-                    color: '#34d399',
+                    color: '#6ee7b7',
                     fontSize: '12px',
-                    fontWeight: 800,
-                    fontFamily: "'JetBrains Mono', monospace",
+                    fontWeight: 700,
+                    fontVariantNumeric: 'tabular-nums',
                     borderLeft: '1px solid rgba(255, 255, 255, 0.08)'
                   }}
                 >
@@ -2023,10 +2085,10 @@ export const EquationTabView: React.FC = () => {
                   style={{
                     padding: '4px 8px',
                     textAlign: 'right',
-                    color: '#2dd4bf',
+                    color: '#5eead4',
                     fontSize: '12px',
-                    fontWeight: 800,
-                    fontFamily: "'JetBrains Mono', monospace",
+                    fontWeight: 700,
+                    fontVariantNumeric: 'tabular-nums',
                     borderLeft: '1px solid rgba(255, 255, 255, 0.08)'
                   }}
                 >
@@ -2051,10 +2113,10 @@ export const EquationTabView: React.FC = () => {
                   style={{
                     padding: '4px 10px',
                     textAlign: 'right',
-                    color: '#38bdf8',
+                    color: '#7dd3fc',
                     fontSize: '12.5px',
-                    fontWeight: 800,
-                    fontFamily: "'JetBrains Mono', monospace",
+                    fontWeight: 700,
+                    fontVariantNumeric: 'tabular-nums',
                     borderLeft: '1px solid rgba(255, 255, 255, 0.08)'
                   }}
                 >
@@ -2073,28 +2135,24 @@ export const EquationTabView: React.FC = () => {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            padding: '7px 12px',
-            background: 'rgba(24, 24, 27, 0.8)',
-            borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+            padding: '7px 14px',
+            background: 'rgba(255, 255, 255, 0.04)',
+            borderTop: '1px solid rgba(255, 255, 255, 0.12)',
             flexShrink: 0,
             gap: '12px'
           }}
         >
           {/* Status info */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '11px', color: '#94a3b8' }}>
-              Showing <strong style={{ color: '#f4f4f5', fontFamily: "'JetBrains Mono', monospace" }}>{paginatedResults.length}</strong> of{' '}
-              <strong style={{ color: '#f4f4f5', fontFamily: "'JetBrains Mono', monospace" }}>{filteredResults.length}</strong> distributed rows
+            <span style={{ fontSize: '11px', color: '#cbd5e1' }}>
+              Showing <strong style={{ color: '#ffffff', fontVariantNumeric: 'tabular-nums' }}>{paginatedResults.length}</strong> of{' '}
+              <strong style={{ color: '#ffffff', fontVariantNumeric: 'tabular-nums' }}>{filteredResults.length}</strong> distributed rows
             </span>
             <span
+              className="apple-liquid-counter-pill"
               style={{
-                fontSize: '10px',
-                padding: '1px 6px',
-                borderRadius: '4px',
-                background: 'rgba(56, 189, 248, 0.08)',
-                color: '#38bdf8',
-                border: '1px solid rgba(56, 189, 248, 0.2)',
-                fontWeight: 600
+                fontSize: '10.5px',
+                padding: '2px 8px',
               }}
             >
               {contributors.length} Parties Active
@@ -2454,7 +2512,7 @@ export const EquationTabView: React.FC = () => {
                 }}
               >
                 <span style={{ color: '#94a3b8' }}>Unallocated Bill Balance:</span>
-                <strong style={{ color: '#38bdf8', fontFamily: "'JetBrains Mono', monospace", fontSize: '12.5px' }}>
+                <strong style={{ color: '#7dd3fc', fontVariantNumeric: 'tabular-nums', fontSize: '13px', fontWeight: 700 }}>
                   {formatINR(unallocatedAmount)}
                 </strong>
               </div>
@@ -2464,94 +2522,26 @@ export const EquationTabView: React.FC = () => {
                 <label style={{ fontSize: '11px', fontWeight: 600, color: '#94a3b8' }}>
                   PARTY NAME *
                 </label>
-                <div style={{ position: 'relative' }}>
-                  <input
-                    type="text"
-                    autoFocus
-                    placeholder="Enter or select party name..."
-                    value={modalPartyName}
-                    onChange={(e) => {
-                      setModalPartyName(e.target.value);
-                      setModalPartySuggestionsOpen(true);
-                    }}
-                    onFocus={() => setModalPartySuggestionsOpen(true)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        const amountInput = document.getElementById('modal-party-amount-input');
-                        if (amountInput) amountInput.focus();
-                      }
-                    }}
-                    style={{
-                      width: '100%',
-                      height: '32px',
-                      background: 'rgba(0, 0, 0, 0.5)',
-                      border: '1px solid rgba(255, 255, 255, 0.15)',
-                      borderRadius: '6px',
-                      padding: '0 10px',
-                      color: '#f4f4f5',
-                      fontSize: '12px',
-                      fontWeight: 600,
-                      outline: 'none',
-                      boxSizing: 'border-box'
-                    }}
-                  />
-
-                  {/* Autocomplete Dropdown */}
-                  {modalPartySuggestionsOpen && modalPartyName.trim() && (
-                    <div
-                      style={{
-                        position: 'absolute',
-                        top: '36px',
-                        left: 0,
-                        right: 0,
-                        maxHeight: '140px',
-                        overflowY: 'auto',
-                        background: '#18181b',
-                        border: '1px solid #3f3f46',
-                        borderRadius: '6px',
-                        zIndex: 100,
-                        boxShadow: '0 8px 24px rgba(0, 0, 0, 0.8)',
-                        padding: '4px'
-                      }}
-                    >
-                      {parties
-                        .filter((p) => p.name.toLowerCase().includes(modalPartyName.toLowerCase()))
-                        .slice(0, 8)
-                        .map((p) => (
-                          <div
-                            key={p.id}
-                            onClick={() => {
-                              setModalPartyName(p.name);
-                              setModalPartySuggestionsOpen(false);
-                              const amountInput = document.getElementById('modal-party-amount-input');
-                              if (amountInput) amountInput.focus();
-                            }}
-                            style={{
-                              padding: '6px 10px',
-                              fontSize: '12px',
-                              color: '#f4f4f5',
-                              cursor: 'pointer',
-                              borderRadius: '4px',
-                              display: 'flex',
-                              justifyContent: 'space-between',
-                              alignItems: 'center'
-                            }}
-                            onMouseEnter={(e) => ((e.currentTarget as HTMLDivElement).style.background = '#27272a')}
-                            onMouseLeave={(e) => ((e.currentTarget as HTMLDivElement).style.background = 'transparent')}
-                          >
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                              <Building2 size={13} style={{ color: '#38bdf8', flexShrink: 0 }} />
-                              <span>{p.name}</span>
-                            </div>
-                            {p.station && (
-                              <span style={{ fontSize: '10px', color: '#71717a' }}>{p.station}</span>
-                            )}
-                          </div>
-                        ))}
-                    </div>
-                  )}
-                </div>
+                <PartySearchInput
+                  autoFocus
+                  value={modalPartyName}
+                  selectedParty={modalPartyName}
+                  parties={equationPartyOptions}
+                  placeholder="Enter or select party name..."
+                  height="34px"
+                  onChange={(val) => setModalPartyName(val)}
+                  onSelect={(partyName) => setModalPartyName(partyName)}
+                  onAfterSelect={() => {
+                    const amountInput = document.getElementById('modal-party-amount-input');
+                    if (amountInput) amountInput.focus();
+                  }}
+                  onEnterUnmatched={(entered, closeDropdown) => {
+                    if (entered) setModalPartyName(entered);
+                    closeDropdown();
+                    const amountInput = document.getElementById('modal-party-amount-input');
+                    if (amountInput) amountInput.focus();
+                  }}
+                />
               </div>
 
               {/* Field 2 & 3: Amount in Bill (₹) and Share Percentage (%) */}
@@ -2596,16 +2586,16 @@ export const EquationTabView: React.FC = () => {
                       }}
                       style={{
                         width: '100%',
-                        height: '32px',
-                        background: 'rgba(0, 0, 0, 0.5)',
-                        border: '1px solid rgba(255, 255, 255, 0.15)',
-                        borderRadius: '6px',
-                        paddingLeft: '22px',
+                        height: '34px',
+                        background: '#09090b',
+                        border: '1px solid #27272a',
+                        borderRadius: '8px',
+                        paddingLeft: '24px',
                         paddingRight: '8px',
-                        color: '#34d399',
-                        fontSize: '12px',
-                        fontWeight: 700,
-                        fontFamily: "'JetBrains Mono', monospace",
+                        color: '#6ee7b7',
+                        fontSize: '13px',
+                        fontWeight: 600,
+                        fontVariantNumeric: 'tabular-nums',
                         outline: 'none',
                         boxSizing: 'border-box'
                       }}
@@ -2640,16 +2630,16 @@ export const EquationTabView: React.FC = () => {
                       }}
                       style={{
                         width: '100%',
-                        height: '32px',
-                        background: 'rgba(0, 0, 0, 0.5)',
-                        border: '1px solid rgba(255, 255, 255, 0.15)',
-                        borderRadius: '6px',
+                        height: '34px',
+                        background: '#09090b',
+                        border: '1px solid #27272a',
+                        borderRadius: '8px',
                         paddingLeft: '10px',
-                        paddingRight: '22px',
-                        color: '#c084fc',
-                        fontSize: '12px',
-                        fontWeight: 700,
-                        fontFamily: "'JetBrains Mono', monospace",
+                        paddingRight: '24px',
+                        color: '#d8b4fe',
+                        fontSize: '13px',
+                        fontWeight: 600,
+                        fontVariantNumeric: 'tabular-nums',
                         outline: 'none',
                         boxSizing: 'border-box'
                       }}
@@ -2760,158 +2750,7 @@ export const EquationTabView: React.FC = () => {
       )}
 
       {/* ─────────────────────────────────────────────────────────────────── */}
-      {/* FLOATING BILL UI STYLE PARTY SEARCH DROPDOWN (PORTAL TO BODY)       */}
-      {/* ─────────────────────────────────────────────────────────────────── */}
-      {partyDropdownOpenFor && dropdownPos && createPortal(
-        <div
-          id="equation-party-dropdown"
-          style={{
-            position: 'fixed',
-            top: `${dropdownPos.top}px`,
-            left: `${dropdownPos.left}px`,
-            width: `${dropdownPos.width}px`,
-            maxHeight: '250px',
-            overflowY: 'auto',
-            background: 'rgba(24, 24, 27, 0.98)',
-            backdropFilter: 'blur(16px)',
-            WebkitBackdropFilter: 'blur(16px)',
-            border: '1px solid #3f3f46',
-            borderRadius: '8px',
-            zIndex: 99999999,
-            boxShadow: '0 16px 40px rgba(0, 0, 0, 0.9)',
-            padding: '5px',
-            fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
-          }}
-          onMouseDown={(e) => {
-            // Prevent input blur before click event fires
-            e.preventDefault();
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              padding: '4px 8px',
-              borderBottom: '1px solid #27272a',
-              color: '#a1a1aa',
-              fontSize: '10.5px',
-              fontWeight: 700,
-              letterSpacing: '0.4px'
-            }}
-          >
-            <span>SUGGESTED PARTIES ({filteredPartySuggestions.length})</span>
-            <span
-              style={{ cursor: 'pointer', color: '#ef4444', fontSize: '11px', padding: '1px 5px', borderRadius: '4px' }}
-              onClick={() => setPartyDropdownOpenFor(null)}
-            >
-              ✕ Close
-            </span>
-          </div>
-
-          <div style={{ marginTop: '4px' }}>
-            {filteredPartySuggestions.length === 0 && !partyFilterText.trim() && (
-              <div style={{ padding: '10px 8px', fontSize: '11.5px', color: '#71717a', textAlign: 'center' }}>
-                No parties available in database
-              </div>
-            )}
-
-            {filteredPartySuggestions.map((p, idx) => {
-              const isFocused = focusedSuggestionIndex === idx;
-              const currentContributor = contributors.find((c) => c.id === partyDropdownOpenFor);
-              const isCurrent = currentContributor && currentContributor.name.toLowerCase() === p.name.toLowerCase();
-
-              return (
-                <div
-                  key={p.id || idx}
-                  onClick={() => {
-                    if (partyDropdownOpenFor) {
-                      macAudio.playClick();
-                      handleUpdateContributor(partyDropdownOpenFor, 'name', p.name);
-                      setPartyDropdownOpenFor(null);
-                    }
-                  }}
-                  style={{
-                    padding: '6px 10px',
-                    fontSize: '12px',
-                    color: '#f4f4f5',
-                    cursor: 'pointer',
-                    borderRadius: '5px',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    background: isFocused ? 'rgba(59, 130, 246, 0.25)' : isCurrent ? 'rgba(39, 39, 42, 0.7)' : 'transparent',
-                    border: isFocused ? '1px solid rgba(59, 130, 246, 0.4)' : '1px solid transparent',
-                    marginBottom: '2px',
-                    transition: 'background 0.12s ease'
-                  }}
-                  onMouseEnter={() => setFocusedSuggestionIndex(idx)}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: 1 }}>
-                    <Building2 size={13} style={{ color: '#38bdf8', flexShrink: 0 }} />
-                    <span style={{ fontWeight: 600, wordBreak: 'break-word', lineHeight: 1.3 }}>
-                      {p.name}
-                    </span>
-                    {isCurrent && <Check size={12} color="#34d399" style={{ flexShrink: 0 }} />}
-                  </div>
-                  {(p.station || p.district) && (
-                    <span
-                      style={{
-                        fontSize: '10px',
-                        color: '#a1a1aa',
-                        background: '#27272a',
-                        padding: '1px 5px',
-                        borderRadius: '3px',
-                        whiteSpace: 'nowrap',
-                        marginLeft: '8px'
-                      }}
-                    >
-                      {p.station || p.district}
-                    </span>
-                  )}
-                </div>
-              );
-            })}
-
-            {/* If Typed Party is New (not matching any existing) */}
-            {partyFilterText.trim() &&
-              !allPartyNames.some((p) => p.name.toLowerCase() === partyFilterText.trim().toLowerCase()) && (
-                <div
-                  onClick={() => {
-                    if (partyDropdownOpenFor) {
-                      macAudio.playClick();
-                      handleUpdateContributor(partyDropdownOpenFor, 'name', partyFilterText.trim());
-                      setPartyDropdownOpenFor(null);
-                    }
-                  }}
-                  style={{
-                    padding: '7px 10px',
-                    fontSize: '12px',
-                    cursor: 'pointer',
-                    borderRadius: '5px',
-                    background: 'rgba(59, 130, 246, 0.15)',
-                    color: '#38bdf8',
-                    fontWeight: 600,
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    marginTop: '4px',
-                    border: '1px dashed rgba(56, 189, 248, 0.4)'
-                  }}
-                  onMouseEnter={(e) => ((e.currentTarget as HTMLDivElement).style.background = 'rgba(59, 130, 246, 0.3)')}
-                  onMouseLeave={(e) => ((e.currentTarget as HTMLDivElement).style.background = 'rgba(59, 130, 246, 0.15)')}
-                >
-                  <Plus size={13} />
-                  <span>Use "{partyFilterText.trim()}" as Party Name</span>
-                </div>
-              )}
-          </div>
-        </div>,
-        document.body
-      )}
-
-      {/* ─────────────────────────────────────────────────────────────────── */}
-      {/* FLOATING BILL SEARCH DROPDOWN (PORTAL TO BODY)                      */}
+      {/* FLOATING BILL SEARCH DROPDOWN (LEDGER LIQUID GLASS STYLE)           */}
       {/* ─────────────────────────────────────────────────────────────────── */}
       {billDropdownOpen && billDropdownPos && createPortal(
         <div
@@ -2921,49 +2760,27 @@ export const EquationTabView: React.FC = () => {
             top: `${billDropdownPos.top}px`,
             left: `${billDropdownPos.left}px`,
             width: `${billDropdownPos.width}px`,
-            maxHeight: '260px',
+            maxHeight: '280px',
             overflowY: 'auto',
-            background: 'rgba(24, 24, 27, 0.98)',
-            backdropFilter: 'blur(16px)',
-            WebkitBackdropFilter: 'blur(16px)',
-            border: '1px solid #3f3f46',
-            borderRadius: '8px',
+            background: 'linear-gradient(155deg, rgba(28, 38, 56, 0.86) 0%, rgba(15, 23, 42, 0.82) 100%)',
+            backdropFilter: 'blur(32px) saturate(200%) brightness(1.08)',
+            WebkitBackdropFilter: 'blur(32px) saturate(200%) brightness(1.08)',
+            border: '1px solid rgba(255, 255, 255, 0.26)',
+            borderRadius: '16px',
             zIndex: 99999999,
-            boxShadow: '0 16px 40px rgba(0, 0, 0, 0.9)',
+            boxShadow: '0 24px 56px rgba(0, 0, 0, 0.62), inset 0 1.5px 1px rgba(255, 255, 255, 0.45)',
             padding: '5px',
-            fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+            fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Inter", sans-serif'
           }}
           onMouseDown={(e) => {
             // Prevent input blur before click event fires
             e.preventDefault();
           }}
         >
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              padding: '4px 8px',
-              borderBottom: '1px solid #27272a',
-              color: '#a1a1aa',
-              fontSize: '10.5px',
-              fontWeight: 700,
-              letterSpacing: '0.4px'
-            }}
-          >
-            <span>SELECT BILL TO LOAD ({filteredBillSuggestions.length})</span>
-            <span
-              style={{ cursor: 'pointer', color: '#ef4444', fontSize: '11px', padding: '1px 5px', borderRadius: '4px' }}
-              onClick={() => setBillDropdownOpen(false)}
-            >
-              ✕ Close
-            </span>
-          </div>
-
-          <div style={{ marginTop: '4px' }}>
+          <div style={{ marginTop: '2px' }}>
             {filteredBillSuggestions.length === 0 ? (
-              <div style={{ padding: '10px 8px', fontSize: '11.5px', color: '#71717a', textAlign: 'center' }}>
-                No bills found matching search
+              <div style={{ padding: '12px', fontSize: '12px', color: '#ffffff', textAlign: 'center' }}>
+                No bills match "{billSearchInput}".
               </div>
             ) : (
               filteredBillSuggestions.map((b) => {
@@ -2977,44 +2794,49 @@ export const EquationTabView: React.FC = () => {
                       loadBillData(b.id);
                     }}
                     style={{
-                      padding: '7px 10px',
-                      fontSize: '12px',
-                      color: '#f4f4f5',
+                      padding: '8px 11px',
+                      fontSize: '12.5px',
+                      color: isSelected ? '#7dd3fc' : '#ffffff',
                       cursor: 'pointer',
-                      borderRadius: '5px',
+                      borderRadius: '10px',
                       display: 'flex',
                       justifyContent: 'space-between',
                       alignItems: 'center',
-                      background: isSelected ? 'rgba(59, 130, 246, 0.25)' : 'transparent',
-                      border: isSelected ? '1px solid rgba(59, 130, 246, 0.4)' : '1px solid transparent',
-                      marginBottom: '2px',
-                      transition: 'background 0.12s ease'
+                      background: isSelected ? 'rgba(56, 189, 248, 0.2)' : 'transparent',
+                      userSelect: 'none',
+                      gap: '8px'
                     }}
                     onMouseEnter={(e) => {
-                      if (!isSelected) (e.currentTarget as HTMLDivElement).style.background = '#27272a';
+                      if (!isSelected) {
+                        (e.currentTarget as HTMLDivElement).style.background = 'rgba(255, 255, 255, 0.16)';
+                        (e.currentTarget as HTMLDivElement).style.boxShadow = 'inset 0 1px 0 rgba(255, 255, 255, 0.28)';
+                      }
                     }}
                     onMouseLeave={(e) => {
-                      if (!isSelected) (e.currentTarget as HTMLDivElement).style.background = 'transparent';
+                      if (!isSelected) {
+                        (e.currentTarget as HTMLDivElement).style.background = 'transparent';
+                        (e.currentTarget as HTMLDivElement).style.boxShadow = 'none';
+                      }
                     }}
                   >
-                    <div>
+                    <div style={{ minWidth: 0, flex: 1 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
-                        <FileText size={13} style={{ color: '#38bdf8', flexShrink: 0 }} />
-                        <span style={{ fontWeight: 700, color: '#38bdf8' }}>#{b.token || b.id}</span>
-                        <span style={{ fontWeight: 600, wordBreak: 'break-word' }}>{b.party || 'Standard Account'}</span>
+                        <FileText size={13} style={{ color: '#7dd3fc', flexShrink: 0 }} />
+                        <span style={{ fontWeight: 700, color: '#7dd3fc' }}>#{b.token || b.id}</span>
+                        <span style={{ fontWeight: isSelected ? 600 : 500, wordBreak: 'break-word' }}>{b.party || 'Standard Account'}</span>
                         {mostRecentBill && b.id === mostRecentBill.id && (
-                          <span style={{ fontSize: '9px', fontWeight: 700, background: 'rgba(56, 189, 248, 0.15)', color: '#38bdf8', border: '1px solid rgba(56, 189, 248, 0.3)', padding: '0 4px', borderRadius: '3px' }}>
+                          <span style={{ fontSize: '9.5px', fontWeight: 700, background: 'rgba(56, 189, 248, 0.18)', color: '#7dd3fc', border: '1px solid rgba(56, 189, 248, 0.35)', padding: '1px 5px', borderRadius: '6px' }}>
                             Recent
                           </span>
                         )}
-                        {isSelected && <Check size={12} color="#34d399" />}
                       </div>
-                      <div style={{ fontSize: '10.5px', color: '#71717a', paddingLeft: '20px' }}>{b.date || '—'}</div>
+                      <div style={{ fontSize: '10.5px', color: '#cbd5e1', paddingLeft: '20px' }}>{b.date || '—'}</div>
                     </div>
-                    <div style={{ textAlign: 'right' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
                       <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#34d399' }}>
                         {formatINR(Number(b.total) || 0)}
                       </span>
+                      {isSelected && <Check size={14} style={{ color: '#7dd3fc' }} />}
                     </div>
                   </div>
                 );

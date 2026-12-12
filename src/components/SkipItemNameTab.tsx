@@ -36,11 +36,11 @@ export const SkipItemNameTab: React.FC<SkipItemNameTabProps> = ({
 }) => {
   const { autoConvert, autoItem, simpleMode, handleToggle } = useItemMode();
 
-  const [mainGroups, setMainGroups] = useState<SkipMainGroupSeed[]>([]);
-  const [subGroups,  setSubGroups]  = useState<SkipSubGroupSeed[]>([]);
-  const [skipItems,  setSkipItems]  = useState<SkipItemSeed[]>([]);
+  const [mainGroups, setMainGroups] = useState<SkipMainGroupSeed[]>(SQLITE_SKIP_MAIN_GROUPS);
+  const [subGroups,  setSubGroups]  = useState<SkipSubGroupSeed[]>(SQLITE_SKIP_SUB_GROUPS);
+  const [skipItems,  setSkipItems]  = useState<SkipItemSeed[]>(SQLITE_SKIP_ITEMS);
 
-  const [selectedMainGroupId, setSelectedMainGroupId] = useState<string | null>(null);
+  const [selectedMainGroupId, setSelectedMainGroupId] = useState<string | null>(SQLITE_SKIP_SUB_GROUPS[0]?.id || null);
   const [editingGroupId,      setEditingGroupId]       = useState<string | null>(null);
   const [selectedItemId,      setSelectedItemId]       = useState<string | null>(null);
   const [editingItemId,       setEditingItemId]        = useState<string | null>(null);
@@ -78,15 +78,15 @@ export const SkipItemNameTab: React.FC<SkipItemNameTabProps> = ({
           getSkipSubGroups(),
           getSkipItems()
         ]);
-        if (Array.isArray(mgData) && Array.isArray(sgData)) {
-          setMainGroups(mgData);
+        if (Array.isArray(mgData) && mgData.length > 0) setMainGroups(mgData);
+        if (Array.isArray(sgData) && sgData.length > 0) {
           setSubGroups(sgData);
-          setSkipItems(Array.isArray(siData) ? siData : []);
           setSelectedMainGroupId(prev => {
             if (prev && sgData.some(s => s.id === prev)) return prev;
             return sgData[0]?.id || null;
           });
         }
+        if (Array.isArray(siData) && siData.length > 0) setSkipItems(siData);
       } catch (err) {
         console.warn('Could not fetch skip data directly from SQLite server:', err);
       }

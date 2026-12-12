@@ -46,7 +46,7 @@ export const ManageConversionsTab: React.FC<ManageConversionsTabProps> = ({
   search: externalSearch,
   onAddRef
 }) => {
-  const [conversions, setConversions] = useState<SqliteControlRow[]>([]);
+  const [conversions, setConversions] = useState<SqliteControlRow[]>(SQLITE_CONTROL_CONVERSIONS);
   const [internalSearch, setInternalSearch] = useState('');
   const search = externalSearch !== undefined ? externalSearch : internalSearch;
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);

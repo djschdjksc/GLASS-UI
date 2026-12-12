@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { macAudio } from '../utils/macAudio';
 import { CosmicSearchInput } from './common/CosmicSearchInput';
 import { Plus, Trash2, Check, Tag } from 'lucide-react';
-import type { BillNameMap } from '../data/billMapsData';
+import { PREFILLED_BILL_MAPS, type BillNameMap } from '../data/billMapsData';
 import {
   getBillItemNames,
   saveBillItemName,
@@ -41,7 +41,7 @@ export const BillItemNameTab: React.FC<BillItemNameTabProps> = ({
   search: externalSearch,
   onAddRef
 }) => {
-  const [maps, setMaps] = useState<BillNameMap[]>([]);
+  const [maps, setMaps] = useState<BillNameMap[]>(PREFILLED_BILL_MAPS);
   const [internalSearch, setInternalSearch] = useState('');
   const search = externalSearch !== undefined ? externalSearch : internalSearch;
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
