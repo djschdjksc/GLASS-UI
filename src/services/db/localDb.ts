@@ -1,6 +1,6 @@
 import { SQLITE_BILLS, SQLITE_PARTIES } from '../../data/sqliteData';
 import type { BillRecord, PartyRecord, StockItemRecord, LedgerEntryRecord, SyncQueueItem } from './schema';
-import { DB_URL } from './sqliteDb';
+import { DB_URL, IS_LOCAL_HOST } from './sqliteDb';
 
 const DB_NAME = 'ModernAccountingDB';
 const DB_VERSION = 1;
@@ -10,6 +10,7 @@ type Listener<T> = (data: T) => void;
 class LocalDatabase {
   private db: IDBDatabase | null = null;
   private dbReadyPromise: Promise<IDBDatabase>;
+  private cacheWarmupPromise: Promise<void>;
   private isInitialized = false;
 
   // Ultra-fast in-memory cache for 0ms reads
@@ -149,6 +150,13 @@ class LocalDatabase {
     } catch {}
 
     this.dbReadyPromise = this.initIndexedDB();
+    this.cacheWarmupPromise = this.dbReadyPromise
+      .then(() => this.loadAllToCache())
+      .catch(() => {});
+  }
+
+  public async waitForCache(): Promise<void> {
+    await this.cacheWarmupPromise;
   }
 
   private initIndexedDB(): Promise<IDBDatabase> {
@@ -202,7 +210,6 @@ class LocalDatabase {
         this.db = (event.target as IDBOpenDBRequest).result;
         this.isInitialized = true;
         resolve(this.db);
-        this.loadAllToCache().catch((err) => console.warn('Cache warm-up error:', err));
       };
 
       request.onerror = (event) => {
@@ -212,31 +219,36 @@ class LocalDatabase {
     });
   }
 
-  // Pre-load all stores into fast memory cache on app boot
+  // Pre-load all stores into fast memory cache on app boot and notify UI immediately
   private async loadAllToCache() {
     if (!this.db) return;
     try {
-      const bills = await this.getAllFromStore<BillRecord>('bills');
-      bills.forEach(b => this.billsCache.set(b.id, b));
+      const [bills, parties, stock, ledger, syncQueue] = await Promise.all([
+        this.getAllFromStore<BillRecord>('bills'),
+        this.getAllFromStore<PartyRecord>('parties'),
+        this.getAllFromStore<StockItemRecord>('stock'),
+        this.getAllFromStore<LedgerEntryRecord>('ledger'),
+        this.getAllFromStore<SyncQueueItem>('sync_queue'),
+      ]);
 
-      const parties = await this.getAllFromStore<PartyRecord>('parties');
-      parties.forEach(p => this.partiesCache.set(p.id, p));
+      bills.forEach((b) => this.billsCache.set(b.id, b));
+      parties.forEach((p) => this.partiesCache.set(p.id, p));
+      stock.forEach((s) => this.stockCache.set(s.id, s));
+      ledger.forEach((l) => this.ledgerCache.set(l.id, l));
+      syncQueue.forEach((q) => this.syncQueueCache.set(q.id, q));
 
-      const stock = await this.getAllFromStore<StockItemRecord>('stock');
-      stock.forEach(s => this.stockCache.set(s.id, s));
-
-      const ledger = await this.getAllFromStore<LedgerEntryRecord>('ledger');
-      ledger.forEach(l => this.ledgerCache.set(l.id, l));
-
-      const syncQueue = await this.getAllFromStore<SyncQueueItem>('sync_queue');
-      syncQueue.forEach(q => this.syncQueueCache.set(q.id, q));
+      if (bills.length > 0) this.notify('bills', this.getBills());
+      if (parties.length > 0) this.notify('parties', this.getParties());
+      if (stock.length > 0) this.notify('stock', this.getStockItems());
+      if (ledger.length > 0) this.notify('ledger', this.getLedgerEntries());
     } catch (err) {
       console.warn('Cache warm-up warning:', err);
     }
   }
 
-  // Fetch real, latest state directly from SQLite Server (billapp.db)
+  // Fetch real, latest state directly from SQLite Server (billapp.db) on localhost only
   public async syncFromBackend(): Promise<void> {
+    if (!IS_LOCAL_HOST) return;
     try {
       const [billsRes, partiesRes] = await Promise.all([
         fetch(`${DB_URL}/api/db/bills`).then(r => r.ok ? r.json() : null).catch(() => null),

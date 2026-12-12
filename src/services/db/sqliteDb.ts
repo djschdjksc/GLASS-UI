@@ -9,18 +9,26 @@ const HOST =
     ? window.location.hostname
     : '127.0.0.1';
 
+export const IS_LOCAL_HOST =
+  typeof window === 'undefined' ||
+  window.location.hostname === 'localhost' ||
+  window.location.hostname === '127.0.0.1' ||
+  window.location.hostname === '';
+
 export const DB_URL = `http://${HOST}:5006`;
 export const PRINT_URL = `http://${HOST}:5005`;
 
 // ─── Core fetch helpers ───────────────────────────────────────────────────────
 
 async function dbGet<T>(path: string): Promise<T> {
+  if (!IS_LOCAL_HOST) throw new Error('Local SQLite server unavailable on remote host');
   const res = await fetch(`${DB_URL}${path}`);
   if (!res.ok) throw new Error(`DB GET ${path} failed: ${res.status}`);
   return res.json();
 }
 
 async function dbPost<T = { success: boolean }>(path: string, body: any): Promise<T> {
+  if (!IS_LOCAL_HOST) throw new Error('Local SQLite server unavailable on remote host');
   const res = await fetch(`${DB_URL}${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -31,6 +39,7 @@ async function dbPost<T = { success: boolean }>(path: string, body: any): Promis
 }
 
 async function dbDelete(path: string): Promise<void> {
+  if (!IS_LOCAL_HOST) throw new Error('Local SQLite server unavailable on remote host');
   const res = await fetch(`${DB_URL}${path}`, { method: 'DELETE' });
   if (!res.ok) throw new Error(`DB DELETE ${path} failed: ${res.status}`);
 }

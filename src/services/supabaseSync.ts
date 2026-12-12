@@ -62,10 +62,14 @@ class SupabaseSyncService {
     this.isInitialized = true;
 
     try {
+      // 0. Wait for local IndexedDB cache warm-up so UI renders instantaneously
+      await localDb.waitForCache();
+
       // 1. Flush any offline queued bills + Initial Cloud Pull & Local Merge
       await this.flushPendingBills();
+      const shouldForceFullBills = localDb.getBills().length === 0;
       await Promise.all([
-        this.pullAllCloudBills(),
+        this.pullAllCloudBills(shouldForceFullBills),
         this.pullAllMasterTables()
       ]);
       window.addEventListener('online', () => {
@@ -182,7 +186,8 @@ class SupabaseSyncService {
   // Incremental Delta Pull: only fetch bills updated since last_sync_iso (supports 10,000+ rows)
   public async pullAllCloudBills(forceFull = false): Promise<number> {
     try {
-      const lastSyncIso = forceFull ? '' : (localStorage.getItem(DESKTOP_LAST_SYNC_KEY) || '');
+      const effectiveForceFull = forceFull || localDb.getBills().length === 0;
+      const lastSyncIso = effectiveForceFull ? '' : (localStorage.getItem(DESKTOP_LAST_SYNC_KEY) || '');
       const PAGE_SIZE = 500;
       let offset = 0;
       let totalApplied = 0;

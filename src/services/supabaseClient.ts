@@ -159,7 +159,7 @@ export const supabaseToBillRecord = (row: any): BillRecord => {
     typeSelection: row.type_selection || 'WHOLESALE',
     total: Number(row.total || 0),
     status: row.status || 'PAID',
-    rawItems: (row.raw_items || []).map((r: any, idx: number) => ({
+    rawItems: (Array.isArray(row.raw_items) ? row.raw_items : []).map((r: any, idx: number) => ({
       id: String(r.id || idx + 1),
       name: r.name || '',
       qty: Number(r.qty || 0),
@@ -168,7 +168,7 @@ export const supabaseToBillRecord = (row: any): BillRecord => {
       partyCode: r.partyCode,
       ...r // Preserve dynamic column sizes (e.g. qty_12, col_15ft)
     })),
-    finishedItems: (row.finished_items || []).map((f: any, idx: number) => ({
+    finishedItems: (Array.isArray(row.finished_items) ? row.finished_items : []).map((f: any, idx: number) => ({
       id: String(f.id || idx + 1),
       mould: f.mould || '',
       qty: Number(f.qty || 0),

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { DB_URL, PRINT_URL } from '../services/db/sqliteDb';
+import { DB_URL, PRINT_URL, IS_LOCAL_HOST } from '../services/db/sqliteDb';
 import {
   Search,
   Calendar,
@@ -199,49 +199,44 @@ export const LedgerTabView: React.FC<Props> = ({ onBackToBill, onLoadBillToEdito
   // Load parties on mount
   useEffect(() => {
     const fetchParties = async () => {
-      try {
-        const ledgerPartiesRes = await fetch(`${DB_API_URL}/api/db/ledger/parties`);
-        if (ledgerPartiesRes.ok) {
-          const names: string[] = await ledgerPartiesRes.json();
-          if (Array.isArray(names) && names.length > 0) {
+      if (IS_LOCAL_HOST) {
+        try {
+          const ledgerPartiesRes = await fetch(`${DB_API_URL}/api/db/ledger/parties`);
+          if (ledgerPartiesRes.ok) {
+            const names: string[] = await ledgerPartiesRes.json();
+            if (Array.isArray(names) && names.length > 0) {
+              setPartiesList(names);
+              if (!selectedParty) {
+                setSelectedParty(names[0]);
+                setPartySearchQuery(names[0]);
+              }
+              return;
+            }
+          }
+        } catch {}
+
+        try {
+          const res = await fetch(`${DB_API_URL}/api/db/parties`);
+          if (res.ok) {
+            const data = await res.json();
+            const names = Array.from(new Set(data.map((p: any) => p.name || p.party_name))).filter(Boolean) as string[];
+            names.sort((a, b) => a.localeCompare(b));
             setPartiesList(names);
-            if (!selectedParty) {
+            if (names.length > 0 && !selectedParty) {
               setSelectedParty(names[0]);
               setPartySearchQuery(names[0]);
             }
             return;
           }
-        }
-      } catch {}
+        } catch {}
+      }
 
-      try {
-        const res = await fetch(`${DB_API_URL}/api/db/parties`);
-        if (res.ok) {
-          const data = await res.json();
-          const names = Array.from(new Set(data.map((p: any) => p.name || p.party_name))).filter(Boolean) as string[];
-          names.sort((a, b) => a.localeCompare(b));
-          setPartiesList(names);
-          if (names.length > 0 && !selectedParty) {
-            setSelectedParty(names[0]);
-            setPartySearchQuery(names[0]);
-          }
-        } else {
-          const names = Array.from(new Set(contextParties.map(p => p.name))).filter(Boolean);
-          names.sort((a, b) => a.localeCompare(b));
-          setPartiesList(names);
-          if (names.length > 0 && !selectedParty) {
-            setSelectedParty(names[0]);
-            setPartySearchQuery(names[0]);
-          }
-        }
-      } catch {
-        const names = Array.from(new Set(contextParties.map(p => p.name))).filter(Boolean);
-        names.sort((a, b) => a.localeCompare(b));
-        setPartiesList(names);
-        if (names.length > 0 && !selectedParty) {
-          setSelectedParty(names[0]);
-          setPartySearchQuery(names[0]);
-        }
+      const names = Array.from(new Set(contextParties.map(p => p.name))).filter(Boolean);
+      names.sort((a, b) => a.localeCompare(b));
+      setPartiesList(names);
+      if (names.length > 0 && !selectedParty) {
+        setSelectedParty(names[0]);
+        setPartySearchQuery(names[0]);
       }
     };
     fetchParties();
@@ -283,6 +278,11 @@ export const LedgerTabView: React.FC<Props> = ({ onBackToBill, onLoadBillToEdito
   const loadLedger = useCallback(async (partyToLoad?: string) => {
     const targetParty = (partyToLoad !== undefined ? partyToLoad : selectedParty).trim();
     if (!targetParty) return;
+
+    if (!IS_LOCAL_HOST) {
+      calculateFallbackLedger(targetParty);
+      return;
+    }
 
     setIsLoading(true);
     try {
