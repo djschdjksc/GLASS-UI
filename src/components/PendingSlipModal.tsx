@@ -243,9 +243,9 @@ export const PendingSlipModal: React.FC<Props> = ({
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(2, 6, 23, 0.85)',
-        backdropFilter: 'blur(24px)',
-        WebkitBackdropFilter: 'blur(24px)',
+        backgroundColor: 'rgba(0, 0, 0, 0.58)',
+        backdropFilter: 'blur(16px)',
+        WebkitBackdropFilter: 'blur(16px)',
         zIndex: 99999999,
         display: 'flex',
         alignItems: 'center',
@@ -255,68 +255,71 @@ export const PendingSlipModal: React.FC<Props> = ({
       onClick={onClose}
     >
       <div
-        className="glass-panel"
         onClick={(e) => e.stopPropagation()}
         style={{
-          width: '780px',
+          width: '790px',
           maxWidth: '96vw',
           maxHeight: '90vh',
           display: 'flex',
           flexDirection: 'column',
-          borderRadius: '12px',
-          border: '1px solid rgba(255, 255, 255, 0.1)',
-          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.85)',
-          background: 'rgba(15, 23, 42, 0.92)',
-          overflow: 'hidden'
+          borderRadius: '22px',
+          border: '1px solid rgba(255, 255, 255, 0.16)',
+          boxShadow: '0 32px 84px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.18)',
+          background: 'linear-gradient(155deg, rgba(28, 36, 52, 0.94) 0%, rgba(12, 16, 26, 0.97) 100%)',
+          backdropFilter: 'blur(34px) saturate(200%)',
+          WebkitBackdropFilter: 'blur(34px) saturate(200%)',
+          overflow: 'hidden',
+          fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif'
         }}
       >
-        {/* Modal Header */}
+        {/* Apple Liquid Glass Header */}
         <div
           style={{
-            padding: '12px 18px',
+            padding: '16px 22px',
             borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            background: 'rgba(30, 41, 59, 0.4)'
+            background: 'rgba(255, 255, 255, 0.03)'
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div
               style={{
-                width: '30px',
-                height: '30px',
-                borderRadius: '7px',
-                background: 'rgba(56, 189, 248, 0.15)',
+                width: '36px',
+                height: '36px',
+                borderRadius: '11px',
+                background: 'rgba(56, 189, 248, 0.16)',
                 border: '1px solid rgba(56, 189, 248, 0.35)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#38bdf8'
+                color: '#7dd3fc',
+                boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.2)'
               }}
             >
-              <FileDiff size={16} />
+              <FileDiff size={17} />
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '13px', fontWeight: 800, color: '#f8fafc', letterSpacing: '0.03em' }}>
-                  2-SLIP PENDING BALANCE CALCULATOR
+                <span style={{ fontSize: '15px', fontWeight: 700, color: '#ffffff', letterSpacing: '-0.01em' }}>
+                  2-Slip Pending Balance Calculator
                 </span>
                 <span
                   style={{
-                    fontSize: '9.5px',
-                    fontWeight: 800,
-                    padding: '1px 6px',
-                    borderRadius: '4px',
-                    background: 'rgba(56, 189, 248, 0.18)',
-                    color: '#38bdf8',
-                    border: '1px solid rgba(56, 189, 248, 0.4)'
+                    fontSize: '10px',
+                    fontWeight: 700,
+                    padding: '2px 9px',
+                    borderRadius: '999px',
+                    background: 'rgba(56, 189, 248, 0.16)',
+                    color: '#7dd3fc',
+                    border: '1px solid rgba(56, 189, 248, 0.35)'
                   }}
                 >
                   BALANCE SLIP
                 </span>
               </div>
-              <p style={{ fontSize: '11px', color: '#94a3b8', margin: '2px 0 0 0' }}>
+              <p style={{ fontSize: '11.5px', color: 'rgba(226, 232, 240, 0.65)', margin: '2px 0 0 0' }}>
                 Main Slip se Dispatched Slip minus karke bacha hua pending maal nayi slip me load karein
               </p>
             </div>
@@ -324,15 +327,34 @@ export const PendingSlipModal: React.FC<Props> = ({
           <button
             type="button"
             onClick={onClose}
-            className="mac-btn"
-            style={{ width: '26px', height: '26px', padding: 0 }}
+            style={{
+              width: '30px',
+              height: '30px',
+              borderRadius: '999px',
+              border: '1px solid rgba(255, 255, 255, 0.14)',
+              background: 'rgba(255, 255, 255, 0.08)',
+              color: 'rgba(226, 232, 240, 0.78)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              transition: 'all 0.15s ease'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.16)';
+              e.currentTarget.style.color = '#ffffff';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
+              e.currentTarget.style.color = 'rgba(226, 232, 240, 0.78)';
+            }}
           >
-            <X size={13} color="#94a3b8" />
+            <X size={14} />
           </button>
         </div>
 
         {/* Modal Body */}
-        <div style={{ padding: '14px 18px', display: 'flex', flexDirection: 'column', gap: '12px', overflowY: 'auto' }}>
+        <div style={{ padding: '16px 22px', display: 'flex', flexDirection: 'column', gap: '14px', overflowY: 'auto' }}>
           
           {/* Dual Dropdowns Row */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
@@ -340,26 +362,27 @@ export const PendingSlipModal: React.FC<Props> = ({
             {/* Box 1: Main Order Slip */}
             <div
               style={{
-                padding: '10px 12px',
-                borderRadius: '8px',
-                background: 'rgba(0, 0, 0, 0.25)',
-                border: '1px solid rgba(56, 189, 248, 0.2)',
+                padding: '12px 14px',
+                borderRadius: '16px',
+                background: 'rgba(255, 255, 255, 0.04)',
+                border: '1px solid rgba(56, 189, 248, 0.25)',
+                boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.08)',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '6px'
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span style={{ fontSize: '11px', fontWeight: 800, color: '#38bdf8' }}>
+                <span style={{ fontSize: '11px', fontWeight: 700, color: '#7dd3fc', letterSpacing: '0.03em' }}>
                   1. MAIN ORDER SLIP
                 </span>
                 {mainBill && (
-                  <span style={{ fontSize: '10px', color: '#34d399', fontWeight: 700 }}>
+                  <span style={{ fontSize: '10.5px', color: '#34d399', fontWeight: 700 }}>
                     #{mainBill.token} ({pendingCalculation.totalMain} pcs)
                   </span>
                 )}
               </div>
-              <div style={{ fontSize: '10px', color: '#94a3b8' }}>
+              <div style={{ fontSize: '10.5px', color: 'rgba(226, 232, 240, 0.6)' }}>
                 Pura master order (jisme se ghataana hai)
               </div>
 
@@ -376,26 +399,27 @@ export const PendingSlipModal: React.FC<Props> = ({
             {/* Box 2: Dispatched Slip */}
             <div
               style={{
-                padding: '10px 12px',
-                borderRadius: '8px',
-                background: 'rgba(0, 0, 0, 0.25)',
-                border: '1px solid rgba(251, 146, 60, 0.2)',
+                padding: '12px 14px',
+                borderRadius: '16px',
+                background: 'rgba(255, 255, 255, 0.04)',
+                border: '1px solid rgba(251, 146, 60, 0.28)',
+                boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.08)',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '6px'
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span style={{ fontSize: '11px', fontWeight: 800, color: '#fb923c' }}>
+                <span style={{ fontSize: '11px', fontWeight: 700, color: '#fb923c', letterSpacing: '0.03em' }}>
                   2. DISPATCHED SLIP
                 </span>
                 {dispatchedBill && (
-                  <span style={{ fontSize: '10px', color: '#34d399', fontWeight: 700 }}>
+                  <span style={{ fontSize: '10.5px', color: '#34d399', fontWeight: 700 }}>
                     #{dispatchedBill.token} ({pendingCalculation.totalDisp} pcs)
                   </span>
                 )}
               </div>
-              <div style={{ fontSize: '10px', color: '#94a3b8' }}>
+              <div style={{ fontSize: '10.5px', color: 'rgba(226, 232, 240, 0.6)' }}>
                 Jo maal chala gaya (gaya hua maal)
               </div>
 
@@ -417,26 +441,26 @@ export const PendingSlipModal: React.FC<Props> = ({
                 display: 'grid',
                 gridTemplateColumns: 'repeat(3, 1fr)',
                 gap: '10px',
-                background: 'rgba(0, 0, 0, 0.3)',
-                padding: '8px 12px',
-                borderRadius: '7px',
-                border: '1px solid rgba(255, 255, 255, 0.06)'
+                background: 'rgba(255, 255, 255, 0.04)',
+                padding: '10px 14px',
+                borderRadius: '14px',
+                border: '1px solid rgba(255, 255, 255, 0.1)'
               }}
             >
               <div>
-                <div style={{ fontSize: '10px', color: '#94a3b8' }}>1. Main Slip Order:</div>
-                <div style={{ fontSize: '14px', fontWeight: 800, color: '#38bdf8', fontFamily: "'JetBrains Mono', monospace" }}>
+                <div style={{ fontSize: '10px', color: 'rgba(226, 232, 240, 0.6)' }}>1. Main Slip Order</div>
+                <div style={{ fontSize: '14.5px', fontWeight: 800, color: '#7dd3fc', fontFamily: "'JetBrains Mono', monospace" }}>
                   <AnimatedCounter value={pendingCalculation.totalMain} suffix=" pcs" />
                 </div>
               </div>
               <div>
-                <div style={{ fontSize: '10px', color: '#94a3b8' }}>2. Dispatched:</div>
-                <div style={{ fontSize: '14px', fontWeight: 800, color: '#fb923c', fontFamily: "'JetBrains Mono', monospace" }}>
+                <div style={{ fontSize: '10px', color: 'rgba(226, 232, 240, 0.6)' }}>2. Dispatched</div>
+                <div style={{ fontSize: '14.5px', fontWeight: 800, color: '#fb923c', fontFamily: "'JetBrains Mono', monospace" }}>
                   <AnimatedCounter value={pendingCalculation.totalDisp} suffix=" pcs" />
                 </div>
               </div>
               <div>
-                <div style={{ fontSize: '10px', color: '#fef08a' }}>3. Pending Remaining:</div>
+                <div style={{ fontSize: '10px', color: '#fef08a' }}>3. Pending Remaining</div>
                 <div style={{ fontSize: '15px', fontWeight: 900, color: '#fbbf24', fontFamily: "'JetBrains Mono', monospace" }}>
                   <AnimatedCounter value={pendingCalculation.totalPending} suffix=" pcs" />
                 </div>
@@ -448,44 +472,51 @@ export const PendingSlipModal: React.FC<Props> = ({
           {mainBill && dispatchedBill ? (
             <div
               style={{
-                borderRadius: '8px',
-                background: 'rgba(0, 0, 0, 0.25)',
-                border: '1px solid rgba(255, 255, 255, 0.06)',
-                padding: '10px',
+                borderRadius: '16px',
+                background: 'rgba(255, 255, 255, 0.03)',
+                border: '1px solid rgba(255, 255, 255, 0.1)',
+                padding: '12px',
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '6px'
+                gap: '8px'
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2px' }}>
-                <span style={{ fontSize: '11px', fontWeight: 700, color: '#e2e8f0' }}>
-                  PENDING ITEMS BREAKDOWN:
+                <span style={{ fontSize: '11px', fontWeight: 700, color: '#f8fafc', letterSpacing: '0.03em' }}>
+                  PENDING ITEMS BREAKDOWN
                 </span>
-                <span style={{ fontSize: '10.5px', color: '#94a3b8' }}>
+                <span style={{ fontSize: '11px', color: 'rgba(226, 232, 240, 0.65)' }}>
                   {pendingCalculation.pendingRows.length} item(s) pending
                 </span>
               </div>
 
               {pendingCalculation.pendingRows.length > 0 ? (
-                <div style={{ maxHeight: '200px', overflowY: 'auto', borderRadius: '6px', border: '1px solid #27272a' }}>
-                  <Table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '11px' }}>
-                    <TableHeader style={{ background: '#18181b', position: 'sticky', top: 0, zIndex: 5 }}>
-                      <TableRow style={{ borderBottom: '1px solid #27272a' }}>
-                        <TableHead style={{ width: '32px', textAlign: 'center', padding: '6px 4px', color: '#a1a1aa', fontSize: '10.5px', fontWeight: 600 }}>#</TableHead>
-                        <TableHead style={{ padding: '6px 8px', color: '#a1a1aa', fontSize: '10.5px', fontWeight: 600 }}>ITEM NAME</TableHead>
-                        <TableHead style={{ width: '100px', textAlign: 'right', padding: '6px 8px', color: '#38bdf8', fontSize: '10.5px', fontWeight: 600 }}>MAIN SLIP</TableHead>
-                        <TableHead style={{ width: '100px', textAlign: 'right', padding: '6px 8px', color: '#fb923c', fontSize: '10.5px', fontWeight: 600 }}>DISPATCHED</TableHead>
-                        <TableHead style={{ width: '110px', textAlign: 'right', padding: '6px 8px', color: '#fbbf24', fontSize: '10.5px', fontWeight: 600 }}>PENDING</TableHead>
+                <div style={{ maxHeight: '200px', overflowY: 'auto', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.1)' }}>
+                  <Table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '11.5px' }}>
+                    <TableHeader style={{
+                      background: 'rgba(18, 24, 36, 0.90)',
+                      backdropFilter: 'blur(16px)',
+                      WebkitBackdropFilter: 'blur(16px)',
+                      position: 'sticky',
+                      top: 0,
+                      zIndex: 5
+                    }}>
+                      <TableRow style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.1)' }}>
+                        <TableHead style={{ width: '32px', textAlign: 'center', padding: '7px 4px', color: 'rgba(226, 232, 240, 0.65)', fontSize: '10.5px', fontWeight: 600 }}>#</TableHead>
+                        <TableHead style={{ padding: '7px 8px', color: 'rgba(226, 232, 240, 0.65)', fontSize: '10.5px', fontWeight: 600 }}>ITEM NAME</TableHead>
+                        <TableHead style={{ width: '100px', textAlign: 'right', padding: '7px 8px', color: '#7dd3fc', fontSize: '10.5px', fontWeight: 600 }}>MAIN SLIP</TableHead>
+                        <TableHead style={{ width: '100px', textAlign: 'right', padding: '7px 8px', color: '#fb923c', fontSize: '10.5px', fontWeight: 600 }}>DISPATCHED</TableHead>
+                        <TableHead style={{ width: '110px', textAlign: 'right', padding: '7px 8px', color: '#fbbf24', fontSize: '10.5px', fontWeight: 600 }}>PENDING</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {pendingCalculation.pendingRows.map((p, idx) => (
-                        <TableRow key={p.item.id || idx} style={{ height: '28px', borderBottom: '1px solid #27272a', background: idx % 2 === 0 ? 'rgba(24, 24, 27, 0.4)' : 'transparent' }}>
-                          <TableCell style={{ textAlign: 'center', color: '#64748b', padding: '4px 4px' }}>{idx + 1}</TableCell>
-                          <TableCell style={{ fontWeight: 600, color: '#f8fafc', padding: '4px 8px' }}>{p.item.name}</TableCell>
-                          <TableCell style={{ textAlign: 'right', color: '#94a3b8', fontFamily: "'JetBrains Mono', monospace", padding: '4px 8px' }}>{p.mainRowTotal}</TableCell>
-                          <TableCell style={{ textAlign: 'right', color: '#cbd5e1', fontFamily: "'JetBrains Mono', monospace", padding: '4px 8px' }}>{p.dispRowTotal}</TableCell>
-                          <TableCell style={{ textAlign: 'right', fontWeight: 800, color: '#fbbf24', fontFamily: "'JetBrains Mono', monospace", padding: '4px 8px' }}>
+                        <TableRow key={p.item.id || idx} style={{ height: '30px', borderBottom: '1px solid rgba(255, 255, 255, 0.06)', background: idx % 2 === 0 ? 'rgba(255, 255, 255, 0.02)' : 'transparent' }}>
+                          <TableCell style={{ textAlign: 'center', color: 'rgba(226, 232, 240, 0.5)', padding: '5px 4px' }}>{idx + 1}</TableCell>
+                          <TableCell style={{ fontWeight: 600, color: '#ffffff', padding: '5px 8px' }}>{p.item.name}</TableCell>
+                          <TableCell style={{ textAlign: 'right', color: 'rgba(226, 232, 240, 0.72)', fontFamily: "'JetBrains Mono', monospace", padding: '5px 8px' }}>{p.mainRowTotal}</TableCell>
+                          <TableCell style={{ textAlign: 'right', color: '#e2e8f0', fontFamily: "'JetBrains Mono', monospace", padding: '5px 8px' }}>{p.dispRowTotal}</TableCell>
+                          <TableCell style={{ textAlign: 'right', fontWeight: 800, color: '#fbbf24', fontFamily: "'JetBrains Mono', monospace", padding: '5px 8px' }}>
                             {p.pendingRowTotal}
                           </TableCell>
                         </TableRow>
@@ -494,14 +525,14 @@ export const PendingSlipModal: React.FC<Props> = ({
                   </Table>
                 </div>
               ) : (
-                <div style={{ textAlign: 'center', padding: '16px', color: '#34d399', fontSize: '11.5px', fontWeight: 600 }}>
+                <div style={{ textAlign: 'center', padding: '16px', color: '#34d399', fontSize: '12px', fontWeight: 600 }}>
                   <CheckCircle2 size={18} style={{ margin: '0 auto 6px auto', display: 'block' }} />
                   Main Slip #{mainBill.token} ka pura maal Dispatched Slip #{dispatchedBill.token} me chala gaya hai! Koi pending nahi hai.
                 </div>
               )}
 
               {pendingCalculation.omittedCount > 0 && (
-                <div style={{ fontSize: '10px', color: '#64748b', fontStyle: 'italic', paddingTop: '2px' }}>
+                <div style={{ fontSize: '10.5px', color: 'rgba(226, 232, 240, 0.5)', fontStyle: 'italic', paddingTop: '2px' }}>
                   ℹ️ {pendingCalculation.omittedCount} full row(s) automatically omitted (jinme 0 bacha tha).
                 </div>
               )}
@@ -509,13 +540,13 @@ export const PendingSlipModal: React.FC<Props> = ({
           ) : (
             <div
               style={{
-                padding: '24px',
+                padding: '28px',
                 textAlign: 'center',
-                color: '#64748b',
-                background: 'rgba(0, 0, 0, 0.2)',
-                borderRadius: '8px',
-                border: '1px dashed rgba(255, 255, 255, 0.08)',
-                fontSize: '11.5px'
+                color: 'rgba(226, 232, 240, 0.6)',
+                background: 'rgba(255, 255, 255, 0.03)',
+                borderRadius: '16px',
+                border: '1px dashed rgba(255, 255, 255, 0.14)',
+                fontSize: '12px'
               }}
             >
               Upar se <strong>Main Slip</strong> aur <strong>Dispatched Slip</strong> chunein taaki pending hisab nikal sake.
@@ -523,22 +554,31 @@ export const PendingSlipModal: React.FC<Props> = ({
           )}
         </div>
 
-        {/* Modal Footer */}
+        {/* Apple Liquid Glass Footer */}
         <div
           style={{
-            padding: '10px 18px',
+            padding: '13px 22px',
             borderTop: '1px solid rgba(255, 255, 255, 0.08)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            background: 'rgba(30, 41, 59, 0.3)'
+            background: 'rgba(255, 255, 255, 0.03)'
           }}
         >
           <button
             type="button"
             onClick={onClose}
-            className="mac-btn"
-            style={{ fontSize: '11px', padding: '5px 12px' }}
+            style={{
+              fontSize: '12.5px',
+              fontWeight: 500,
+              padding: '7px 16px',
+              borderRadius: '999px',
+              border: '1px solid rgba(255, 255, 255, 0.14)',
+              background: 'rgba(255, 255, 255, 0.06)',
+              color: '#f8fafc',
+              cursor: 'pointer',
+              transition: 'all 0.15s ease'
+            }}
           >
             Cancel
           </button>
@@ -559,10 +599,22 @@ export const PendingSlipModal: React.FC<Props> = ({
                     );
                   }
                 }}
-                className="mac-btn"
-                style={{ fontSize: '11px', padding: '5px 12px' }}
+                style={{
+                  fontSize: '12.5px',
+                  fontWeight: 600,
+                  padding: '7px 16px',
+                  borderRadius: '999px',
+                  border: '1px solid rgba(255, 255, 255, 0.14)',
+                  background: 'rgba(255, 255, 255, 0.08)',
+                  color: '#f8fafc',
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  transition: 'all 0.15s ease'
+                }}
               >
-                <Printer size={13} color="#38bdf8" />
+                <Printer size={13} color="#7dd3fc" />
                 <span>Direct Print</span>
               </button>
             )}
@@ -571,11 +623,30 @@ export const PendingSlipModal: React.FC<Props> = ({
               type="button"
               disabled={!mainBill || !dispatchedBill || pendingCalculation.pendingRows.length === 0}
               onClick={handleApply}
-              className="mac-btn primary"
               style={{
-                fontSize: '11px',
-                padding: '5px 14px',
-                opacity: (!mainBill || !dispatchedBill || pendingCalculation.pendingRows.length === 0) ? 0.45 : 1
+                fontSize: '12.5px',
+                fontWeight: 600,
+                padding: '7px 18px',
+                borderRadius: '999px',
+                border: (!mainBill || !dispatchedBill || pendingCalculation.pendingRows.length === 0)
+                  ? '1px solid rgba(255, 255, 255, 0.08)'
+                  : '1px solid rgba(125, 211, 252, 0.45)',
+                background: (!mainBill || !dispatchedBill || pendingCalculation.pendingRows.length === 0)
+                  ? 'rgba(255, 255, 255, 0.06)'
+                  : 'linear-gradient(135deg, #38bdf8 0%, #0284c7 100%)',
+                color: (!mainBill || !dispatchedBill || pendingCalculation.pendingRows.length === 0)
+                  ? 'rgba(226, 232, 240, 0.35)'
+                  : '#ffffff',
+                cursor: (!mainBill || !dispatchedBill || pendingCalculation.pendingRows.length === 0)
+                  ? 'not-allowed'
+                  : 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                boxShadow: (!mainBill || !dispatchedBill || pendingCalculation.pendingRows.length === 0)
+                  ? 'none'
+                  : '0 8px 20px rgba(2, 132, 199, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3)',
+                transition: 'all 0.15s ease'
               }}
             >
               <Check size={13} />
