@@ -19,7 +19,7 @@ import {
 import type { BillItemGroup, RawItem } from '../types';
 import { SQLITE_CONTROL_CONVERSIONS } from '../data/sqliteControlPanel';
 import { resolveItemNameWithMode, getActiveShortcuts } from '../utils/itemExpansion';
-import { Tooltip } from './ui/shadcn';
+import { Tooltip, Select } from './ui/shadcn';
 
 interface Props {
   isOpen: boolean;
@@ -330,10 +330,12 @@ export const BillItemGroupsModal: React.FC<Props> = ({
           maxWidth: '96vw',
           height: '620px',
           maxHeight: '92vh',
-          backgroundColor: '#0c0e14',
-          border: '1px solid rgba(255, 255, 255, 0.1)',
-          borderRadius: '16px',
-          boxShadow: '0 30px 70px -15px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.05)',
+          background: 'linear-gradient(155deg, rgba(28, 36, 52, 0.94) 0%, rgba(12, 16, 26, 0.97) 100%)',
+          backdropFilter: 'blur(34px) saturate(200%)',
+          WebkitBackdropFilter: 'blur(34px) saturate(200%)',
+          border: '1px solid rgba(255, 255, 255, 0.16)',
+          borderRadius: '24px',
+          boxShadow: '0 32px 84px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.18)',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
@@ -341,12 +343,12 @@ export const BillItemGroupsModal: React.FC<Props> = ({
         }}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Sleek Header */}
+        {/* Apple Liquid Glass Header */}
         <div
           style={{
-            padding: '16px 24px',
+            padding: '18px 24px',
             borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-            backgroundColor: 'rgba(18, 21, 30, 0.65)',
+            backgroundColor: 'rgba(255, 255, 255, 0.03)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -357,39 +359,39 @@ export const BillItemGroupsModal: React.FC<Props> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div
               style={{
-                width: '38px',
-                height: '38px',
-                borderRadius: '10px',
-                background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(99, 102, 241, 0.2))',
-                border: '1px solid rgba(56, 189, 248, 0.3)',
+                width: '40px',
+                height: '40px',
+                borderRadius: '12px',
+                background: 'rgba(56, 189, 248, 0.16)',
+                border: '1px solid rgba(56, 189, 248, 0.35)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.4)'
+                boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.2)'
               }}
             >
-              <Boxes size={20} style={{ color: '#38bdf8' }} />
+              <Boxes size={20} style={{ color: '#7dd3fc' }} />
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
-                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 600, color: '#f8fafc', letterSpacing: '-0.3px' }}>
+                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#ffffff', letterSpacing: '-0.3px' }}>
                   Bill #{billToken} — Custom Item Groups
                 </h3>
                 <span
                   style={{
                     fontSize: '11px',
                     fontWeight: 600,
-                    color: '#38bdf8',
-                    background: 'rgba(56, 189, 248, 0.12)',
-                    border: '1px solid rgba(56, 189, 248, 0.25)',
-                    padding: '2px 8px',
-                    borderRadius: '5px'
+                    color: '#7dd3fc',
+                    background: 'rgba(56, 189, 248, 0.16)',
+                    border: '1px solid rgba(56, 189, 248, 0.35)',
+                    padding: '2px 10px',
+                    borderRadius: '999px'
                   }}
                 >
                   Mould Groups
                 </span>
               </div>
-              <p style={{ margin: '3px 0 0', fontSize: '12.5px', color: '#94a3b8' }}>
+              <p style={{ margin: '3px 0 0', fontSize: '12.5px', color: 'rgba(226, 232, 240, 0.65)' }}>
                 Group specific bill items to sum values into the Right Summary panel (Ctrl+G).
               </p>
             </div>
@@ -400,12 +402,12 @@ export const BillItemGroupsModal: React.FC<Props> = ({
               type="button"
               onClick={onClose}
               style={{
-                width: '32px',
-                height: '32px',
-                borderRadius: '8px',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
-                backgroundColor: 'rgba(255, 255, 255, 0.05)',
-                color: '#94a3b8',
+                width: '30px',
+                height: '30px',
+                borderRadius: '999px',
+                border: '1px solid rgba(255, 255, 255, 0.14)',
+                backgroundColor: 'rgba(255, 255, 255, 0.08)',
+                color: 'rgba(226, 232, 240, 0.78)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -413,15 +415,15 @@ export const BillItemGroupsModal: React.FC<Props> = ({
                 transition: 'all 0.15s ease'
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.12)';
+                e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.16)';
                 e.currentTarget.style.color = '#ffffff';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
-                e.currentTarget.style.color = '#94a3b8';
+                e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.08)';
+                e.currentTarget.style.color = 'rgba(226, 232, 240, 0.78)';
               }}
             >
-              <X size={16} />
+              <X size={15} />
             </button>
           </Tooltip>
         </div>
@@ -439,13 +441,13 @@ export const BillItemGroupsModal: React.FC<Props> = ({
               flexDirection: 'column',
               gap: '16px',
               overflowY: 'auto',
-              background: 'rgba(15, 18, 25, 0.4)'
+              background: 'rgba(255, 255, 255, 0.02)'
             }}
           >
             {/* Header of Left Form */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: '13px', fontWeight: 600, color: '#f1f5f9', display: 'flex', alignItems: 'center', gap: '7px' }}>
-                <FolderPlus size={15} style={{ color: '#38bdf8' }} />
+              <span style={{ fontSize: '13px', fontWeight: 600, color: '#f8fafc', display: 'flex', alignItems: 'center', gap: '7px' }}>
+                <FolderPlus size={15} style={{ color: '#7dd3fc' }} />
                 {editingGroupId ? 'Edit Group' : 'Create New Group'}
               </span>
               {editingGroupId && (
@@ -453,12 +455,13 @@ export const BillItemGroupsModal: React.FC<Props> = ({
                   type="button"
                   onClick={handleCancelEdit}
                   style={{
-                    background: 'transparent',
-                    border: 'none',
-                    color: '#94a3b8',
-                    fontSize: '12px',
-                    cursor: 'pointer',
-                    textDecoration: 'underline'
+                    background: 'rgba(255, 255, 255, 0.06)',
+                    border: '1px solid rgba(255, 255, 255, 0.12)',
+                    borderRadius: '999px',
+                    padding: '3px 10px',
+                    color: 'rgba(226, 232, 240, 0.8)',
+                    fontSize: '11.5px',
+                    cursor: 'pointer'
                   }}
                 >
                   Cancel
@@ -468,7 +471,7 @@ export const BillItemGroupsModal: React.FC<Props> = ({
 
             {/* Field: Group Name */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <label style={{ fontSize: '12px', fontWeight: 500, color: '#cbd5e1' }}>
+              <label style={{ fontSize: '12px', fontWeight: 500, color: 'rgba(226, 232, 240, 0.8)' }}>
                 Group Name / Mould Title
               </label>
               <input
@@ -486,52 +489,39 @@ export const BillItemGroupsModal: React.FC<Props> = ({
                 style={{
                   height: '36px',
                   padding: '0 12px',
-                  borderRadius: '8px',
-                  border: '1px solid rgba(255, 255, 255, 0.12)',
-                  background: 'rgba(0, 0, 0, 0.45)',
-                  color: '#f8fafc',
+                  borderRadius: '10px',
+                  border: '1px solid rgba(255, 255, 255, 0.14)',
+                  background: 'rgba(255, 255, 255, 0.06)',
+                  color: '#ffffff',
                   fontSize: '13px',
                   fontWeight: 600,
                   outline: 'none',
-                  transition: 'border-color 0.15s ease'
+                  transition: 'border-color 0.15s ease, box-shadow 0.15s ease'
                 }}
                 onFocus={(e) => {
-                  e.currentTarget.style.borderColor = '#38bdf8';
+                  e.currentTarget.style.borderColor = 'rgba(56, 189, 248, 0.55)';
+                  e.currentTarget.style.boxShadow = '0 0 0 3px rgba(56, 189, 248, 0.16)';
                 }}
                 onBlur={(e) => {
-                  e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.12)';
+                  e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.14)';
+                  e.currentTarget.style.boxShadow = 'none';
                 }}
               />
             </div>
 
             {/* Field: Target Column */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <label style={{ fontSize: '12px', fontWeight: 500, color: '#cbd5e1', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                <Columns size={13} style={{ color: '#94a3b8' }} />
+              <label style={{ fontSize: '12px', fontWeight: 500, color: 'rgba(226, 232, 240, 0.8)', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                <Columns size={13} style={{ color: '#7dd3fc' }} />
                 Calculate From Column
               </label>
-              <select
+              <Select
                 value={targetColumn}
-                onChange={(e) => setTargetColumn(e.target.value)}
-                style={{
-                  height: '36px',
-                  padding: '0 10px',
-                  borderRadius: '8px',
-                  border: '1px solid rgba(255, 255, 255, 0.12)',
-                  background: '#12151f',
-                  color: '#f8fafc',
-                  fontSize: '13px',
-                  fontWeight: 500,
-                  outline: 'none',
-                  cursor: 'pointer'
-                }}
-              >
-                {columnOptions.map(col => (
-                  <option key={col.field} value={col.field}>
-                    {col.label}
-                  </option>
-                ))}
-              </select>
+                onValueChange={(val: string) => setTargetColumn(val)}
+                style={{ width: '100%', height: '36px' }}
+                options={columnOptions.map(col => ({ value: col.field, label: col.label }))}
+                dropdownStyle={{ zIndex: 100000000 }}
+              />
             </div>
 
             {/* Field: Add Items Input (with conversion & autocomplete) */}
@@ -594,19 +584,22 @@ export const BillItemGroupsModal: React.FC<Props> = ({
                         width: '100%',
                         height: '36px',
                         padding: '0 12px',
-                        borderRadius: '8px',
-                        border: '1px solid rgba(255, 255, 255, 0.12)',
-                        background: 'rgba(0, 0, 0, 0.45)',
-                        color: '#f8fafc',
+                        borderRadius: '10px',
+                        border: '1px solid rgba(255, 255, 255, 0.14)',
+                        background: 'rgba(255, 255, 255, 0.06)',
+                        color: '#ffffff',
                         fontSize: '13px',
                         outline: 'none',
-                        boxSizing: 'border-box'
+                        boxSizing: 'border-box',
+                        transition: 'border-color 0.15s ease, box-shadow 0.15s ease'
                       }}
                       onFocusCapture={(e) => {
-                        e.currentTarget.style.borderColor = '#38bdf8';
+                        e.currentTarget.style.borderColor = 'rgba(56, 189, 248, 0.55)';
+                        e.currentTarget.style.boxShadow = '0 0 0 3px rgba(56, 189, 248, 0.16)';
                       }}
                       onBlurCapture={(e) => {
-                        e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.12)';
+                        e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.14)';
+                        e.currentTarget.style.boxShadow = 'none';
                         // Allow click on suggestion
                         setTimeout(() => setShowItemSuggestions(false), 200);
                       }}
@@ -619,17 +612,18 @@ export const BillItemGroupsModal: React.FC<Props> = ({
                     style={{
                       height: '36px',
                       padding: '0 14px',
-                      borderRadius: '8px',
-                      border: '1px solid rgba(56, 189, 248, 0.3)',
-                      background: 'rgba(56, 189, 248, 0.12)',
-                      color: '#38bdf8',
+                      borderRadius: '10px',
+                      border: '1px solid rgba(56, 189, 248, 0.4)',
+                      background: 'rgba(56, 189, 248, 0.18)',
+                      color: '#7dd3fc',
                       fontSize: '12.5px',
                       fontWeight: 600,
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
                       gap: '5px',
-                      flexShrink: 0
+                      flexShrink: 0,
+                      transition: 'all 0.15s ease'
                     }}
                     onMouseEnter={(e) => {
                       e.currentTarget.style.background = 'rgba(56, 189, 248, 0.2)';
@@ -681,12 +675,14 @@ export const BillItemGroupsModal: React.FC<Props> = ({
                       top: '100%',
                       left: 0,
                       right: '58px',
-                      marginTop: '4px',
-                      borderRadius: '8px',
-                      background: '#131620',
-                      border: '1px solid rgba(255, 255, 255, 0.14)',
-                      padding: '4px',
-                      boxShadow: '0 16px 36px rgba(0, 0, 0, 0.85)',
+                      marginTop: '6px',
+                      borderRadius: '14px',
+                      background: 'linear-gradient(155deg, rgba(28, 38, 56, 0.94) 0%, rgba(14, 20, 34, 0.96) 100%)',
+                      backdropFilter: 'blur(32px) saturate(200%)',
+                      WebkitBackdropFilter: 'blur(32px) saturate(200%)',
+                      border: '1px solid rgba(255, 255, 255, 0.22)',
+                      padding: '5px',
+                      boxShadow: '0 22px 50px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.3)',
                       zIndex: 100,
                       maxHeight: '190px',
                       overflowY: 'auto'
@@ -776,10 +772,10 @@ export const BillItemGroupsModal: React.FC<Props> = ({
                   minHeight: '80px',
                   maxHeight: '140px',
                   overflowY: 'auto',
-                  padding: '8px',
-                  borderRadius: '8px',
-                  background: 'rgba(0, 0, 0, 0.3)',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                  padding: '10px',
+                  borderRadius: '12px',
+                  background: 'rgba(255, 255, 255, 0.04)',
+                  border: '1px solid rgba(255, 255, 255, 0.1)',
                   display: 'flex',
                   flexWrap: 'wrap',
                   gap: '6px',
@@ -839,11 +835,11 @@ export const BillItemGroupsModal: React.FC<Props> = ({
               onClick={handleSaveCurrentGroup}
               style={{
                 height: '38px',
-                borderRadius: '8px',
-                border: 'none',
+                borderRadius: '999px',
+                border: '1px solid rgba(125, 211, 252, 0.45)',
                 background: editingGroupId 
-                  ? 'linear-gradient(135deg, #0284c7, #2563eb)' 
-                  : 'linear-gradient(135deg, #0ea5e9, #6366f1)',
+                  ? 'linear-gradient(135deg, #38bdf8, #2563eb)' 
+                  : 'linear-gradient(135deg, #38bdf8, #0284c7)',
                 color: '#ffffff',
                 fontSize: '13px',
                 fontWeight: 600,
@@ -852,7 +848,7 @@ export const BillItemGroupsModal: React.FC<Props> = ({
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '7px',
-                boxShadow: '0 4px 12px rgba(14, 165, 233, 0.3)',
+                boxShadow: '0 8px 20px rgba(2, 132, 199, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.32)',
                 transition: 'opacity 0.15s ease'
               }}
               onMouseEnter={(e) => { e.currentTarget.style.opacity = '0.9'; }}
@@ -940,14 +936,15 @@ export const BillItemGroupsModal: React.FC<Props> = ({
                     <div
                       key={g.id}
                       style={{
-                        padding: '12px 14px',
-                        borderRadius: '10px',
+                        padding: '13px 15px',
+                        borderRadius: '14px',
                         background: isEditingThis 
-                          ? 'rgba(56, 189, 248, 0.08)' 
-                          : 'rgba(255, 255, 255, 0.03)',
+                          ? 'rgba(56, 189, 248, 0.12)' 
+                          : 'rgba(255, 255, 255, 0.05)',
                         border: isEditingThis 
-                          ? '1px solid #38bdf8' 
-                          : '1px solid rgba(255, 255, 255, 0.08)',
+                          ? '1px solid rgba(56, 189, 248, 0.55)' 
+                          : '1px solid rgba(255, 255, 255, 0.12)',
+                        boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.08)',
                         display: 'flex',
                         flexDirection: 'column',
                         gap: '8px',
@@ -1060,12 +1057,12 @@ export const BillItemGroupsModal: React.FC<Props> = ({
           </div>
         </div>
 
-        {/* Sleek Bottom Bar */}
+        {/* Apple Liquid Glass Bottom Bar */}
         <div
           style={{
-            padding: '12px 24px',
+            padding: '14px 24px',
             borderTop: '1px solid rgba(255, 255, 255, 0.08)',
-            backgroundColor: 'rgba(18, 21, 30, 0.65)',
+            backgroundColor: 'rgba(255, 255, 255, 0.03)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -1073,8 +1070,8 @@ export const BillItemGroupsModal: React.FC<Props> = ({
             flexShrink: 0
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: '#94a3b8' }}>
-            <Sparkles size={14} style={{ color: '#38bdf8' }} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: 'rgba(226, 232, 240, 0.7)' }}>
+            <Sparkles size={14} style={{ color: '#7dd3fc' }} />
             <span>Groups are active for this bill only. Press <strong>Ctrl+G</strong> on the grid to calculate.</span>
           </div>
 
@@ -1083,13 +1080,13 @@ export const BillItemGroupsModal: React.FC<Props> = ({
             onClick={onClose}
             style={{
               height: '34px',
-              padding: '0 18px',
-              borderRadius: '8px',
-              border: '1px solid rgba(255, 255, 255, 0.14)',
+              padding: '0 20px',
+              borderRadius: '999px',
+              border: '1px solid rgba(255, 255, 255, 0.16)',
               background: 'rgba(255, 255, 255, 0.08)',
-              color: '#f8fafc',
+              color: '#ffffff',
               fontSize: '12.5px',
-              fontWeight: 500,
+              fontWeight: 600,
               cursor: 'pointer',
               transition: 'all 0.15s ease'
             }}

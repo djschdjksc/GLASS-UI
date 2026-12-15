@@ -369,7 +369,7 @@ export const PendingSlipModal: React.FC<Props> = ({
                 onValueChange={(val: string) => setMainSlipToken(val || '')}
                 style={{ width: '100%', height: '34px' }}
                 options={billSelectOptions}
-                dropdownStyle={{ zIndex: 1000000005, background: '#09090b', border: '1px solid #27272a' }}
+                dropdownStyle={{ zIndex: 1000000005 }}
               />
             </div>
 
@@ -405,7 +405,7 @@ export const PendingSlipModal: React.FC<Props> = ({
                 onValueChange={(val: string) => setDispSlipToken(val || '')}
                 style={{ width: '100%', height: '34px' }}
                 options={billSelectOptions.filter(o => o.value !== mainSlipToken)}
-                dropdownStyle={{ zIndex: 1000000005, background: '#09090b', border: '1px solid #27272a' }}
+                dropdownStyle={{ zIndex: 1000000005 }}
               />
             </div>
           </div>

@@ -143,64 +143,78 @@ export const TableSettingsDropdown: React.FC<Props> = ({
         top: `${coords.top}px`,
         ...(coords.left !== undefined ? { left: `${coords.left}px` } : {}),
         ...(coords.right !== undefined ? { right: `${coords.right}px` } : {}),
-        width: '300px',
-        backgroundColor: '#09090b',
-        border: '1px solid #27272a',
-        borderRadius: '8px',
+        width: '306px',
+        background: 'linear-gradient(155deg, rgba(28, 38, 56, 0.90) 0%, rgba(13, 18, 30, 0.94) 100%)',
+        backdropFilter: 'blur(34px) saturate(200%) brightness(1.06)',
+        WebkitBackdropFilter: 'blur(34px) saturate(200%) brightness(1.06)',
+        border: '1px solid rgba(255, 255, 255, 0.22)',
+        borderRadius: '18px',
         padding: '16px',
-        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.1)',
+        boxShadow: '0 24px 60px rgba(0, 0, 0, 0.68), inset 0 1.5px 1px rgba(255, 255, 255, 0.35)',
         zIndex: 99999999,
         display: 'flex',
         flexDirection: 'column',
         gap: '14px',
-        color: '#fafafa',
-        fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-        animation: 'shadcnPop 0.15s cubic-bezier(0.16, 1, 0.3, 1) forwards'
+        color: '#f8fafc',
+        fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Inter", sans-serif',
+        animation: 'appleGlassPop 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards'
       }}
     >
       <style>{`
-        @keyframes shadcnPop {
-          from { opacity: 0; transform: scale(0.96) translateY(-4px); }
+        @keyframes appleGlassPop {
+          from { opacity: 0; transform: scale(0.96) translateY(-6px); }
           to { opacity: 1; transform: scale(1) translateY(0); }
         }
-        .shadcn-slider {
+        .apple-glass-slider {
           -webkit-appearance: none;
           appearance: none;
           width: 100%;
           height: 5px;
-          background: #27272a;
+          background: rgba(255, 255, 255, 0.14);
           border-radius: 9999px;
           outline: none;
           transition: background 0.15s;
         }
-        .shadcn-slider::-webkit-slider-thumb {
+        .apple-glass-slider::-webkit-slider-thumb {
           -webkit-appearance: none;
           appearance: none;
-          width: 15px;
-          height: 15px;
+          width: 16px;
+          height: 16px;
           border-radius: 50%;
-          background: #fafafa;
+          background: #ffffff;
           cursor: pointer;
-          border: 2px solid #09090b;
-          box-shadow: 0 1px 3px rgba(0,0,0,0.5);
-          transition: transform 0.1s;
+          border: 2px solid rgba(56, 189, 248, 0.85);
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), 0 0 0 2px rgba(56, 189, 248, 0.2);
+          transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1);
         }
-        .shadcn-slider::-webkit-slider-thumb:hover {
+        .apple-glass-slider::-webkit-slider-thumb:hover {
           transform: scale(1.15);
         }
       `}</style>
 
-      {/* Header (Shadcn Card / Dialog Title Style) */}
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', paddingBottom: '12px', borderBottom: '1px solid #27272a' }}>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <SlidersHorizontal size={14} className="text-zinc-400" color="#a1a1aa" />
-            <span style={{ fontSize: '13px', fontWeight: 600, color: '#fafafa', letterSpacing: '-0.01em' }}>
-              Table Settings
-            </span>
+      {/* Header (macOS Tahoe Liquid Glass Header) */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '12px', borderBottom: '1px solid rgba(255, 255, 255, 0.1)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <div style={{
+            width: '30px',
+            height: '30px',
+            borderRadius: '10px',
+            background: 'rgba(56, 189, 248, 0.16)',
+            border: '1px solid rgba(56, 189, 248, 0.35)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.2)'
+          }}>
+            <SlidersHorizontal size={14} color="#7dd3fc" />
           </div>
-          <div style={{ fontSize: '11px', color: '#71717a', marginTop: '2px' }}>
-            Configure grid navigation & display size
+          <div>
+            <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#ffffff', letterSpacing: '-0.01em' }}>
+              Table Settings
+            </div>
+            <div style={{ fontSize: '10.5px', color: 'rgba(226, 232, 240, 0.65)', marginTop: '1px' }}>
+              Grid navigation &amp; display size
+            </div>
           </div>
         </div>
 
@@ -209,46 +223,48 @@ export const TableSettingsDropdown: React.FC<Props> = ({
           onClick={onClose}
           aria-label="Close"
           style={{
-            background: 'transparent',
-            border: 'none',
-            color: '#71717a',
+            background: 'rgba(255, 255, 255, 0.08)',
+            border: '1px solid rgba(255, 255, 255, 0.14)',
+            color: 'rgba(226, 232, 240, 0.78)',
             cursor: 'pointer',
-            padding: '4px',
-            borderRadius: '4px',
+            width: '26px',
+            height: '26px',
+            borderRadius: '999px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            transition: 'color 0.15s, background-color 0.15s'
+            transition: 'all 0.15s ease'
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.color = '#fafafa';
-            e.currentTarget.style.backgroundColor = '#27272a';
+            e.currentTarget.style.color = '#ffffff';
+            e.currentTarget.style.background = 'rgba(255, 255, 255, 0.18)';
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.color = '#71717a';
-            e.currentTarget.style.backgroundColor = 'transparent';
+            e.currentTarget.style.color = 'rgba(226, 232, 240, 0.78)';
+            e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
           }}
         >
-          <X size={14} />
+          <X size={13} />
         </button>
       </div>
 
-      {/* 1. ENTER JUMP DIRECTION (Shadcn Segmented Control / Grid) */}
+      {/* 1. ENTER JUMP DIRECTION */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <label style={{ fontSize: '11px', fontWeight: 500, color: '#a1a1aa', display: 'flex', alignItems: 'center', gap: '5px' }}>
-            <Keyboard size={12} color="#71717a" />
+          <label style={{ fontSize: '11.5px', fontWeight: 600, color: 'rgba(226, 232, 240, 0.85)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <Keyboard size={12} color="#7dd3fc" />
             <span>Enter Jump Direction</span>
           </label>
           <span style={{ 
             fontSize: '10px', 
-            fontWeight: 600, 
-            padding: '1px 6px', 
-            borderRadius: '4px', 
-            background: '#18181b', 
-            border: '1px solid #27272a',
-            color: '#fafafa',
-            textTransform: 'uppercase'
+            fontWeight: 700, 
+            padding: '2px 8px', 
+            borderRadius: '999px', 
+            background: 'rgba(56, 189, 248, 0.16)', 
+            border: '1px solid rgba(56, 189, 248, 0.35)',
+            color: '#7dd3fc',
+            textTransform: 'uppercase',
+            letterSpacing: '0.04em'
           }}>
             {enterDirection}
           </span>
@@ -269,57 +285,59 @@ export const TableSettingsDropdown: React.FC<Props> = ({
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  padding: '7px 9px',
-                  borderRadius: '6px',
-                  fontSize: '11px',
+                  padding: '8px 10px',
+                  borderRadius: '10px',
+                  fontSize: '11.5px',
                   fontWeight: isActive ? 600 : 500,
                   cursor: 'pointer',
                   transition: 'all 0.15s cubic-bezier(0.16, 1, 0.3, 1)',
-                  background: isActive ? '#fafafa' : '#18181b',
-                  color: isActive ? '#09090b' : '#a1a1aa',
-                  border: isActive ? '1px solid #fafafa' : '1px solid #27272a',
+                  background: isActive ? 'rgba(56, 189, 248, 0.22)' : 'rgba(255, 255, 255, 0.05)',
+                  color: isActive ? '#ffffff' : 'rgba(226, 232, 240, 0.78)',
+                  border: isActive ? '1px solid rgba(56, 189, 248, 0.55)' : '1px solid rgba(255, 255, 255, 0.1)',
+                  boxShadow: isActive ? 'inset 0 1px 0 rgba(255, 255, 255, 0.25)' : 'none',
                 }}
                 onMouseEnter={(e) => {
                   if (!isActive) {
-                    e.currentTarget.style.borderColor = '#3f3f46';
-                    e.currentTarget.style.color = '#fafafa';
-                    e.currentTarget.style.backgroundColor = '#27272a';
+                    e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.22)';
+                    e.currentTarget.style.color = '#ffffff';
+                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)';
                   }
                 }}
                 onMouseLeave={(e) => {
                   if (!isActive) {
-                    e.currentTarget.style.borderColor = '#27272a';
-                    e.currentTarget.style.color = '#a1a1aa';
-                    e.currentTarget.style.backgroundColor = '#18181b';
+                    e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+                    e.currentTarget.style.color = 'rgba(226, 232, 240, 0.78)';
+                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)';
                   }
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <span style={{ color: isActive ? '#09090b' : '#71717a' }}>{dir.icon}</span>
+                  <span style={{ color: isActive ? '#7dd3fc' : 'rgba(226, 232, 240, 0.6)' }}>{dir.icon}</span>
                   <span>{dir.label}</span>
                 </div>
-                {isActive && <Check size={12} strokeWidth={2.5} color="#09090b" />}
+                {isActive && <Check size={12} strokeWidth={2.8} color="#7dd3fc" />}
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* 2. ROW HEIGHT (Shadcn Slider & Badge Pills) */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', paddingTop: '10px', borderTop: '1px solid #18181b' }}>
+      {/* 2. ROW HEIGHT */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', paddingTop: '12px', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <label style={{ fontSize: '11px', fontWeight: 500, color: '#a1a1aa', display: 'flex', alignItems: 'center', gap: '5px' }}>
-            <Maximize2 size={12} color="#71717a" />
+          <label style={{ fontSize: '11.5px', fontWeight: 600, color: 'rgba(226, 232, 240, 0.85)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <Maximize2 size={12} color="#7dd3fc" />
             <span>Row Height</span>
           </label>
           <span style={{ 
             fontSize: '11px', 
-            fontWeight: 600, 
-            padding: '1px 6px', 
-            borderRadius: '4px', 
-            background: '#18181b', 
-            border: '1px solid #27272a',
-            color: '#fafafa'
+            fontWeight: 700, 
+            padding: '2px 8px', 
+            borderRadius: '999px', 
+            background: 'rgba(255, 255, 255, 0.08)', 
+            border: '1px solid rgba(255, 255, 255, 0.14)',
+            color: '#ffffff',
+            fontFamily: "'JetBrains Mono', monospace"
           }}>
             {rowHeight}px
           </span>
@@ -332,11 +350,11 @@ export const TableSettingsDropdown: React.FC<Props> = ({
           step="2"
           value={rowHeight}
           onChange={(e) => onSetRowHeight(Number(e.target.value))}
-          className="shadcn-slider"
+          className="apple-glass-slider"
         />
 
-        {/* Preset Badges */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '4px', marginTop: '2px' }}>
+        {/* Preset Pills */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '5px', marginTop: '2px' }}>
           {ROW_HEIGHT_PRESETS.map((p) => {
             const isSelected = rowHeight === p.value;
             return (
@@ -348,27 +366,29 @@ export const TableSettingsDropdown: React.FC<Props> = ({
                   onToast(`Row Height: ${p.value}px`, 'info');
                 }}
                 style={{
-                  padding: '4px 2px',
-                  borderRadius: '5px',
-                  border: isSelected ? '1px solid #fafafa' : '1px solid #27272a',
-                  background: isSelected ? '#fafafa' : '#18181b',
-                  color: isSelected ? '#09090b' : '#71717a',
-                  fontSize: '10px',
-                  fontWeight: isSelected ? 600 : 500,
+                  padding: '5px 2px',
+                  borderRadius: '8px',
+                  border: isSelected ? '1px solid rgba(56, 189, 248, 0.55)' : '1px solid rgba(255, 255, 255, 0.1)',
+                  background: isSelected ? 'rgba(56, 189, 248, 0.22)' : 'rgba(255, 255, 255, 0.05)',
+                  color: isSelected ? '#ffffff' : 'rgba(226, 232, 240, 0.72)',
+                  fontSize: '10.5px',
+                  fontWeight: isSelected ? 700 : 500,
                   cursor: 'pointer',
                   textAlign: 'center',
                   transition: 'all 0.15s ease'
                 }}
                 onMouseEnter={(e) => {
                   if (!isSelected) {
-                    e.currentTarget.style.borderColor = '#3f3f46';
-                    e.currentTarget.style.color = '#fafafa';
+                    e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.22)';
+                    e.currentTarget.style.color = '#ffffff';
+                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)';
                   }
                 }}
                 onMouseLeave={(e) => {
                   if (!isSelected) {
-                    e.currentTarget.style.borderColor = '#27272a';
-                    e.currentTarget.style.color = '#71717a';
+                    e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+                    e.currentTarget.style.color = 'rgba(226, 232, 240, 0.72)';
+                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)';
                   }
                 }}
               >
@@ -379,21 +399,22 @@ export const TableSettingsDropdown: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* 3. FONT SIZE (Shadcn Slider & Badge Pills) */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', paddingTop: '10px', borderTop: '1px solid #18181b' }}>
+      {/* 3. FONT SIZE */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', paddingTop: '12px', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <label style={{ fontSize: '11px', fontWeight: 500, color: '#a1a1aa', display: 'flex', alignItems: 'center', gap: '5px' }}>
-            <Type size={12} color="#71717a" />
+          <label style={{ fontSize: '11.5px', fontWeight: 600, color: 'rgba(226, 232, 240, 0.85)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <Type size={12} color="#7dd3fc" />
             <span>Table Text Size</span>
           </label>
           <span style={{ 
             fontSize: '11px', 
-            fontWeight: 600, 
-            padding: '1px 6px', 
-            borderRadius: '4px', 
-            background: '#18181b', 
-            border: '1px solid #27272a',
-            color: '#fafafa'
+            fontWeight: 700, 
+            padding: '2px 8px', 
+            borderRadius: '999px', 
+            background: 'rgba(255, 255, 255, 0.08)', 
+            border: '1px solid rgba(255, 255, 255, 0.14)',
+            color: '#ffffff',
+            fontFamily: "'JetBrains Mono', monospace"
           }}>
             {tableFontSize}px
           </span>
@@ -406,11 +427,11 @@ export const TableSettingsDropdown: React.FC<Props> = ({
           step="1"
           value={tableFontSize}
           onChange={(e) => onSetTableFontSize(Number(e.target.value))}
-          className="shadcn-slider"
+          className="apple-glass-slider"
         />
 
-        {/* Preset Badges */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '4px', marginTop: '2px' }}>
+        {/* Preset Pills */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '5px', marginTop: '2px' }}>
           {FONT_SIZE_PRESETS.map((p) => {
             const isSelected = tableFontSize === p.value;
             return (
@@ -422,27 +443,29 @@ export const TableSettingsDropdown: React.FC<Props> = ({
                   onToast(`Text Size: ${p.value}px`, 'info');
                 }}
                 style={{
-                  padding: '4px 2px',
-                  borderRadius: '5px',
-                  border: isSelected ? '1px solid #fafafa' : '1px solid #27272a',
-                  background: isSelected ? '#fafafa' : '#18181b',
-                  color: isSelected ? '#09090b' : '#71717a',
-                  fontSize: '10px',
-                  fontWeight: isSelected ? 600 : 500,
+                  padding: '5px 2px',
+                  borderRadius: '8px',
+                  border: isSelected ? '1px solid rgba(56, 189, 248, 0.55)' : '1px solid rgba(255, 255, 255, 0.1)',
+                  background: isSelected ? 'rgba(56, 189, 248, 0.22)' : 'rgba(255, 255, 255, 0.05)',
+                  color: isSelected ? '#ffffff' : 'rgba(226, 232, 240, 0.72)',
+                  fontSize: '10.5px',
+                  fontWeight: isSelected ? 700 : 500,
                   cursor: 'pointer',
                   textAlign: 'center',
                   transition: 'all 0.15s ease'
                 }}
                 onMouseEnter={(e) => {
                   if (!isSelected) {
-                    e.currentTarget.style.borderColor = '#3f3f46';
-                    e.currentTarget.style.color = '#fafafa';
+                    e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.22)';
+                    e.currentTarget.style.color = '#ffffff';
+                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)';
                   }
                 }}
                 onMouseLeave={(e) => {
                   if (!isSelected) {
-                    e.currentTarget.style.borderColor = '#27272a';
-                    e.currentTarget.style.color = '#71717a';
+                    e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+                    e.currentTarget.style.color = 'rgba(226, 232, 240, 0.72)';
+                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)';
                   }
                 }}
               >
@@ -453,8 +476,8 @@ export const TableSettingsDropdown: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* 4. RESET BUTTON (Shadcn Ghost / Destructive Outline) */}
-      <div style={{ paddingTop: '10px', borderTop: '1px solid #18181b' }}>
+      {/* 4. RESET BUTTON */}
+      <div style={{ paddingTop: '10px', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
         <button
           type="button"
           onClick={() => {
@@ -469,13 +492,13 @@ export const TableSettingsDropdown: React.FC<Props> = ({
           }}
           style={{
             width: '100%',
-            padding: '7px 10px',
-            borderRadius: '6px',
-            border: '1px solid #27272a',
-            background: 'transparent',
-            color: '#a1a1aa',
-            fontSize: '11px',
-            fontWeight: 500,
+            padding: '8px 12px',
+            borderRadius: '10px',
+            border: '1px solid rgba(255, 255, 255, 0.12)',
+            background: 'rgba(255, 255, 255, 0.05)',
+            color: 'rgba(226, 232, 240, 0.85)',
+            fontSize: '11.5px',
+            fontWeight: 600,
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
@@ -484,14 +507,14 @@ export const TableSettingsDropdown: React.FC<Props> = ({
             transition: 'all 0.15s ease'
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.color = '#ef4444';
-            e.currentTarget.style.borderColor = '#7f1d1d';
-            e.currentTarget.style.backgroundColor = 'rgba(239, 68, 68, 0.08)';
+            e.currentTarget.style.color = '#fca5a5';
+            e.currentTarget.style.borderColor = 'rgba(239, 68, 68, 0.4)';
+            e.currentTarget.style.background = 'rgba(239, 68, 68, 0.14)';
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.color = '#a1a1aa';
-            e.currentTarget.style.borderColor = '#27272a';
-            e.currentTarget.style.backgroundColor = 'transparent';
+            e.currentTarget.style.color = 'rgba(226, 232, 240, 0.85)';
+            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.12)';
+            e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)';
           }}
         >
           <RotateCcw size={12} />
@@ -499,16 +522,16 @@ export const TableSettingsDropdown: React.FC<Props> = ({
         </button>
       </div>
 
-      {/* Footer Info (Shadcn Subtle Keyboard Hint) */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '4px', fontSize: '10px', color: '#52525b' }}>
-        <span>Auto-saved to localStorage</span>
-        <span style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
+      {/* Footer Info */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '2px', fontSize: '10px', color: 'rgba(226, 232, 240, 0.45)' }}>
+        <span>Auto-saved to preferences</span>
+        <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
           <kbd style={{ 
-            padding: '1px 4px', 
-            borderRadius: '3px', 
-            background: '#18181b', 
-            border: '1px solid #27272a', 
-            color: '#a1a1aa',
+            padding: '1px 5px', 
+            borderRadius: '5px', 
+            background: 'rgba(255, 255, 255, 0.08)', 
+            border: '1px solid rgba(255, 255, 255, 0.16)', 
+            color: 'rgba(226, 232, 240, 0.8)',
             fontSize: '9px',
             fontFamily: 'monospace'
           }}>ESC</kbd>

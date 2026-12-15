@@ -1876,16 +1876,18 @@ export const RightGrid: React.FC<Props> = ({
             style={{
               width: '100%',
               maxWidth: '430px',
-              background: '#18181b',
-              border: `1.5px solid ${rateWarning.validation.isTooLow ? '#f59e0b' : '#ef4444'}`,
-              borderRadius: '16px',
+              background: 'linear-gradient(155deg, rgba(28, 36, 52, 0.94) 0%, rgba(12, 16, 26, 0.97) 100%)',
+              backdropFilter: 'blur(34px) saturate(200%)',
+              WebkitBackdropFilter: 'blur(34px) saturate(200%)',
+              border: `1.5px solid ${rateWarning.validation.isTooLow ? 'rgba(245, 158, 11, 0.6)' : 'rgba(239, 68, 68, 0.6)'}`,
+              borderRadius: '22px',
               padding: '22px 24px',
-              boxShadow: `0 25px 60px -15px ${rateWarning.validation.isTooLow ? 'rgba(245, 158, 11, 0.25)' : 'rgba(239, 68, 68, 0.25)'}, 0 0 0 1px rgba(255, 255, 255, 0.08)`,
-              color: '#f4f4f5',
+              boxShadow: `0 30px 75px -15px ${rateWarning.validation.isTooLow ? 'rgba(245, 158, 11, 0.28)' : 'rgba(239, 68, 68, 0.28)'}, inset 0 1px 0 rgba(255, 255, 255, 0.18)`,
+              color: '#f8fafc',
               display: 'flex',
               flexDirection: 'column',
               gap: '16px',
-              fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+              fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif'
             }}
           >
             {/* Icon + Title */}
@@ -1896,7 +1898,7 @@ export const RightGrid: React.FC<Props> = ({
                   height: '42px',
                   borderRadius: '12px',
                   background: rateWarning.validation.isTooLow ? 'rgba(245, 158, 11, 0.15)' : 'rgba(239, 68, 68, 0.15)',
-                  border: `1px solid ${rateWarning.validation.isTooLow ? 'rgba(245, 158, 11, 0.3)' : 'rgba(239, 68, 68, 0.3)'}`,
+                  border: `1px solid ${rateWarning.validation.isTooLow ? 'rgba(245, 158, 11, 0.35)' : 'rgba(239, 68, 68, 0.35)'}`,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -1909,7 +1911,7 @@ export const RightGrid: React.FC<Props> = ({
                 <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: rateWarning.validation.isTooLow ? '#fbbf24' : '#f87171' }}>
                   {rateWarning.validation.isTooLow ? 'Rate Bahut Kam Hai!' : 'Rate Bahut Zyada Hai!'}
                 </h3>
-                <p style={{ margin: '2px 0 0 0', fontSize: '11px', color: '#a1a1aa' }}>
+                <p style={{ margin: '2px 0 0 0', fontSize: '11px', color: 'rgba(226, 232, 240, 0.65)' }}>
                   {rateWarning.validation.isTooLow ? 'Entered rate is below minimum permitted rate' : 'Entered rate exceeds maximum permitted rate'}
                 </p>
               </div>
@@ -1918,26 +1920,26 @@ export const RightGrid: React.FC<Props> = ({
             {/* Info Card */}
             <div
               style={{
-                background: '#09090b',
-                border: '1px solid #27272a',
-                borderRadius: '10px',
+                background: 'rgba(255, 255, 255, 0.05)',
+                border: '1px solid rgba(255, 255, 255, 0.12)',
+                borderRadius: '14px',
                 padding: '12px 14px',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '8px'
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #27272a', paddingBottom: '6px' }}>
-                <span style={{ fontSize: '12px', color: '#a1a1aa' }}>Mould Name</span>
-                <span style={{ fontSize: '13px', fontWeight: 700, color: '#38bdf8' }}>{rateWarning.item.mould || '—'}</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(255, 255, 255, 0.1)', paddingBottom: '6px' }}>
+                <span style={{ fontSize: '12px', color: 'rgba(226, 232, 240, 0.68)' }}>Mould Name</span>
+                <span style={{ fontSize: '13px', fontWeight: 700, color: '#7dd3fc' }}>{rateWarning.item.mould || '—'}</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: '12px', color: '#a1a1aa' }}>Lagaya Gaya Rate</span>
+                <span style={{ fontSize: '12px', color: 'rgba(226, 232, 240, 0.68)' }}>Lagaya Gaya Rate</span>
                 <span style={{ fontSize: '16px', fontWeight: 800, color: rateWarning.validation.isTooLow ? '#fbbf24' : '#f87171' }}>
                   ₹{rateWarning.evaluatedPrice}
                 </span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '4px', borderTop: '1px dashed #27272a' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '4px', borderTop: '1px dashed rgba(255, 255, 255, 0.12)' }}>
                 <span style={{ fontSize: '11px', color: '#71717a' }}>Permitted Range</span>
                 <span style={{ fontSize: '12px', fontWeight: 600, color: '#e4e4e7' }}>
                   Min: <span style={{ color: '#34d399' }}>₹{rateWarning.validation.minRate || '0'}</span>

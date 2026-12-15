@@ -380,10 +380,12 @@ export const AppleHeader: React.FC<Props> = ({
                 width: '32px',
                 height: '32px',
                 padding: 0,
-                borderRadius: '6px',
-                borderColor: '#27272a',
-                backgroundColor: '#18181b',
-                color: '#f4f4f5',
+                borderRadius: '10px',
+                borderColor: 'rgba(255, 255, 255, 0.14)',
+                backgroundColor: 'rgba(255, 255, 255, 0.06)',
+                backdropFilter: 'blur(14px)',
+                WebkitBackdropFilter: 'blur(14px)',
+                color: '#f8fafc',
                 flexShrink: 0
               }}
             >
@@ -489,14 +491,16 @@ export const AppleHeader: React.FC<Props> = ({
             style={{
               width: '460px',
               maxWidth: '94vw',
-              background: '#09090b',
-              border: '1px solid #27272a',
-              borderRadius: '12px',
-              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.05)',
+              background: 'linear-gradient(155deg, rgba(28, 36, 52, 0.94) 0%, rgba(12, 16, 26, 0.97) 100%)',
+              backdropFilter: 'blur(34px) saturate(200%)',
+              WebkitBackdropFilter: 'blur(34px) saturate(200%)',
+              border: '1px solid rgba(255, 255, 255, 0.18)',
+              borderRadius: '22px',
+              boxShadow: '0 30px 75px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.2)',
               padding: '24px',
               display: 'flex',
               flexDirection: 'column',
-              gap: '20px',
+              gap: '18px',
               animation: 'antSlideDown 0.18s cubic-bezier(0.16, 1, 0.3, 1)'
             }}
             onClick={(e) => e.stopPropagation()}
@@ -504,20 +508,20 @@ export const AppleHeader: React.FC<Props> = ({
             {/* Header */}
             <div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                   <div style={{
-                    width: '32px',
-                    height: '32px',
-                    borderRadius: '8px',
-                    background: 'rgba(244, 244, 245, 0.08)',
-                    border: '1px solid #27272a',
+                    width: '36px',
+                    height: '36px',
+                    borderRadius: '11px',
+                    background: 'rgba(56, 189, 248, 0.16)',
+                    border: '1px solid rgba(56, 189, 248, 0.35)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center'
                   }}>
-                    <Building2 size={16} color="#f4f4f5" />
+                    <Building2 size={17} color="#7dd3fc" />
                   </div>
-                  <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 600, color: '#f4f4f5', letterSpacing: '-0.01em' }}>
+                  <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#ffffff', letterSpacing: '-0.01em' }}>
                     Save Party to Database
                   </h3>
                 </div>
@@ -528,21 +532,22 @@ export const AppleHeader: React.FC<Props> = ({
                     focusNextInput();
                   }}
                   style={{
-                    background: 'transparent',
-                    border: 'none',
-                    color: '#71717a',
+                    background: 'rgba(255, 255, 255, 0.08)',
+                    border: '1px solid rgba(255, 255, 255, 0.14)',
+                    color: 'rgba(226, 232, 240, 0.78)',
                     cursor: 'pointer',
-                    padding: '4px',
-                    borderRadius: '6px',
+                    width: '28px',
+                    height: '28px',
+                    borderRadius: '999px',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center'
                   }}
                 >
-                  <X size={16} />
+                  <X size={14} />
                 </button>
               </div>
-              <p style={{ margin: '4px 0 0', fontSize: '12.5px', color: '#a1a1aa', lineHeight: 1.4 }}>
+              <p style={{ margin: '6px 0 0', fontSize: '12.5px', color: 'rgba(226, 232, 240, 0.68)', lineHeight: 1.4 }}>
                 "{newPartyConfirm.name}" is not registered. Save permanently to auto-suggest in bills and reports.
               </p>
             </div>
@@ -551,7 +556,7 @@ export const AppleHeader: React.FC<Props> = ({
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               {/* Field 1: Party Name */}
               <div>
-                <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: '#a1a1aa', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' }}>
+                <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: 'rgba(226, 232, 240, 0.75)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' }}>
                   Party Name <span style={{ color: '#38bdf8' }}>*</span>
                 </label>
                 <input
@@ -575,23 +580,23 @@ export const AppleHeader: React.FC<Props> = ({
                     padding: '0 12px',
                     fontSize: '13.5px',
                     fontWeight: 600,
-                    color: '#f4f4f5',
-                    background: '#18181b',
-                    border: '1px solid #27272a',
-                    borderRadius: '8px',
+                    color: '#ffffff',
+                    background: 'rgba(255, 255, 255, 0.06)',
+                    border: '1px solid rgba(255, 255, 255, 0.14)',
+                    borderRadius: '10px',
                     outline: 'none',
                     boxSizing: 'border-box',
                     textTransform: 'capitalize'
                   }}
-                  onFocus={(e) => (e.target.style.borderColor = '#52525b')}
-                  onBlur={(e) => (e.target.style.borderColor = '#27272a')}
+                  onFocus={(e) => (e.target.style.borderColor = 'rgba(56, 189, 248, 0.55)')}
+                  onBlur={(e) => (e.target.style.borderColor = 'rgba(255, 255, 255, 0.14)')}
                 />
               </div>
 
               {/* Field 2: District / City (Optional) */}
               <div>
-                <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: '#a1a1aa', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' }}>
-                  District / Station <span style={{ color: '#71717a', fontWeight: 400, textTransform: 'none' }}>(Optional)</span>
+                <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: 'rgba(226, 232, 240, 0.75)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' }}>
+                  District / Station <span style={{ color: 'rgba(226, 232, 240, 0.45)', fontWeight: 400, textTransform: 'none' }}>(Optional)</span>
                 </label>
                 <input
                   id="modal-party-district"
@@ -614,23 +619,23 @@ export const AppleHeader: React.FC<Props> = ({
                     height: '38px',
                     padding: '0 12px',
                     fontSize: '13.5px',
-                    color: '#f4f4f5',
-                    background: '#18181b',
-                    border: '1px solid #27272a',
-                    borderRadius: '8px',
+                    color: '#ffffff',
+                    background: 'rgba(255, 255, 255, 0.06)',
+                    border: '1px solid rgba(255, 255, 255, 0.14)',
+                    borderRadius: '10px',
                     outline: 'none',
                     boxSizing: 'border-box',
                     textTransform: 'capitalize'
                   }}
-                  onFocus={(e) => (e.target.style.borderColor = '#52525b')}
-                  onBlur={(e) => (e.target.style.borderColor = '#27272a')}
+                  onFocus={(e) => (e.target.style.borderColor = 'rgba(56, 189, 248, 0.55)')}
+                  onBlur={(e) => (e.target.style.borderColor = 'rgba(255, 255, 255, 0.14)')}
                 />
               </div>
 
               {/* Field 3: Phone Number (Optional) */}
               <div>
-                <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: '#a1a1aa', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' }}>
-                  Phone Number <span style={{ color: '#71717a', fontWeight: 400, textTransform: 'none' }}>(Optional)</span>
+                <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: 'rgba(226, 232, 240, 0.75)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' }}>
+                  Phone Number <span style={{ color: 'rgba(226, 232, 240, 0.45)', fontWeight: 400, textTransform: 'none' }}>(Optional)</span>
                 </label>
                 <input
                   id="modal-party-phone"
@@ -649,21 +654,21 @@ export const AppleHeader: React.FC<Props> = ({
                     height: '38px',
                     padding: '0 12px',
                     fontSize: '13.5px',
-                    color: '#f4f4f5',
-                    background: '#18181b',
-                    border: '1px solid #27272a',
-                    borderRadius: '8px',
+                    color: '#ffffff',
+                    background: 'rgba(255, 255, 255, 0.06)',
+                    border: '1px solid rgba(255, 255, 255, 0.14)',
+                    borderRadius: '10px',
                     outline: 'none',
                     boxSizing: 'border-box'
                   }}
-                  onFocus={(e) => (e.target.style.borderColor = '#52525b')}
-                  onBlur={(e) => (e.target.style.borderColor = '#27272a')}
+                  onFocus={(e) => (e.target.style.borderColor = 'rgba(56, 189, 248, 0.55)')}
+                  onBlur={(e) => (e.target.style.borderColor = 'rgba(255, 255, 255, 0.14)')}
                 />
               </div>
             </div>
 
             {/* Footer Buttons */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px', paddingTop: '4px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '10px', paddingTop: '4px' }}>
               <button
                 type="button"
                 onClick={() => {
@@ -673,17 +678,15 @@ export const AppleHeader: React.FC<Props> = ({
                 style={{
                   height: '36px',
                   padding: '0 16px',
-                  borderRadius: '6px',
-                  border: '1px solid #27272a',
-                  background: 'transparent',
-                  color: '#a1a1aa',
+                  borderRadius: '999px',
+                  border: '1px solid rgba(255, 255, 255, 0.14)',
+                  background: 'rgba(255, 255, 255, 0.06)',
+                  color: '#f8fafc',
                   fontSize: '12.5px',
                   fontWeight: 500,
                   cursor: 'pointer',
                   transition: 'all 0.15s ease'
                 }}
-                onMouseEnter={(e) => { (e.currentTarget.style.background = '#18181b'); (e.currentTarget.style.color = '#f4f4f5'); }}
-                onMouseLeave={(e) => { (e.currentTarget.style.background = 'transparent'); (e.currentTarget.style.color = '#a1a1aa'); }}
               >
                 Use Once (Esc)
               </button>
@@ -695,21 +698,19 @@ export const AppleHeader: React.FC<Props> = ({
                 style={{
                   height: '36px',
                   padding: '0 18px',
-                  borderRadius: '6px',
-                  border: 'none',
-                  background: '#f4f4f5',
-                  color: '#09090b',
+                  borderRadius: '999px',
+                  border: '1px solid rgba(125, 211, 252, 0.45)',
+                  background: 'linear-gradient(135deg, #38bdf8 0%, #0284c7 100%)',
+                  color: '#ffffff',
                   fontSize: '12.5px',
                   fontWeight: 600,
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '6px',
-                  boxShadow: '0 1px 3px rgba(0,0,0,0.3)',
-                  transition: 'background 0.15s ease'
+                  boxShadow: '0 8px 20px rgba(2, 132, 199, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3)',
+                  transition: 'all 0.15s ease'
                 }}
-                onMouseEnter={(e) => (e.currentTarget.style.background = '#ffffff')}
-                onMouseLeave={(e) => (e.currentTarget.style.background = '#f4f4f5')}
               >
                 <Check size={14} />
                 <span>Save Party (Enter)</span>
@@ -740,16 +741,18 @@ export const AppleHeader: React.FC<Props> = ({
         >
           <div
             style={{
-              background: '#09090b',
-              border: '1px solid #27272a',
-              borderRadius: '10px',
+              background: 'linear-gradient(155deg, rgba(28, 36, 52, 0.94) 0%, rgba(12, 16, 26, 0.97) 100%)',
+              backdropFilter: 'blur(34px) saturate(200%)',
+              WebkitBackdropFilter: 'blur(34px) saturate(200%)',
+              border: '1px solid rgba(255, 255, 255, 0.18)',
+              borderRadius: '20px',
               padding: '22px 24px',
               width: '380px',
               maxWidth: '92vw',
               display: 'flex',
               flexDirection: 'column',
               gap: '16px',
-              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.08)'
+              boxShadow: '0 30px 75px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.2)'
             }}
             onClick={e => e.stopPropagation()}
           >

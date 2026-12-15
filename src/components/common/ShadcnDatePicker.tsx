@@ -336,35 +336,37 @@ export const ShadcnDatePicker: React.FC<ShadcnDatePickerProps> = ({
           justifyContent: 'space-between',
           height: heightStyle,
           padding: paddingStyle,
-          background: 'var(--input, #09090b)',
+          background: 'rgba(255, 255, 255, 0.06)',
+          backdropFilter: 'blur(14px)',
+          WebkitBackdropFilter: 'blur(14px)',
           border: isOpen
-            ? '1px solid var(--ring, #38bdf8)'
-            : '1px solid var(--border, #27272a)',
-          borderRadius: '6px',
-          color: value ? 'var(--foreground, #f4f4f5)' : 'var(--muted-foreground, #71717a)',
+            ? '1px solid rgba(56, 189, 248, 0.55)'
+            : '1px solid rgba(255, 255, 255, 0.14)',
+          borderRadius: '10px',
+          color: value ? '#f8fafc' : 'rgba(226, 232, 240, 0.55)',
           fontSize: fontSizeStyle,
-          fontWeight: 400,
+          fontWeight: 500,
           cursor: disabled ? 'not-allowed' : 'pointer',
           outline: 'none',
           transition: 'all 0.15s ease',
           boxShadow: isOpen
-            ? '0 0 0 2px rgba(56, 189, 248, 0.25)'
-            : '0 1px 2px rgba(0, 0, 0, 0.1)',
+            ? '0 0 0 3px rgba(56, 189, 248, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.18)'
+            : 'inset 0 1px 0 rgba(255, 255, 255, 0.12)',
           userSelect: 'none',
           gap: '8px',
           minWidth: size === 'sm' ? '130px' : '150px',
-          fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+          fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif'
         }}
         onMouseEnter={(e) => {
           if (!disabled && !isOpen) {
-            e.currentTarget.style.borderColor = '#3f3f46';
-            e.currentTarget.style.background = '#18181b';
+            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.25)';
+            e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)';
           }
         }}
         onMouseLeave={(e) => {
           if (!disabled && !isOpen) {
-            e.currentTarget.style.borderColor = 'var(--border, #27272a)';
-            e.currentTarget.style.background = 'var(--input, #09090b)';
+            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.14)';
+            e.currentTarget.style.background = 'rgba(255, 255, 255, 0.06)';
           }
         }}
       >
@@ -450,14 +452,16 @@ export const ShadcnDatePicker: React.FC<ShadcnDatePickerProps> = ({
               bottom: coords.openUpward ? `${Math.max(8, window.innerHeight - coords.top)}px` : 'auto',
               left: `${coords.left}px`,
               zIndex: 99999999,
-              width: '280px',
-              background: '#09090b',
-              border: '1px solid #27272a',
-              borderRadius: '8px',
-              padding: '12px',
-              boxShadow: '0 12px 32px rgba(0, 0, 0, 0.85), 0 0 1px rgba(255, 255, 255, 0.15)',
-              fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-              animation: 'shadcnSelectFadeIn 0.12s ease-out',
+              width: '286px',
+              background: 'linear-gradient(155deg, rgba(28, 38, 56, 0.92) 0%, rgba(13, 18, 30, 0.95) 100%)',
+              backdropFilter: 'blur(34px) saturate(200%) brightness(1.06)',
+              WebkitBackdropFilter: 'blur(34px) saturate(200%) brightness(1.06)',
+              border: '1px solid rgba(255, 255, 255, 0.22)',
+              borderRadius: '18px',
+              padding: '14px',
+              boxShadow: '0 24px 60px rgba(0, 0, 0, 0.68), inset 0 1.5px 1px rgba(255, 255, 255, 0.35)',
+              fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif',
+              animation: 'shadcnSelectFadeIn 0.14s cubic-bezier(0.16, 1, 0.3, 1)',
               boxSizing: 'border-box'
             }}
           >
@@ -469,8 +473,8 @@ export const ShadcnDatePicker: React.FC<ShadcnDatePickerProps> = ({
                   alignItems: 'center',
                   gap: '5px',
                   marginBottom: '10px',
-                  paddingBottom: '8px',
-                  borderBottom: '1px solid #27272a',
+                  paddingBottom: '10px',
+                  borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
                   overflowX: 'auto'
                 }}
               >
@@ -478,11 +482,11 @@ export const ShadcnDatePicker: React.FC<ShadcnDatePickerProps> = ({
                   type="button"
                   onClick={setPresetToday}
                   style={{
-                    background: isToday ? '#ffffff' : '#18181b',
-                    color: isToday ? '#09090b' : '#f4f4f5',
-                    border: '1px solid #27272a',
-                    borderRadius: '5px',
-                    padding: '3px 8px',
+                    background: isToday ? 'rgba(56, 189, 248, 0.25)' : 'rgba(255, 255, 255, 0.06)',
+                    color: isToday ? '#7dd3fc' : '#f8fafc',
+                    border: isToday ? '1px solid rgba(56, 189, 248, 0.5)' : '1px solid rgba(255, 255, 255, 0.12)',
+                    borderRadius: '999px',
+                    padding: '3px 10px',
                     fontSize: '11px',
                     fontWeight: 600,
                     cursor: 'pointer',
@@ -495,11 +499,11 @@ export const ShadcnDatePicker: React.FC<ShadcnDatePickerProps> = ({
                   type="button"
                   onClick={setPresetYesterday}
                   style={{
-                    background: '#18181b',
-                    color: '#f4f4f5',
-                    border: '1px solid #27272a',
-                    borderRadius: '5px',
-                    padding: '3px 8px',
+                    background: 'rgba(255, 255, 255, 0.06)',
+                    color: '#f8fafc',
+                    border: '1px solid rgba(255, 255, 255, 0.12)',
+                    borderRadius: '999px',
+                    padding: '3px 10px',
                     fontSize: '11px',
                     fontWeight: 500,
                     cursor: 'pointer'
@@ -511,11 +515,11 @@ export const ShadcnDatePicker: React.FC<ShadcnDatePickerProps> = ({
                   type="button"
                   onClick={setPresetTomorrow}
                   style={{
-                    background: '#18181b',
-                    color: '#f4f4f5',
-                    border: '1px solid #27272a',
-                    borderRadius: '5px',
-                    padding: '3px 8px',
+                    background: 'rgba(255, 255, 255, 0.06)',
+                    color: '#f8fafc',
+                    border: '1px solid rgba(255, 255, 255, 0.12)',
+                    borderRadius: '999px',
+                    padding: '3px 10px',
                     fontSize: '11px',
                     fontWeight: 500,
                     cursor: 'pointer'
@@ -1097,30 +1101,34 @@ export const ShadcnDateRangePicker: React.FC<ShadcnDateRangePickerProps> = ({
           justifyContent: 'space-between',
           height: heightStyle,
           padding: paddingStyle,
-          background: 'var(--input, #09090b)',
-          border: isOpen ? '1px solid var(--ring, #38bdf8)' : '1px solid var(--border, #27272a)',
-          borderRadius: '6px',
-          color: startDate ? '#f4f4f5' : '#71717a',
+          background: 'rgba(255, 255, 255, 0.06)',
+          backdropFilter: 'blur(14px)',
+          WebkitBackdropFilter: 'blur(14px)',
+          border: isOpen ? '1px solid rgba(56, 189, 248, 0.55)' : '1px solid rgba(255, 255, 255, 0.14)',
+          borderRadius: '10px',
+          color: startDate ? '#f8fafc' : 'rgba(226, 232, 240, 0.55)',
           fontSize: fontSizeStyle,
-          fontWeight: 400,
+          fontWeight: 500,
           cursor: disabled ? 'not-allowed' : 'pointer',
           outline: 'none',
           transition: 'all 0.15s ease',
-          boxShadow: isOpen ? '0 0 0 2px rgba(56, 189, 248, 0.25)' : '0 1px 2px rgba(0, 0, 0, 0.1)',
+          boxShadow: isOpen
+            ? '0 0 0 3px rgba(56, 189, 248, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.18)'
+            : 'inset 0 1px 0 rgba(255, 255, 255, 0.12)',
           userSelect: 'none',
           gap: '8px',
-          fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+          fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif'
         }}
         onMouseEnter={(e) => {
           if (!disabled && !isOpen) {
-            e.currentTarget.style.borderColor = '#3f3f46';
-            e.currentTarget.style.background = '#18181b';
+            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.25)';
+            e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)';
           }
         }}
         onMouseLeave={(e) => {
           if (!disabled && !isOpen) {
-            e.currentTarget.style.borderColor = 'var(--border, #27272a)';
-            e.currentTarget.style.background = 'var(--input, #09090b)';
+            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.14)';
+            e.currentTarget.style.background = 'rgba(255, 255, 255, 0.06)';
           }
         }}
       >
@@ -1146,14 +1154,16 @@ export const ShadcnDateRangePicker: React.FC<ShadcnDateRangePickerProps> = ({
               bottom: coords.openUpward ? `${Math.max(8, window.innerHeight - coords.top)}px` : 'auto',
               left: `${coords.left}px`,
               zIndex: 99999999,
-              width: '320px',
-              background: '#09090b',
-              border: '1px solid #27272a',
-              borderRadius: '8px',
-              padding: '12px',
-              boxShadow: '0 12px 32px rgba(0, 0, 0, 0.85), 0 0 1px rgba(255, 255, 255, 0.15)',
-              fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-              animation: 'shadcnSelectFadeIn 0.12s ease-out',
+              width: '326px',
+              background: 'linear-gradient(155deg, rgba(28, 38, 56, 0.92) 0%, rgba(13, 18, 30, 0.95) 100%)',
+              backdropFilter: 'blur(34px) saturate(200%) brightness(1.06)',
+              WebkitBackdropFilter: 'blur(34px) saturate(200%) brightness(1.06)',
+              border: '1px solid rgba(255, 255, 255, 0.22)',
+              borderRadius: '18px',
+              padding: '14px',
+              boxShadow: '0 24px 60px rgba(0, 0, 0, 0.68), inset 0 1.5px 1px rgba(255, 255, 255, 0.35)',
+              fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif',
+              animation: 'shadcnSelectFadeIn 0.14s cubic-bezier(0.16, 1, 0.3, 1)',
               boxSizing: 'border-box'
             }}
           >

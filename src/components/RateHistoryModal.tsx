@@ -405,8 +405,9 @@ export const RateHistoryModal: React.FC<Props> = ({
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.75)',
-        backdropFilter: 'blur(8px)',
+        backgroundColor: 'rgba(0, 0, 0, 0.58)',
+        backdropFilter: 'blur(16px)',
+        WebkitBackdropFilter: 'blur(16px)',
         zIndex: 9999999,
         display: 'flex',
         alignItems: 'center',
@@ -418,55 +419,58 @@ export const RateHistoryModal: React.FC<Props> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      {/* Shadcn Card Dialog Modal */}
+      {/* macOS Tahoe Liquid Glass Modal */}
       <div
         style={{
           width: '840px',
           maxWidth: '96vw',
           maxHeight: '92vh',
-          backgroundColor: '#09090b',
-          border: '1px solid #27272a',
-          borderRadius: '12px',
-          boxShadow: '0 25px 60px rgba(0, 0, 0, 0.85), 0 0 1px rgba(255, 255, 255, 0.2)',
+          background: 'linear-gradient(155deg, rgba(28, 36, 52, 0.94) 0%, rgba(12, 16, 26, 0.97) 100%)',
+          backdropFilter: 'blur(34px) saturate(200%)',
+          WebkitBackdropFilter: 'blur(34px) saturate(200%)',
+          border: '1px solid rgba(255, 255, 255, 0.16)',
+          borderRadius: '22px',
+          boxShadow: '0 32px 84px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.18)',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
           animation: 'antSlideDown 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
-          fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+          fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif'
         }}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header (Shadcn DialogHeader) */}
+        {/* Header (Apple Liquid Glass Header) */}
         <div style={{
           padding: '18px 24px 14px',
-          borderBottom: '1px solid #27272a',
+          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
           display: 'flex',
           alignItems: 'flex-start',
           justifyContent: 'space-between',
           gap: '12px',
-          background: '#0e0e11'
+          background: 'rgba(255, 255, 255, 0.03)'
         }}>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
               <div style={{
-                width: '34px',
-                height: '34px',
-                borderRadius: '8px',
-                backgroundColor: '#18181b',
-                border: '1px solid #27272a',
+                width: '38px',
+                height: '38px',
+                borderRadius: '12px',
+                background: 'rgba(56, 189, 248, 0.16)',
+                border: '1px solid rgba(56, 189, 248, 0.35)',
+                boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.2)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center'
               }}>
-                <History size={17} color="#38bdf8" />
+                <History size={18} color="#7dd3fc" />
               </div>
               <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                   <h2 style={{
                     margin: 0,
                     fontSize: '16px',
-                    fontWeight: 600,
-                    color: '#fafafa',
+                    fontWeight: 700,
+                    color: '#ffffff',
                     letterSpacing: '-0.02em'
                   }}>
                     Recent Rate History
@@ -475,11 +479,11 @@ export const RateHistoryModal: React.FC<Props> = ({
                     <span style={{
                       fontSize: '11px',
                       fontWeight: 600,
-                      padding: '2px 8px',
-                      borderRadius: '5px',
-                      backgroundColor: 'rgba(56, 189, 248, 0.12)',
-                      border: '1px solid rgba(56, 189, 248, 0.28)',
-                      color: '#38bdf8'
+                      padding: '2px 10px',
+                      borderRadius: '999px',
+                      backgroundColor: 'rgba(56, 189, 248, 0.16)',
+                      border: '1px solid rgba(56, 189, 248, 0.35)',
+                      color: '#7dd3fc'
                     }}>
                       Party: {currentParty}
                     </span>
@@ -488,7 +492,7 @@ export const RateHistoryModal: React.FC<Props> = ({
                 <p style={{
                   margin: '3px 0 0',
                   fontSize: '12px',
-                  color: '#a1a1aa'
+                  color: 'rgba(226, 232, 240, 0.65)'
                 }}>
                   {currentParty
                     ? `Showing rate history & last bill date (kab gaya) for "${currentParty}".`
@@ -503,12 +507,12 @@ export const RateHistoryModal: React.FC<Props> = ({
               type="button"
               onClick={onClose}
               style={{
-                width: '28px',
-                height: '28px',
-                borderRadius: '6px',
-                border: '1px solid #27272a',
-                backgroundColor: '#18181b',
-                color: '#a1a1aa',
+                width: '30px',
+                height: '30px',
+                borderRadius: '999px',
+                border: '1px solid rgba(255, 255, 255, 0.14)',
+                backgroundColor: 'rgba(255, 255, 255, 0.08)',
+                color: 'rgba(226, 232, 240, 0.78)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -521,11 +525,11 @@ export const RateHistoryModal: React.FC<Props> = ({
           </Tooltip>
         </div>
 
-        {/* Toolbar & Filters (Shadcn Tabs & Input) */}
+        {/* Toolbar & Filters */}
         <div style={{
           padding: '12px 24px',
-          borderBottom: '1px solid #27272a',
-          backgroundColor: '#0c0a09',
+          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          backgroundColor: 'rgba(255, 255, 255, 0.02)',
           display: 'flex',
           flexDirection: 'column',
           gap: '10px'
@@ -534,7 +538,7 @@ export const RateHistoryModal: React.FC<Props> = ({
           <div style={{ position: 'relative', width: '100%' }}>
             <Search
               size={15}
-              color="#71717a"
+              color="rgba(226, 232, 240, 0.55)"
               style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }}
             />
             <input
@@ -546,14 +550,23 @@ export const RateHistoryModal: React.FC<Props> = ({
               style={{
                 width: '100%',
                 height: '36px',
-                padding: '0 12px 0 36px',
-                backgroundColor: '#18181b',
-                border: '1px solid #27272a',
-                borderRadius: '6px',
-                color: '#fafafa',
+                padding: '0 14px 0 36px',
+                backgroundColor: 'rgba(255, 255, 255, 0.06)',
+                border: '1px solid rgba(255, 255, 255, 0.12)',
+                borderRadius: '11px',
+                color: '#ffffff',
                 fontSize: '13px',
                 outline: 'none',
-                boxSizing: 'border-box'
+                boxSizing: 'border-box',
+                transition: 'border-color 0.15s ease, box-shadow 0.15s ease'
+              }}
+              onFocus={(e) => {
+                e.currentTarget.style.borderColor = 'rgba(56, 189, 248, 0.55)';
+                e.currentTarget.style.boxShadow = '0 0 0 3px rgba(56, 189, 248, 0.16)';
+              }}
+              onBlur={(e) => {
+                e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.12)';
+                e.currentTarget.style.boxShadow = 'none';
               }}
             />
             {searchQuery && (
@@ -565,27 +578,32 @@ export const RateHistoryModal: React.FC<Props> = ({
                   right: '10px',
                   top: '50%',
                   transform: 'translateY(-50%)',
-                  background: 'transparent',
+                  background: 'rgba(255, 255, 255, 0.1)',
                   border: 'none',
-                  color: '#71717a',
+                  borderRadius: '999px',
+                  width: '20px',
+                  height: '20px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: 'rgba(226, 232, 240, 0.75)',
                   cursor: 'pointer'
                 }}
               >
-                <X size={13} />
+                <X size={12} />
               </button>
             )}
           </div>
 
-          {/* Bottom Row: Tabs & Select All */}
+          {/* Bottom Row: Apple Segmented Tabs & Select All */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
-            {/* Shadcn Tabs List */}
             <div style={{
               display: 'inline-flex',
-              backgroundColor: '#18181b',
+              backgroundColor: 'rgba(255, 255, 255, 0.05)',
               padding: '3px',
-              borderRadius: '8px',
-              border: '1px solid #27272a',
-              gap: '2px'
+              borderRadius: '11px',
+              border: '1px solid rgba(255, 255, 255, 0.1)',
+              gap: '3px'
             }}>
               {currentParty && (
                 <button
@@ -593,10 +611,10 @@ export const RateHistoryModal: React.FC<Props> = ({
                   onClick={() => setActiveTab('party')}
                   style={{
                     padding: '5px 12px',
-                    borderRadius: '6px',
-                    border: 'none',
-                    backgroundColor: activeTab === 'party' ? '#27272a' : 'transparent',
-                    color: activeTab === 'party' ? '#38bdf8' : '#a1a1aa',
+                    borderRadius: '8px',
+                    border: activeTab === 'party' ? '1px solid rgba(56, 189, 248, 0.45)' : '1px solid transparent',
+                    backgroundColor: activeTab === 'party' ? 'rgba(56, 189, 248, 0.2)' : 'transparent',
+                    color: activeTab === 'party' ? '#7dd3fc' : 'rgba(226, 232, 240, 0.72)',
                     fontSize: '12px',
                     fontWeight: 600,
                     cursor: 'pointer',
@@ -616,10 +634,10 @@ export const RateHistoryModal: React.FC<Props> = ({
                 onClick={() => setActiveTab('all')}
                 style={{
                   padding: '5px 12px',
-                  borderRadius: '6px',
-                  border: 'none',
-                  backgroundColor: activeTab === 'all' ? '#27272a' : 'transparent',
-                  color: activeTab === 'all' ? '#fafafa' : '#a1a1aa',
+                  borderRadius: '8px',
+                  border: activeTab === 'all' ? '1px solid rgba(255, 255, 255, 0.2)' : '1px solid transparent',
+                  backgroundColor: activeTab === 'all' ? 'rgba(255, 255, 255, 0.12)' : 'transparent',
+                  color: activeTab === 'all' ? '#ffffff' : 'rgba(226, 232, 240, 0.72)',
                   fontSize: '12px',
                   fontWeight: 500,
                   cursor: 'pointer',
@@ -638,10 +656,10 @@ export const RateHistoryModal: React.FC<Props> = ({
                 onClick={() => setActiveTab('current_bill')}
                 style={{
                   padding: '5px 12px',
-                  borderRadius: '6px',
-                  border: 'none',
-                  backgroundColor: activeTab === 'current_bill' ? '#27272a' : 'transparent',
-                  color: activeTab === 'current_bill' ? '#fafafa' : '#a1a1aa',
+                  borderRadius: '8px',
+                  border: activeTab === 'current_bill' ? '1px solid rgba(255, 255, 255, 0.2)' : '1px solid transparent',
+                  backgroundColor: activeTab === 'current_bill' ? 'rgba(255, 255, 255, 0.12)' : 'transparent',
+                  color: activeTab === 'current_bill' ? '#ffffff' : 'rgba(226, 232, 240, 0.72)',
                   fontSize: '12px',
                   fontWeight: 500,
                   cursor: 'pointer',
@@ -664,24 +682,25 @@ export const RateHistoryModal: React.FC<Props> = ({
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '6px',
-                padding: '5px 10px',
-                borderRadius: '6px',
-                backgroundColor: 'transparent',
-                border: '1px solid #27272a',
-                color: '#d4d4d8',
+                padding: '6px 12px',
+                borderRadius: '999px',
+                backgroundColor: 'rgba(255, 255, 255, 0.06)',
+                border: '1px solid rgba(255, 255, 255, 0.14)',
+                color: '#f8fafc',
                 fontSize: '12px',
-                fontWeight: 500,
-                cursor: 'pointer'
+                fontWeight: 600,
+                cursor: 'pointer',
+                transition: 'all 0.15s ease'
               }}
             >
               {selectedMoulds.size === filteredData.length && filteredData.length > 0 ? (
                 <>
-                  <CheckSquare size={13} color="#fafafa" />
+                  <CheckSquare size={13} color="#7dd3fc" />
                   <span>Deselect All</span>
                 </>
               ) : (
                 <>
-                  <Square size={13} color="#71717a" />
+                  <Square size={13} color="rgba(226, 232, 240, 0.65)" />
                   <span>Select All ({filteredData.length})</span>
                 </>
               )}
@@ -689,12 +708,12 @@ export const RateHistoryModal: React.FC<Props> = ({
           </div>
         </div>
 
-        {/* Items List Table (Shadcn Table Style) */}
+        {/* Items List Table */}
         <div style={{
           flex: 1,
           overflowY: 'auto',
           maxHeight: '460px',
-          backgroundColor: '#09090b'
+          backgroundColor: 'transparent'
         }}>
           {filteredData.length === 0 ? (
             <div style={{
@@ -705,11 +724,11 @@ export const RateHistoryModal: React.FC<Props> = ({
               alignItems: 'center',
               gap: '8px'
             }}>
-              <Package size={32} color="#52525b" />
-              <div style={{ fontSize: '13px', fontWeight: 600, color: '#a1a1aa' }}>
+              <Package size={32} color="rgba(226, 232, 240, 0.35)" />
+              <div style={{ fontSize: '13px', fontWeight: 600, color: '#e2e8f0' }}>
                 No rate history found
               </div>
-              <div style={{ fontSize: '12px', color: '#71717a', maxWidth: '340px' }}>
+              <div style={{ fontSize: '12px', color: 'rgba(226, 232, 240, 0.55)', maxWidth: '340px' }}>
                 {activeTab === 'party'
                   ? `No previous bills found with items for "${currentParty}". Switch to "All Unique Items" to view rates from all bills.`
                   : activeTab === 'current_bill'
@@ -719,20 +738,27 @@ export const RateHistoryModal: React.FC<Props> = ({
             </div>
           ) : (
             <Table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-              <TableHeader style={{ position: 'sticky', top: 0, zIndex: 10, backgroundColor: '#18181b' }}>
+              <TableHeader style={{
+                position: 'sticky',
+                top: 0,
+                zIndex: 10,
+                backgroundColor: 'rgba(18, 24, 36, 0.90)',
+                backdropFilter: 'blur(16px)',
+                WebkitBackdropFilter: 'blur(16px)'
+              }}>
                 <TableRow style={{
-                  borderBottom: '1px solid #27272a',
+                  borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
                   fontSize: '11px',
                   fontWeight: 600,
                   textTransform: 'uppercase',
                   letterSpacing: '0.05em',
-                  color: '#a1a1aa'
+                  color: 'rgba(226, 232, 240, 0.65)'
                 }}>
-                  <TableHead style={{ padding: '9px 12px', width: '38px', textAlign: 'center' }}></TableHead>
-                  <TableHead style={{ padding: '9px 14px' }}>Item / Mould Specification</TableHead>
-                  <TableHead style={{ padding: '9px 14px', textAlign: 'right' }}>Recent Rate</TableHead>
-                  <TableHead style={{ padding: '9px 14px' }}>Most Recent Bill (Kab Gaya)</TableHead>
-                  <TableHead style={{ padding: '9px 14px' }}>Billed Party Context</TableHead>
+                  <TableHead style={{ padding: '10px 12px', width: '38px', textAlign: 'center' }}></TableHead>
+                  <TableHead style={{ padding: '10px 14px' }}>Item / Mould Specification</TableHead>
+                  <TableHead style={{ padding: '10px 14px', textAlign: 'right' }}>Recent Rate</TableHead>
+                  <TableHead style={{ padding: '10px 14px' }}>Most Recent Bill (Kab Gaya)</TableHead>
+                  <TableHead style={{ padding: '10px 14px' }}>Billed Party Context</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -744,28 +770,27 @@ export const RateHistoryModal: React.FC<Props> = ({
                       key={item.id}
                       onClick={() => toggleSelect(item.mould)}
                       style={{
-                        borderBottom: '1px solid #27272a',
-                        backgroundColor: isSelected ? 'rgba(56, 189, 248, 0.16)' : 'transparent',
-                        outline: isSelected ? '2px solid rgba(56, 189, 248, 0.75)' : 'none',
-                        outlineOffset: '-2px',
-                        boxShadow: isSelected ? 'inset 0 0 0 1px rgba(56, 189, 248, 0.3)' : 'none',
+                        borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+                        backgroundColor: isSelected ? 'rgba(56, 189, 248, 0.14)' : 'transparent',
+                        boxShadow: isSelected ? 'inset 3px 0 0 #38bdf8' : 'none',
                         cursor: 'pointer',
-                        transition: 'background-color 0.1s ease',
+                        transition: 'background-color 0.12s ease',
                         fontSize: '12.5px'
                       }}
                     >
                       {/* Checkbox */}
                       <TableCell style={{ padding: '10px 12px', textAlign: 'center' }}>
                         <div style={{
-                          width: '16px',
-                          height: '16px',
-                          borderRadius: '4px',
-                          border: isSelected ? '1px solid #38bdf8' : '1px solid #3f3f46',
-                          backgroundColor: isSelected ? '#38bdf8' : 'transparent',
+                          width: '17px',
+                          height: '17px',
+                          borderRadius: '6px',
+                          border: isSelected ? '1px solid #38bdf8' : '1px solid rgba(255, 255, 255, 0.25)',
+                          backgroundColor: isSelected ? '#38bdf8' : 'rgba(255, 255, 255, 0.05)',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          margin: '0 auto'
+                          margin: '0 auto',
+                          transition: 'all 0.12s ease'
                         }}>
                           {isSelected && <Check size={11} color="#09090b" strokeWidth={3} />}
                         </div>
@@ -895,24 +920,24 @@ export const RateHistoryModal: React.FC<Props> = ({
           )}
         </div>
 
-        {/* Footer (Shadcn DialogFooter & Actions) */}
+        {/* Footer (Apple Liquid Glass Footer) */}
         <div style={{
           padding: '14px 24px',
-          borderTop: '1px solid #27272a',
-          backgroundColor: '#0c0a09',
+          borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+          backgroundColor: 'rgba(255, 255, 255, 0.03)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: '12px'
         }}>
           {/* Left stats */}
-          <div style={{ fontSize: '12px', color: '#a1a1aa' }}>
+          <div style={{ fontSize: '12px', color: 'rgba(226, 232, 240, 0.65)' }}>
             <span>Selected: </span>
-            <strong style={{ color: '#fafafa' }}>{selectedMoulds.size}</strong> of {filteredData.length} items
+            <strong style={{ color: '#ffffff' }}>{selectedMoulds.size}</strong> of {filteredData.length} items
           </div>
 
           {/* Right Action Buttons */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             {/* Cancel Button */}
             <button
               type="button"
@@ -920,40 +945,43 @@ export const RateHistoryModal: React.FC<Props> = ({
               style={{
                 height: '36px',
                 padding: '0 16px',
-                borderRadius: '6px',
-                border: '1px solid #27272a',
-                backgroundColor: 'transparent',
-                color: '#fafafa',
+                borderRadius: '999px',
+                border: '1px solid rgba(255, 255, 255, 0.14)',
+                backgroundColor: 'rgba(255, 255, 255, 0.06)',
+                color: '#f8fafc',
                 fontSize: '13px',
                 fontWeight: 500,
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '6px'
+                gap: '6px',
+                transition: 'all 0.15s ease'
               }}
             >
               Cancel (Esc)
             </button>
 
-            {/* Load Button (Primary Shadcn Button) */}
+            {/* Load Button (Apple Liquid Blue Pill) */}
             <button
               type="button"
               onClick={handleApply}
               disabled={selectedMoulds.size === 0}
               style={{
                 height: '36px',
-                padding: '0 18px',
-                borderRadius: '6px',
-                border: 'none',
-                backgroundColor: selectedMoulds.size > 0 ? '#fafafa' : '#27272a',
-                color: selectedMoulds.size > 0 ? '#09090b' : '#71717a',
+                padding: '0 20px',
+                borderRadius: '999px',
+                border: selectedMoulds.size > 0 ? '1px solid rgba(125, 211, 252, 0.45)' : '1px solid rgba(255, 255, 255, 0.08)',
+                background: selectedMoulds.size > 0
+                  ? 'linear-gradient(135deg, #38bdf8 0%, #0284c7 100%)'
+                  : 'rgba(255, 255, 255, 0.06)',
+                color: selectedMoulds.size > 0 ? '#ffffff' : 'rgba(226, 232, 240, 0.35)',
                 fontSize: '13px',
                 fontWeight: 600,
                 cursor: selectedMoulds.size > 0 ? 'pointer' : 'not-allowed',
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '6px',
-                boxShadow: selectedMoulds.size > 0 ? '0 1px 3px rgba(0, 0, 0, 0.4)' : 'none',
+                boxShadow: selectedMoulds.size > 0 ? '0 8px 20px rgba(2, 132, 199, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.35)' : 'none',
                 transition: 'all 0.15s ease'
               }}
             >

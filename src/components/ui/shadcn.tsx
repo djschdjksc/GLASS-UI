@@ -1023,25 +1023,29 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            borderRadius: '6px',
+            borderRadius: '10px',
             border: isOpen
-              ? '1px solid #52525b'
+              ? '1px solid rgba(56, 189, 248, 0.55)'
               : isFocused
-              ? '1px solid #a1a1aa'
-              : '1px solid #27272a',
-            boxShadow: isFocused && !isOpen ? '0 0 0 2px rgba(161,161,170,0.15)' : 'none',
-            background: '#09090b',
+              ? '1px solid rgba(255, 255, 255, 0.28)'
+              : '1px solid rgba(255, 255, 255, 0.14)',
+            boxShadow: isOpen || isFocused
+              ? '0 0 0 3px rgba(56, 189, 248, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.18)'
+              : 'inset 0 1px 0 rgba(255, 255, 255, 0.12)',
+            background: 'rgba(255, 255, 255, 0.06)',
+            backdropFilter: 'blur(14px)',
+            WebkitBackdropFilter: 'blur(14px)',
             padding: '0 10px',
             fontSize: '12px',
             fontWeight: 500,
-            color: activeOption || internalValue ? '#f4f4f5' : '#71717a',
+            color: activeOption || internalValue ? '#f8fafc' : 'rgba(226, 232, 240, 0.55)',
             cursor: disabled ? 'not-allowed' : 'pointer',
             opacity: disabled ? 0.5 : 1,
             outline: 'none',
             userSelect: 'none',
             boxSizing: 'border-box',
-            transition: 'border-color 0.15s ease, background-color 0.15s ease',
-            fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif',
+            transition: 'border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease',
+            fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Inter", sans-serif',
             gap: '8px',
             ...style
           }}
@@ -1094,15 +1098,17 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
                 maxWidth: '420px',
                 maxHeight: '280px',
                 overflowY: 'auto',
-                background: '#121215',
-                border: '1px solid #27272a',
-                borderRadius: '8px',
-                padding: '4px',
-                boxShadow: '0 16px 36px rgba(0, 0, 0, 0.9), 0 0 1px rgba(255, 255, 255, 0.15)',
+                background: 'linear-gradient(155deg, rgba(28, 38, 56, 0.90) 0%, rgba(14, 20, 34, 0.92) 100%)',
+                backdropFilter: 'blur(32px) saturate(200%) brightness(1.06)',
+                WebkitBackdropFilter: 'blur(32px) saturate(200%) brightness(1.06)',
+                border: '1px solid rgba(255, 255, 255, 0.22)',
+                borderRadius: '14px',
+                padding: '5px',
+                boxShadow: '0 24px 56px rgba(0, 0, 0, 0.65), inset 0 1.5px 1px rgba(255, 255, 255, 0.35)',
                 zIndex: 99999999,
-                fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif',
+                fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Inter", sans-serif',
                 boxSizing: 'border-box',
-                animation: 'shadcnSelectFadeIn 0.1s ease-out',
+                animation: 'shadcnSelectFadeIn 0.12s cubic-bezier(0.16, 1, 0.3, 1)',
                 ...dropdownStyle
               }}
             >
@@ -1121,7 +1127,7 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
                           padding: '6px 8px 3px',
                           fontSize: '10.5px',
                           fontWeight: 600,
-                          color: '#71717a',
+                          color: 'rgba(226, 232, 240, 0.5)',
                           letterSpacing: '0.5px',
                           textTransform: 'uppercase',
                           userSelect: 'none'
@@ -1137,12 +1143,17 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
-                        padding: '6px 10px',
-                        borderRadius: '6px',
+                        padding: '7px 10px',
+                        borderRadius: '9px',
                         fontSize: '12px',
                         fontWeight: isSelected ? 600 : 500,
-                        color: opt.disabled ? '#52525b' : isSelected ? '#ffffff' : '#f4f4f5',
-                        background: isHighlighted ? '#27272a' : isSelected ? 'rgba(255, 255, 255, 0.08)' : 'transparent',
+                        color: opt.disabled ? 'rgba(226, 232, 240, 0.35)' : isSelected ? '#7dd3fc' : '#ffffff',
+                        background: isHighlighted
+                          ? 'rgba(255, 255, 255, 0.16)'
+                          : isSelected
+                          ? 'rgba(56, 189, 248, 0.2)'
+                          : 'transparent',
+                        boxShadow: isHighlighted ? 'inset 0 1px 0 rgba(255, 255, 255, 0.25)' : 'none',
                         cursor: opt.disabled ? 'not-allowed' : 'pointer',
                         userSelect: 'none',
                         transition: 'background-color 0.1s ease',

@@ -50,13 +50,15 @@ export const CloudBillNotification: React.FC<Props> = ({
         zIndex: 99999999,
         maxWidth: '390px',
         width: 'calc(100% - 48px)',
-        background: '#09090b',
-        border: '1px solid rgba(16, 185, 129, 0.45)',
-        borderRadius: '8px',
-        boxShadow: '0 10px 30px -4px rgba(0, 0, 0, 0.8), 0 0 1px 1px rgba(255, 255, 255, 0.08)',
-        padding: '12px 14px',
-        color: '#f4f4f5',
-        fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif',
+        background: 'linear-gradient(155deg, rgba(24, 34, 48, 0.92) 0%, rgba(12, 18, 28, 0.96) 100%)',
+        backdropFilter: 'blur(32px) saturate(200%)',
+        WebkitBackdropFilter: 'blur(32px) saturate(200%)',
+        border: '1px solid rgba(52, 211, 153, 0.45)',
+        borderRadius: '18px',
+        boxShadow: '0 22px 54px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.22)',
+        padding: '14px 16px',
+        color: '#f8fafc',
+        fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Inter", sans-serif',
         boxSizing: 'border-box',
         animation: 'shadcnToastEnter 0.22s cubic-bezier(0.16, 1, 0.3, 1)'
       }}
@@ -153,24 +155,24 @@ export const CloudBillNotification: React.FC<Props> = ({
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '5px',
-                  height: '26px',
-                  padding: '0 10px',
+                  height: '28px',
+                  padding: '0 12px',
                   fontSize: '11.5px',
                   fontWeight: 600,
-                  borderRadius: '6px',
-                  border: '1px solid #27272a',
-                  background: '#18181b',
-                  color: '#10b981',
+                  borderRadius: '999px',
+                  border: '1px solid rgba(52, 211, 153, 0.35)',
+                  background: 'rgba(16, 185, 129, 0.16)',
+                  color: '#6ee7b7',
                   cursor: 'pointer',
                   transition: 'all 0.15s ease'
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.background = 'rgba(16, 185, 129, 0.15)';
-                  e.currentTarget.style.borderColor = 'rgba(16, 185, 129, 0.4)';
+                  e.currentTarget.style.background = 'rgba(16, 185, 129, 0.26)';
+                  e.currentTarget.style.borderColor = 'rgba(52, 211, 153, 0.55)';
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.background = '#18181b';
-                  e.currentTarget.style.borderColor = '#27272a';
+                  e.currentTarget.style.background = 'rgba(16, 185, 129, 0.16)';
+                  e.currentTarget.style.borderColor = 'rgba(52, 211, 153, 0.35)';
                 }}
               >
                 <span>View Bill</span>

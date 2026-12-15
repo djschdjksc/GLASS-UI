@@ -227,18 +227,23 @@ export const PartySearchInput: React.FC<PartySearchInputProps> = ({
           style={{
             width: '100%',
             height,
-            background: '#09090b',
-            border: isOpen ? '1px solid #38bdf8' : '1px solid #27272a',
-            borderRadius: '6px',
+            background: 'rgba(255, 255, 255, 0.06)',
+            backdropFilter: 'blur(14px)',
+            WebkitBackdropFilter: 'blur(14px)',
+            border: isOpen ? '1px solid rgba(56, 189, 248, 0.55)' : '1px solid rgba(255, 255, 255, 0.14)',
+            borderRadius: '10px',
             paddingLeft: '32px',
             paddingRight: '54px',
-            color: '#f4f4f5',
+            color: '#f8fafc',
             fontSize: '13px',
             fontWeight: 500,
             outline: 'none',
-            boxShadow: isOpen ? '0 0 0 2px rgba(56, 189, 248, 0.25)' : 'none',
+            boxShadow: isOpen
+              ? '0 0 0 3px rgba(56, 189, 248, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.18)'
+              : 'inset 0 1px 0 rgba(255, 255, 255, 0.12)',
             boxSizing: 'border-box',
             textTransform: capitalizeInput ? 'capitalize' : undefined,
+            transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
             ...inputStyle,
           }}
         />
