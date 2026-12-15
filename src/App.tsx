@@ -1929,9 +1929,10 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
       activeTable,
       rawItems,
       finishedItems,
-      dynamicCols
+      dynamicCols,
+      hasPartyCodeCol
     });
-  }, [header.partyName, activeTable, rawItems, finishedItems, dynamicCols]);
+  }, [header.partyName, activeTable, rawItems, finishedItems, dynamicCols, hasPartyCodeCol]);
 
   voiceSummaryRef.current = handleVoiceSummary;
 

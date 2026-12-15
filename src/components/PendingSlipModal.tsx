@@ -64,14 +64,21 @@ export const PendingSlipModal: React.FC<Props> = ({
     }
 
     const sizeKeys = ['qty', ...dynamicCols.map(c => c.field), 'uCap', 'lCap'];
+    const normalizeName = (name?: string) => (name || '').trim().replace(/\s+/g, ' ').toLowerCase();
 
-    // Map dispatched items by lower-case trimmed name
-    const dispItemMap = new Map<string, RawItem>();
+    // Aggregate dispatched quantities by normalized item name (summing duplicate item rows)
+    const dispItemMap = new Map<string, Record<string, number>>();
     dispatchedItems.forEach(r => {
-      const nameKey = (r.name || '').trim().toLowerCase();
-      if (nameKey) {
-        dispItemMap.set(nameKey, r);
+      const nameKey = normalizeName(r.name);
+      if (!nameKey) return;
+      let existing = dispItemMap.get(nameKey);
+      if (!existing) {
+        existing = {};
+        dispItemMap.set(nameKey, existing);
       }
+      sizeKeys.forEach(colKey => {
+        existing![colKey] = (existing![colKey] || 0) + Math.max(0, Number((r as any)[colKey]) || 0);
+      });
     });
 
     let totalMain = 0;
@@ -87,10 +94,12 @@ export const PendingSlipModal: React.FC<Props> = ({
     }> = [];
 
     mainBill.rawItems.forEach((mItem, idx) => {
-      const nameKey = (mItem.name || '').trim().toLowerCase();
-      if (!nameKey && Number(mItem.qty) === 0) return;
+      const nameKey = normalizeName(mItem.name);
+      const hasAnyQty = sizeKeys.some(colKey => Math.max(0, Number((mItem as any)[colKey]) || 0) > 0);
+      if (!nameKey && !hasAnyQty) return;
 
-      const dItem = dispItemMap.get(nameKey) || dispatchedItems[idx];
+      // Match strictly by item name; if not present in Dispatched Slip, dispatched = 0 (full pending)
+      const dRemaining = nameKey ? dispItemMap.get(nameKey) : undefined;
 
       let mainRowSum = 0;
       let dispRowSum = 0;
@@ -107,14 +116,17 @@ export const PendingSlipModal: React.FC<Props> = ({
 
       sizeKeys.forEach(colKey => {
         const mVal = Math.max(0, Number((mItem as any)[colKey]) || 0);
-        const dVal = dItem ? Math.max(0, Number((dItem as any)[colKey]) || 0) : 0;
+        const availDisp = dRemaining ? (dRemaining[colKey] || 0) : 0;
+        const usedDisp = Math.min(mVal, availDisp);
+        if (dRemaining) {
+          dRemaining[colKey] = Math.max(0, availDisp - usedDisp);
+        }
 
         mainRowSum += mVal;
-        dispRowSum += dVal;
+        dispRowSum += usedDisp;
 
         // Pending formula: Main - Dispatched (<= 0 becomes 0)
-        const diff = mVal - dVal;
-        const pendingVal = diff > 0 ? diff : 0;
+        const pendingVal = Math.max(0, mVal - usedDisp);
 
         (pendingItem as any)[colKey] = pendingVal;
         pendingRowSum += pendingVal;
