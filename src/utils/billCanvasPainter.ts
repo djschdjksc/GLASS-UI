@@ -62,6 +62,7 @@ export interface BillPrintPayload {
   /** Skip group lookup — passed to Python native print server for inline group labels */
   skipGroupEntries?: Array<{ prefix: string; group: string }>;
   isColorful?: boolean;
+  renderScale?: number;
 }
 
 export function formatIndianCurrency(num: number): string {
@@ -155,7 +156,7 @@ export function renderBillToCanvas(data: BillPrintPayload, targetCanvas?: HTMLCa
   H = Math.min(Math.max(H, 450), 30000);
 
   const dpr = typeof window !== 'undefined' ? (window.devicePixelRatio || 1) : 1;
-  const scale = Math.max(dpr, 1);
+  const scale = data.renderScale ? Math.max(data.renderScale, 1) : Math.max(dpr, 1);
 
   canvas.width = Math.round(W * scale);
   canvas.height = Math.round(H * scale);
