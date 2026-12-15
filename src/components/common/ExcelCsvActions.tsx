@@ -396,8 +396,8 @@ export function ExcelCsvActions<T = any>({
         document.body
       )}
 
-      {/* Import confirmation dialog */}
-      {isImportModalOpen && (
+      {/* Import confirmation dialog — portaled to document.body so it always sits in front of all panels */}
+      {isImportModalOpen && createPortal(
         <div
           style={{
             position:       'fixed',
@@ -595,7 +595,8 @@ export function ExcelCsvActions<T = any>({
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

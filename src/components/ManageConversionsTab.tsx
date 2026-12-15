@@ -84,8 +84,13 @@ export const ManageConversionsTab: React.FC<ManageConversionsTabProps> = ({
     };
 
     fetchFromSqlite();
+    const onCloudUpdate = (e: Event) => {
+      if ((e as CustomEvent).detail) fetchFromSqlite();
+    };
+    window.addEventListener('billapp_conversions_updated', onCloudUpdate);
     return () => {
       isMounted = false;
+      window.removeEventListener('billapp_conversions_updated', onCloudUpdate);
       if (syncTimeoutRef.current) clearTimeout(syncTimeoutRef.current);
     };
   }, []);

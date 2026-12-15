@@ -85,8 +85,13 @@ export const BillItemNameTab: React.FC<BillItemNameTabProps> = ({
     };
 
     fetchFromSqlite();
+    const onCloudUpdate = (e: Event) => {
+      if ((e as CustomEvent).detail) fetchFromSqlite();
+    };
+    window.addEventListener('billapp_bill_maps_updated', onCloudUpdate);
     return () => {
       isMounted = false;
+      window.removeEventListener('billapp_bill_maps_updated', onCloudUpdate);
       if (syncTimeoutRef.current) clearTimeout(syncTimeoutRef.current);
     };
   }, []);

@@ -24,6 +24,7 @@ export const setSyncNotificationListener = (cb: SyncNotificationCallback) => {
 
 const DESKTOP_LAST_SYNC_KEY = 'glass_desktop_bills_last_sync_iso';
 const PENDING_CLOUD_BILLS_KEY = 'glass_pending_cloud_bills_v1';
+const PENDING_CLOUD_MASTER_KEY = 'glass_pending_cloud_master_v1';
 
 class SupabaseSyncService {
   private isInitialized = false;
@@ -65,8 +66,8 @@ class SupabaseSyncService {
       // 0. Wait for local IndexedDB cache warm-up so UI renders instantaneously
       await localDb.waitForCache();
 
-      // 1. Flush any offline queued bills + Initial Cloud Pull & Local Merge
-      await this.flushPendingBills();
+      // 1. Flush any offline queued bills & master operations + Initial Cloud Pull & Local Merge
+      await Promise.all([this.flushPendingBills(), this.flushPendingMasterOps()]);
       const shouldForceFullBills = localDb.getBills().length === 0;
       await Promise.all([
         this.pullAllCloudBills(shouldForceFullBills),
@@ -74,6 +75,7 @@ class SupabaseSyncService {
       ]);
       window.addEventListener('online', () => {
         this.flushPendingBills();
+        this.flushPendingMasterOps();
       });
 
       // 2. Realtime Subscription to 'bills', 'parties', 'stock_vouchers', 'party_receipts', 'conversions'
@@ -175,6 +177,41 @@ class SupabaseSyncService {
           { event: '*', schema: 'public', table: 'conversions' },
           () => {
             this.pullConversions();
+          }
+        )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'control_groups' },
+          () => {
+            this.pullControlGroups();
+          }
+        )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'bill_item_names' },
+          () => {
+            this.pullBillItemNames();
+          }
+        )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'skip_main_groups' },
+          () => {
+            this.pullSkipItems();
+          }
+        )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'skip_sub_groups' },
+          () => {
+            this.pullSkipItems();
+          }
+        )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'skip_items' },
+          () => {
+            this.pullSkipItems();
           }
         )
         .subscribe();
@@ -600,7 +637,10 @@ class SupabaseSyncService {
     await Promise.allSettled([
       this.pullParties(),
       this.pullStockVouchers(),
-      this.pullConversions()
+      this.pullConversions(),
+      this.pullControlGroups(),
+      this.pullBillItemNames(),
+      this.pullSkipItems()
     ]);
   }
 
@@ -766,7 +806,7 @@ class SupabaseSyncService {
 
   public async pullConversions(): Promise<void> {
     try {
-      const { data, error } = await supabase.from('conversions').select('*').limit(1000);
+      const { data, error } = await supabase.from('conversions').select('*').limit(5000);
       if (!error && Array.isArray(data) && data.length > 0) {
         const mapped = data.map((c: any) => ({
           id: c.id,
@@ -785,30 +825,224 @@ class SupabaseSyncService {
           groupName: c.group_name || ''
         }));
         localStorage.setItem('billapp_conversions', JSON.stringify(mapped));
+        import('./db/sqliteDb').then(({ syncMasterCacheToLocalSqlite }) => {
+          syncMasterCacheToLocalSqlite('conversions', mapped);
+        }).catch(() => {});
         window.dispatchEvent(new CustomEvent('cloud_conversions_updated', { detail: mapped }));
+        window.dispatchEvent(new CustomEvent('billapp_conversions_updated', { detail: mapped }));
+      }
+    } catch {}
+  }
+
+  public async pullControlGroups(): Promise<void> {
+    try {
+      const { data, error } = await supabase
+        .from('control_groups')
+        .select('*')
+        .order('sort_order', { ascending: true })
+        .limit(5000);
+      if (!error && Array.isArray(data) && data.length > 0) {
+        const mapped = data.map((g: any) => ({
+          id: String(g.id),
+          groupName: g.group_name || '',
+          groupIndex: g.group_index || '',
+          weightPerPc: Number(g.weight_per_pc ?? 0),
+          pcsPerBox: Number(g.pcs_per_box ?? 1),
+          multiplication: Number(g.multiplication ?? 1),
+          realItemName: g.real_item_name || '',
+          skipEq: Boolean(g.skip_eq),
+          chainParent: g.chain_parent || 'NONE',
+          sortOrder: Number(g.sort_order ?? 0)
+        }));
+        localStorage.setItem('billapp_control_groups', JSON.stringify(mapped));
+        import('./db/sqliteDb').then(({ syncMasterCacheToLocalSqlite }) => {
+          syncMasterCacheToLocalSqlite('control_groups', mapped);
+        }).catch(() => {});
+        window.dispatchEvent(new CustomEvent('billapp_control_groups_updated', { detail: mapped }));
+      }
+    } catch {}
+  }
+
+  public async pullBillItemNames(): Promise<void> {
+    try {
+      const { data, error } = await supabase.from('bill_item_names').select('*').limit(5000);
+      if (!error && Array.isArray(data) && data.length > 0) {
+        const mapped = data.map((b: any) => ({
+          id: String(b.id),
+          groupName: b.group_name || '',
+          itemName: b.item_name || '',
+          value: b.value || '',
+          // Keep compatibility fields used by BillItemNameTab / ControlPanelView
+          shortCode: b.item_name || '',
+          printName: b.value || '',
+          category: b.group_name || 'GENERAL'
+        }));
+        localStorage.setItem('billapp_bill_maps', JSON.stringify(mapped));
+        import('./db/sqliteDb').then(({ syncMasterCacheToLocalSqlite }) => {
+          syncMasterCacheToLocalSqlite('bill_item_names', mapped);
+        }).catch(() => {});
+        window.dispatchEvent(new CustomEvent('billapp_bill_maps_updated', { detail: mapped }));
+      }
+    } catch {}
+  }
+
+  public async pullSkipItems(): Promise<void> {
+    try {
+      const [mainRes, subRes, itemRes] = await Promise.all([
+        supabase.from('skip_main_groups').select('*').limit(1000),
+        supabase.from('skip_sub_groups').select('*').limit(2000),
+        supabase.from('skip_items').select('*').limit(5000)
+      ]);
+      const hasMain = !mainRes.error && Array.isArray(mainRes.data) && mainRes.data.length > 0;
+      const hasSub = !subRes.error && Array.isArray(subRes.data) && subRes.data.length > 0;
+      const hasItems = !itemRes.error && Array.isArray(itemRes.data) && itemRes.data.length > 0;
+
+      if (hasMain) {
+        const mappedMain = mainRes.data!.map((m: any) => ({
+          id: String(m.id),
+          name: m.name || ''
+        }));
+        localStorage.setItem('billapp_skip_main_groups', JSON.stringify(mappedMain));
+        import('./db/sqliteDb').then(({ syncMasterCacheToLocalSqlite }) => {
+          syncMasterCacheToLocalSqlite('skip_main_groups', mappedMain);
+        }).catch(() => {});
+      }
+
+      if (hasSub) {
+        const mappedSub = subRes.data!.map((s: any) => ({
+          id: String(s.id),
+          mainGroupId: s.main_group_id || '',
+          mainGroup: s.main_group || 'General',
+          groupName: s.group_name || '',
+          sumColumn: s.sum_column || 'QTY'
+        }));
+        localStorage.setItem('billapp_skip_sub_groups', JSON.stringify(mappedSub));
+        import('./db/sqliteDb').then(({ syncMasterCacheToLocalSqlite }) => {
+          syncMasterCacheToLocalSqlite('skip_sub_groups', mappedSub);
+        }).catch(() => {});
+      }
+
+      if (hasItems) {
+        const mappedItems = itemRes.data!.map((it: any) => ({
+          id: String(it.id),
+          subGroupId: it.sub_group_id || '',
+          mainGroup: it.main_group || 'General',
+          groupName: it.group_name || '',
+          itemPrefix: it.item_prefix || ''
+        }));
+        localStorage.setItem('billapp_skip_items', JSON.stringify(mappedItems));
+        import('./db/sqliteDb').then(({ syncMasterCacheToLocalSqlite }) => {
+          syncMasterCacheToLocalSqlite('skip_items', mappedItems);
+        }).catch(() => {});
+      }
+
+      if (hasMain || hasSub || hasItems) {
+        window.dispatchEvent(new CustomEvent('billapp_skip_items_updated'));
+      }
+    } catch {}
+  }
+
+  private queueMasterOp(op: { type: 'upsert' | 'bulk' | 'delete' | 'deleteIn'; table: string; payload: any }) {
+    try {
+      const existing: any[] = JSON.parse(localStorage.getItem(PENDING_CLOUD_MASTER_KEY) || '[]');
+      existing.push({ ...op, ts: Date.now() });
+      localStorage.setItem(PENDING_CLOUD_MASTER_KEY, JSON.stringify(existing));
+    } catch {}
+  }
+
+  public async flushPendingMasterOps(): Promise<void> {
+    try {
+      const pending: any[] = JSON.parse(localStorage.getItem(PENDING_CLOUD_MASTER_KEY) || '[]');
+      if (!pending.length) return;
+      const remaining: any[] = [];
+      for (const op of pending) {
+        try {
+          if (op.type === 'upsert') {
+            const { error } = await (supabase.from(op.table) as any).upsert(op.payload);
+            if (error) remaining.push(op);
+          } else if (op.type === 'bulk') {
+            const rows = op.payload as Record<string, any>[];
+            let failed = false;
+            for (let i = 0; i < rows.length; i += 100) {
+              const { error } = await (supabase.from(op.table) as any).upsert(rows.slice(i, i + 100));
+              if (error) { failed = true; break; }
+            }
+            if (failed) remaining.push(op);
+          } else if (op.type === 'delete') {
+            const { error } = await (supabase.from(op.table) as any).delete().eq(op.payload.idCol || 'id', op.payload.id);
+            if (error) remaining.push(op);
+          } else if (op.type === 'deleteIn') {
+            const { error } = await (supabase.from(op.table) as any).delete().in(op.payload.col, op.payload.values);
+            if (error) remaining.push(op);
+          }
+        } catch {
+          remaining.push(op);
+        }
+      }
+      if (remaining.length === 0) {
+        localStorage.removeItem(PENDING_CLOUD_MASTER_KEY);
+      } else {
+        localStorage.setItem(PENDING_CLOUD_MASTER_KEY, JSON.stringify(remaining));
       }
     } catch {}
   }
 
   public async pushTableRow(table: string, row: Record<string, any>): Promise<void> {
     try {
-      await supabase.from(table).upsert(row);
-    } catch {}
+      const { error } = await supabase.from(table).upsert(row);
+      if (error) throw error;
+    } catch {
+      this.queueMasterOp({ type: 'upsert', table, payload: row });
+    }
   }
 
   public async pushTableBulk(table: string, rows: Record<string, any>[]): Promise<void> {
     if (!rows.length) return;
     try {
       for (let i = 0; i < rows.length; i += 100) {
-        await supabase.from(table).upsert(rows.slice(i, i + 100));
+        const { error } = await supabase.from(table).upsert(rows.slice(i, i + 100));
+        if (error) throw error;
       }
-    } catch {}
+    } catch {
+      this.queueMasterOp({ type: 'bulk', table, payload: rows });
+    }
   }
 
   public async deleteTableRow(table: string, id: string, idCol = 'id'): Promise<void> {
     try {
-      await supabase.from(table).delete().eq(idCol, id);
-    } catch {}
+      const { error } = await supabase.from(table).delete().eq(idCol, id);
+      if (error) throw error;
+    } catch {
+      this.queueMasterOp({ type: 'delete', table, payload: { id, idCol } });
+    }
+  }
+
+  public async replaceTableBulk(
+    table: string,
+    rows: Record<string, any>[],
+    filterCol?: string,
+    filterValues?: string[]
+  ): Promise<void> {
+    try {
+      if (filterCol && filterValues && filterValues.length > 0) {
+        const { error: delErr } = await supabase.from(table).delete().in(filterCol, filterValues);
+        if (delErr) throw delErr;
+      } else if (!filterCol) {
+        // Full replace: delete all existing rows where id is not null
+        const { error: delErr } = await supabase.from(table).delete().neq('id', '__never__');
+        if (delErr) throw delErr;
+      }
+      if (rows.length > 0) {
+        await this.pushTableBulk(table, rows);
+      }
+    } catch {
+      if (filterCol && filterValues && filterValues.length > 0) {
+        this.queueMasterOp({ type: 'deleteIn', table, payload: { col: filterCol, values: filterValues } });
+      }
+      if (rows.length > 0) {
+        this.queueMasterOp({ type: 'bulk', table, payload: rows });
+      }
+    }
   }
 }
 

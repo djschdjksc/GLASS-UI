@@ -46,6 +46,61 @@ async function dbDelete(path: string): Promise<void> {
   if (!res.ok) throw new Error(`DB DELETE ${path} failed: ${res.status}`);
 }
 
+async function tryLocalPost(path: string, body: any): Promise<void> {
+  if (!IS_LOCAL_HOST) return;
+  try {
+    await dbPost(path, body);
+  } catch {}
+}
+
+async function tryLocalDelete(path: string): Promise<void> {
+  if (!IS_LOCAL_HOST) return;
+  try {
+    await dbDelete(path);
+  } catch {}
+}
+
+function readLocalCache<T = any>(key: string): T[] | null {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeLocalCache(key: string, data: any[]): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(data));
+  } catch {}
+}
+
+/** Called by supabaseSyncService when Cloud pulls fresh master data to keep local SQLite warm */
+export async function syncMasterCacheToLocalSqlite(
+  table: 'conversions' | 'control_groups' | 'bill_item_names' | 'skip_main_groups' | 'skip_sub_groups' | 'skip_items',
+  rows: any[]
+): Promise<void> {
+  if (!IS_LOCAL_HOST || !Array.isArray(rows)) return;
+  try {
+    if (table === 'conversions') {
+      await tryLocalPost('/api/db/conversions/bulk', { mode: 'replace', conversions: rows });
+    } else if (table === 'control_groups') {
+      await tryLocalPost('/api/db/groups/bulk', rows);
+    } else if (table === 'bill_item_names') {
+      await tryLocalPost('/api/db/bill-item-names/bulk', { mode: 'replace', items: rows });
+    } else if (table === 'skip_main_groups') {
+      await tryLocalPost('/api/db/skip-main-groups/bulk', { mode: 'replace', groups: rows });
+    } else if (table === 'skip_sub_groups') {
+      await tryLocalPost('/api/db/skip-sub-groups/bulk', { mode: 'replace', groups: rows });
+    } else if (table === 'skip_items') {
+      _cachedSkipItems = rows;
+      await tryLocalPost('/api/db/skip-items/bulk', { mode: 'replace', items: rows });
+    }
+  } catch {}
+}
+
 // ─── Status ───────────────────────────────────────────────────────────────────
 
 export async function checkDbServer(): Promise<boolean> {
@@ -108,29 +163,64 @@ export async function deleteParty(id: string): Promise<void> {
 // ─── Skip Main Groups ─────────────────────────────────────────────────────────
 
 export async function getSkipMainGroups(): Promise<any[]> {
-  return dbGet('/api/db/skip-main-groups');
+  try {
+    const res = await dbGet<any[]>('/api/db/skip-main-groups');
+    if (Array.isArray(res)) {
+      writeLocalCache('billapp_skip_main_groups', res);
+      return res;
+    }
+  } catch {}
+  return readLocalCache('billapp_skip_main_groups') || [];
 }
 
 export async function saveSkipMainGroup(group: any): Promise<void> {
-  await dbPost('/api/db/skip-main-groups', group);
+  await tryLocalPost('/api/db/skip-main-groups', group);
+  import('../supabaseSync').then(({ supabaseSyncService }) => {
+    supabaseSyncService.pushTableRow('skip_main_groups', {
+      id: String(group.id),
+      name: String(group.name || '')
+    });
+  }).catch(() => {});
 }
 
 export async function deleteSkipMainGroup(id: string): Promise<void> {
-  await dbDelete(`/api/db/skip-main-groups/${id}`);
+  await tryLocalDelete(`/api/db/skip-main-groups/${id}`);
+  import('../supabaseSync').then(({ supabaseSyncService }) => {
+    supabaseSyncService.deleteTableRow('skip_main_groups', id);
+  }).catch(() => {});
 }
 
 // ─── Skip Sub Groups ──────────────────────────────────────────────────────────
 
 export async function getSkipSubGroups(): Promise<any[]> {
-  return dbGet('/api/db/skip-sub-groups');
+  try {
+    const res = await dbGet<any[]>('/api/db/skip-sub-groups');
+    if (Array.isArray(res)) {
+      writeLocalCache('billapp_skip_sub_groups', res);
+      return res;
+    }
+  } catch {}
+  return readLocalCache('billapp_skip_sub_groups') || [];
 }
 
 export async function saveSkipSubGroup(group: any): Promise<void> {
-  await dbPost('/api/db/skip-sub-groups', group);
+  await tryLocalPost('/api/db/skip-sub-groups', group);
+  import('../supabaseSync').then(({ supabaseSyncService }) => {
+    supabaseSyncService.pushTableRow('skip_sub_groups', {
+      id: String(group.id),
+      main_group_id: String(group.mainGroupId ?? group.main_group_id ?? ''),
+      main_group: String(group.mainGroup ?? group.main_group ?? 'General'),
+      group_name: String(group.groupName ?? group.group_name ?? ''),
+      sum_column: String(group.sumColumn ?? group.sum_column ?? 'QTY')
+    });
+  }).catch(() => {});
 }
 
 export async function deleteSkipSubGroup(id: string): Promise<void> {
-  await dbDelete(`/api/db/skip-sub-groups/${id}`);
+  await tryLocalDelete(`/api/db/skip-sub-groups/${id}`);
+  import('../supabaseSync').then(({ supabaseSyncService }) => {
+    supabaseSyncService.deleteTableRow('skip_sub_groups', id);
+  }).catch(() => {});
 }
 
 import { SQLITE_SKIP_ITEMS } from '../../data/sqliteSkipData';
@@ -154,32 +244,60 @@ export async function getSkipItems(): Promise<any[]> {
     const res = await dbGet<any[]>('/api/db/skip-items');
     if (Array.isArray(res)) {
       _cachedSkipItems = res;
+      writeLocalCache('billapp_skip_items', res);
       return res;
     }
   } catch (err) {
-    console.warn('[sqliteDb] getSkipItems failed, falling back to cached items:', err);
+    if (IS_LOCAL_HOST) {
+      console.warn('[sqliteDb] getSkipItems failed, falling back to cached items:', err);
+    }
+  }
+  const cached = readLocalCache('billapp_skip_items');
+  if (cached) {
+    _cachedSkipItems = cached;
+    return cached;
   }
   return _cachedSkipItems;
 }
 
 export async function saveSkipItem(item: any): Promise<void> {
-  await dbPost('/api/db/skip-items', item);
+  await tryLocalPost('/api/db/skip-items', item);
   getSkipItems().catch(() => {});
+  import('../supabaseSync').then(({ supabaseSyncService }) => {
+    supabaseSyncService.pushTableRow('skip_items', {
+      id: String(item.id),
+      sub_group_id: String(item.subGroupId ?? item.sub_group_id ?? ''),
+      main_group: String(item.mainGroup ?? item.main_group ?? 'General'),
+      group_name: String(item.groupName ?? item.group_name ?? ''),
+      item_prefix: String(item.itemPrefix ?? item.item_prefix ?? '')
+    });
+  }).catch(() => {});
 }
 
 export async function deleteSkipItem(id: string): Promise<void> {
-  await dbDelete(`/api/db/skip-items/${id}`);
+  await tryLocalDelete(`/api/db/skip-items/${id}`);
   _cachedSkipItems = _cachedSkipItems.filter(i => i.id !== id && i.itemPrefix !== id);
+  writeLocalCache('billapp_skip_items', _cachedSkipItems);
+  import('../supabaseSync').then(({ supabaseSyncService }) => {
+    supabaseSyncService.deleteTableRow('skip_items', id);
+  }).catch(() => {});
 }
 
 // ─── Conversions ──────────────────────────────────────────────────────────────
 
 export async function getConversions(): Promise<any[]> {
-  return dbGet('/api/db/conversions');
+  try {
+    const res = await dbGet<any[]>('/api/db/conversions');
+    if (Array.isArray(res)) {
+      writeLocalCache('billapp_conversions', res);
+      return res;
+    }
+  } catch {}
+  return readLocalCache('billapp_conversions') || [];
 }
 
 export async function saveConversion(conv: any): Promise<void> {
-  await dbPost('/api/db/conversions', conv);
+  await tryLocalPost('/api/db/conversions', conv);
   import('../supabaseSync').then(({ supabaseSyncService }) => {
     supabaseSyncService.pushTableRow('conversions', {
       id: String(conv.id),
@@ -202,10 +320,10 @@ export async function saveConversion(conv: any): Promise<void> {
 }
 
 export async function saveConversionsBulk(conversions: any[], mode: 'replace' | 'append' = 'replace'): Promise<void> {
-  await dbPost('/api/db/conversions/bulk', { mode, conversions });
+  await tryLocalPost('/api/db/conversions/bulk', { mode, conversions });
   import('../supabaseSync').then(({ supabaseSyncService }) => {
     const now = Date.now();
-    supabaseSyncService.pushTableBulk('conversions', conversions.map((conv) => ({
+    const mapped = conversions.map((conv) => ({
       id: String(conv.id),
       shortcut: String(conv.shortcut || ''),
       conversion: String(conv.conversion || ''),
@@ -221,12 +339,17 @@ export async function saveConversionsBulk(conversions: any[], mode: 'replace' | 
       real_item_name: String(conv.realItemName ?? conv.real_item_name ?? ''),
       group_name: String(conv.groupName ?? conv.group_name ?? ''),
       updated_at: now
-    })));
+    }));
+    if (mode === 'replace') {
+      supabaseSyncService.replaceTableBulk('conversions', mapped);
+    } else {
+      supabaseSyncService.pushTableBulk('conversions', mapped);
+    }
   }).catch(() => {});
 }
 
 export async function deleteConversion(id: string): Promise<void> {
-  await dbDelete(`/api/db/conversions/${encodeURIComponent(id)}`);
+  await tryLocalDelete(`/api/db/conversions/${encodeURIComponent(id)}`);
   import('../supabaseSync').then(({ supabaseSyncService }) => {
     supabaseSyncService.deleteTableRow('conversions', id);
   }).catch(() => {});
@@ -239,55 +362,110 @@ export async function saveSkipItemsBulk(
   mode: 'replace' | 'append' = 'replace',
   replaceGroups?: string[]
 ): Promise<void> {
-  await dbPost('/api/db/skip-items/bulk', { mode, items, replace_groups: replaceGroups });
-  getSkipItems().catch(() => {});
+  await tryLocalPost('/api/db/skip-items/bulk', { mode, items, replace_groups: replaceGroups });
+  writeLocalCache('billapp_skip_items', items);
+  _cachedSkipItems = items;
+  import('../supabaseSync').then(({ supabaseSyncService }) => {
+    const mapped = items.map((item) => ({
+      id: String(item.id),
+      sub_group_id: String(item.subGroupId ?? item.sub_group_id ?? ''),
+      main_group: String(item.mainGroup ?? item.main_group ?? 'General'),
+      group_name: String(item.groupName ?? item.group_name ?? ''),
+      item_prefix: String(item.itemPrefix ?? item.item_prefix ?? '')
+    }));
+    if (mode === 'replace') {
+      supabaseSyncService.replaceTableBulk('skip_items', mapped);
+    } else {
+      supabaseSyncService.pushTableBulk('skip_items', mapped);
+    }
+  }).catch(() => {});
 }
 
 export async function saveSkipSubGroupsBulk(groups: any[], mode: 'replace' | 'append' = 'replace'): Promise<void> {
-  await dbPost('/api/db/skip-sub-groups/bulk', { mode, groups });
+  await tryLocalPost('/api/db/skip-sub-groups/bulk', { mode, groups });
+  writeLocalCache('billapp_skip_sub_groups', groups);
+  import('../supabaseSync').then(({ supabaseSyncService }) => {
+    const mapped = groups.map((group) => ({
+      id: String(group.id),
+      main_group_id: String(group.mainGroupId ?? group.main_group_id ?? ''),
+      main_group: String(group.mainGroup ?? group.main_group ?? 'General'),
+      group_name: String(group.groupName ?? group.group_name ?? ''),
+      sum_column: String(group.sumColumn ?? group.sum_column ?? 'QTY')
+    }));
+    if (mode === 'replace') {
+      supabaseSyncService.replaceTableBulk('skip_sub_groups', mapped);
+    } else {
+      supabaseSyncService.pushTableBulk('skip_sub_groups', mapped);
+    }
+  }).catch(() => {});
 }
 
 export async function saveSkipMainGroupsBulk(groups: any[], mode: 'replace' | 'append' = 'replace'): Promise<void> {
-  await dbPost('/api/db/skip-main-groups/bulk', { mode, groups });
+  await tryLocalPost('/api/db/skip-main-groups/bulk', { mode, groups });
+  writeLocalCache('billapp_skip_main_groups', groups);
+  import('../supabaseSync').then(({ supabaseSyncService }) => {
+    const mapped = groups.map((group) => ({
+      id: String(group.id),
+      name: String(group.name || '')
+    }));
+    if (mode === 'replace') {
+      supabaseSyncService.replaceTableBulk('skip_main_groups', mapped);
+    } else {
+      supabaseSyncService.pushTableBulk('skip_main_groups', mapped);
+    }
+  }).catch(() => {});
 }
 
 // ─── Bill Item Names (Reference Master) ──────────────────────────────────────
 
 export async function getBillItemNames(): Promise<any[]> {
-  return dbGet('/api/db/bill-item-names');
+  try {
+    const res = await dbGet<any[]>('/api/db/bill-item-names');
+    if (Array.isArray(res)) {
+      writeLocalCache('billapp_bill_maps', res);
+      return res;
+    }
+  } catch {}
+  return readLocalCache('billapp_bill_maps') || [];
 }
 
 export async function saveBillItemName(item: any): Promise<void> {
-  await dbPost('/api/db/bill-item-names', item);
+  await tryLocalPost('/api/db/bill-item-names', item);
   import('../supabaseSync').then(({ supabaseSyncService }) => {
     supabaseSyncService.pushTableRow('bill_item_names', {
       id: String(item.id),
-      group_name: String(item.groupName ?? item.group_name ?? ''),
-      item_name: String(item.itemName ?? item.item_name ?? ''),
-      value: String(item.value ?? ''),
+      group_name: String(item.groupName ?? item.group_name ?? item.category ?? ''),
+      item_name: String(item.itemName ?? item.item_name ?? item.shortCode ?? ''),
+      value: String(item.value ?? item.printName ?? ''),
       updated_at: Date.now()
     });
   }).catch(() => {});
 }
 
 export async function deleteBillItemName(id: string): Promise<void> {
-  await dbDelete(`/api/db/bill-item-names/${encodeURIComponent(id)}`);
+  await tryLocalDelete(`/api/db/bill-item-names/${encodeURIComponent(id)}`);
   import('../supabaseSync').then(({ supabaseSyncService }) => {
     supabaseSyncService.deleteTableRow('bill_item_names', id);
   }).catch(() => {});
 }
 
 export async function saveBillItemNamesBulk(items: any[], mode: 'replace' | 'append' = 'replace'): Promise<void> {
-  await dbPost('/api/db/bill-item-names/bulk', { mode, items });
+  await tryLocalPost('/api/db/bill-item-names/bulk', { mode, items });
+  writeLocalCache('billapp_bill_maps', items);
   import('../supabaseSync').then(({ supabaseSyncService }) => {
     const now = Date.now();
-    supabaseSyncService.pushTableBulk('bill_item_names', items.map((item) => ({
+    const mapped = items.map((item) => ({
       id: String(item.id),
-      group_name: String(item.groupName ?? item.group_name ?? ''),
-      item_name: String(item.itemName ?? item.item_name ?? ''),
-      value: String(item.value ?? ''),
+      group_name: String(item.groupName ?? item.group_name ?? item.category ?? ''),
+      item_name: String(item.itemName ?? item.item_name ?? item.shortCode ?? ''),
+      value: String(item.value ?? item.printName ?? ''),
       updated_at: now
-    })));
+    }));
+    if (mode === 'replace') {
+      supabaseSyncService.replaceTableBulk('bill_item_names', mapped);
+    } else {
+      supabaseSyncService.pushTableBulk('bill_item_names', mapped);
+    }
   }).catch(() => {});
 }
 
@@ -341,11 +519,18 @@ export async function deleteBillAdjustment(id: string): Promise<void> {
 // ─── Control Groups (Manage Groups) ──────────────────────────────────────────
 
 export async function getControlGroups(): Promise<any[]> {
-  return dbGet('/api/db/groups');
+  try {
+    const res = await dbGet<any[]>('/api/db/groups');
+    if (Array.isArray(res)) {
+      writeLocalCache('billapp_control_groups', res);
+      return res;
+    }
+  } catch {}
+  return readLocalCache('billapp_control_groups') || [];
 }
 
 export async function saveControlGroup(group: any): Promise<void> {
-  await dbPost('/api/db/groups', group);
+  await tryLocalPost('/api/db/groups', group);
   import('../supabaseSync').then(({ supabaseSyncService }) => {
     supabaseSyncService.pushTableRow('control_groups', {
       id: String(group.id),
@@ -364,17 +549,18 @@ export async function saveControlGroup(group: any): Promise<void> {
 }
 
 export async function deleteControlGroup(id: string): Promise<void> {
-  await dbDelete(`/api/db/groups/${id}`);
+  await tryLocalDelete(`/api/db/groups/${id}`);
   import('../supabaseSync').then(({ supabaseSyncService }) => {
     supabaseSyncService.deleteTableRow('control_groups', id);
   }).catch(() => {});
 }
 
 export async function saveControlGroupsBulk(groups: any[]): Promise<void> {
-  await dbPost('/api/db/groups/bulk', groups);
+  await tryLocalPost('/api/db/groups/bulk', groups);
+  writeLocalCache('billapp_control_groups', groups);
   import('../supabaseSync').then(({ supabaseSyncService }) => {
     const now = Date.now();
-    supabaseSyncService.pushTableBulk('control_groups', groups.map((group) => ({
+    supabaseSyncService.replaceTableBulk('control_groups', groups.map((group) => ({
       id: String(group.id),
       group_name: String(group.groupName ?? group.group_name ?? ''),
       group_index: String(group.groupIndex ?? group.group_index ?? ''),

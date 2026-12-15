@@ -239,12 +239,14 @@ export const ControlPanelView: React.FC = () => {
     };
 
     loadAllDirectFromDb();
+    window.addEventListener('billapp_control_groups_updated', loadAllDirectFromDb);
     window.addEventListener('billapp_skip_items_updated', loadAllDirectFromDb);
     window.addEventListener('billapp_bill_maps_updated', loadAllDirectFromDb);
     window.addEventListener('billapp_conversions_updated', loadAllDirectFromDb);
 
     return () => {
       isMounted = false;
+      window.removeEventListener('billapp_control_groups_updated', loadAllDirectFromDb);
       window.removeEventListener('billapp_skip_items_updated', loadAllDirectFromDb);
       window.removeEventListener('billapp_bill_maps_updated', loadAllDirectFromDb);
       window.removeEventListener('billapp_conversions_updated', loadAllDirectFromDb);
