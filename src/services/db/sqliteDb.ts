@@ -15,8 +15,10 @@ export const IS_LOCAL_HOST =
   window.location.hostname === '127.0.0.1' ||
   window.location.hostname === '';
 
+const isLanIp = /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(HOST);
+
 export const DB_URL = `http://${HOST}:5006`;
-export const PRINT_URL = `http://${HOST}:5005`;
+export const PRINT_URL = (IS_LOCAL_HOST || isLanIp) ? `http://${HOST}:5005` : 'http://127.0.0.1:5005';
 
 // ─── Core fetch helpers ───────────────────────────────────────────────────────
 

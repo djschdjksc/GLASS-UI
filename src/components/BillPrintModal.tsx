@@ -34,6 +34,8 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { macAudio } from '../utils/macAudio';
+import { useSettings } from '../context/SettingsContext';
+import { directPrintBill } from '../utils/printHtmlHelper';
 import { localDb } from '../services/db/localDb';
 import type { BillRecord, PartyRecord } from '../services/db/schema';
 import { supabaseSyncService } from '../services/supabaseSync';
@@ -93,6 +95,7 @@ export const BillPrintModal: React.FC<BillPrintModalProps> = ({
   hasPartyCodeCol,
   editId
 }) => {
+  const { printEngineMode } = useSettings();
   const [printMode, setPrintMode] = useState<'estimate' | 'summary_only' | 'loading_slip'>(initialMode);
   const [currentPage, setCurrentPage] = useState<number>(0);
   const [totalPages, setTotalPages] = useState<number>(1);
@@ -788,6 +791,13 @@ export const BillPrintModal: React.FC<BillPrintModalProps> = ({
   const executeDirectPrint = async (showDialog = false) => {
     try { macAudio.playSuccess(); } catch { }
 
+    if (printEngineMode === 'browser') {
+      directPrintBill(printPayload);
+      setPrintStatusToast({ type: 'success', msg: 'Opened Chrome / Browser Print!' });
+      setTimeout(() => setPrintStatusToast(null), 3500);
+      return;
+    }
+
     setIsPrintingNative(true);
     setPrintStatusToast(null);
     try {
@@ -829,11 +839,20 @@ export const BillPrintModal: React.FC<BillPrintModalProps> = ({
       }
     } catch (err) {
       console.warn('Native direct-print network error:', err);
-      setPrintStatusToast({ 
-        type: 'error', 
-        msg: 'Print Error: Python Native Print Engine (Port 5005) not responding. Please check server.' 
-      });
-      setTimeout(() => setPrintStatusToast(null), 5000);
+      if (printEngineMode === 'auto') {
+        directPrintBill(printPayload);
+        setPrintStatusToast({
+          type: 'success',
+          msg: 'Local Print Server offline — switched to Chrome / Browser Print!'
+        });
+        setTimeout(() => setPrintStatusToast(null), 4000);
+      } else {
+        setPrintStatusToast({ 
+          type: 'error', 
+          msg: 'Print Error: Python Native Print Engine (Port 5005) not responding. Please check server.' 
+        });
+        setTimeout(() => setPrintStatusToast(null), 5000);
+      }
     } finally {
       setIsPrintingNative(false);
     }

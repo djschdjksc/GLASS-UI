@@ -260,7 +260,7 @@ export const SettingsTabView: React.FC<Props> = ({
   onShowToast = () => {}
 }) => {
   const { bills, parties, stockItems } = useDatabase();
-  const { preferences, updatePreferences, defaultPrinter, setDefaultPrinter } = useSettings();
+  const { preferences, updatePreferences, defaultPrinter, setDefaultPrinter, printEngineMode, setPrintEngineMode } = useSettings();
 
   // Active Tab - Defaulting to GENERAL
   const [activeTab, setActiveTab] = useState<SettingsMainTab>('GENERAL');
@@ -1503,6 +1503,69 @@ export const SettingsTabView: React.FC<Props> = ({
 
             <ShadcnCardContent style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: '12px', flex: 1 }}>
               <div style={{ borderRadius: '16px', background: 'rgba(255, 255, 255, 0.045)', border: '1px solid rgba(255, 255, 255, 0.14)', overflow: 'hidden' }}>
+                <div className="apple-settings-row" style={{ flexWrap: 'wrap', gap: '10px' }}>
+                  <div className="apple-settings-row-label">
+                    <span className="apple-settings-row-title">Print Engine Mode</span>
+                    <span className="apple-settings-row-sub">
+                      {printEngineMode === 'auto'
+                        ? 'Auto: Uses Python Server (:5005) if online, else Chrome Browser Print'
+                        : printEngineMode === 'local'
+                          ? 'Local Python Server (:5005) — Silent & Thermal Printing'
+                          : 'Chrome / Browser Print — Works everywhere online without Python'}
+                    </span>
+                  </div>
+                  <div
+                    style={{
+                      display: 'inline-flex',
+                      background: 'rgba(0, 0, 0, 0.28)',
+                      padding: '3px',
+                      borderRadius: '11px',
+                      border: '1px solid rgba(255, 255, 255, 0.12)',
+                      gap: '3px'
+                    }}
+                  >
+                    {(
+                      [
+                        { id: 'auto', label: '⚡ Auto (Smart)' },
+                        { id: 'local', label: '🐍 Local Python' },
+                        { id: 'browser', label: '🌐 Chrome Print' }
+                      ] as const
+                    ).map((opt) => {
+                      const active = printEngineMode === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => {
+                            setPrintEngineMode(opt.id);
+                            macAudio.playClick();
+                            onShowToast?.(`Print Mode switched to: ${opt.label}`, 'success');
+                          }}
+                          style={{
+                            padding: '6px 11px',
+                            borderRadius: '8px',
+                            border: 'none',
+                            cursor: 'pointer',
+                            fontSize: '11.5px',
+                            fontWeight: active ? 700 : 500,
+                            color: active ? '#ffffff' : 'rgba(255,255,255,0.68)',
+                            background: active
+                              ? opt.id === 'browser'
+                                ? 'linear-gradient(135deg, #0284c7, #0369a1)'
+                                : opt.id === 'local'
+                                  ? 'linear-gradient(135deg, #059669, #047857)'
+                                  : 'linear-gradient(135deg, #6366f1, #4f46e5)'
+                              : 'transparent',
+                            boxShadow: active ? '0 2px 8px rgba(0,0,0,0.28)' : 'none',
+                            transition: 'all 0.15s ease'
+                          }}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
                 <div className="apple-settings-row">
                   <div className="apple-settings-row-label">
                     <span className="apple-settings-row-title">Windows Printer</span>

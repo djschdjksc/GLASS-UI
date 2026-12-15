@@ -86,6 +86,8 @@ export interface SyncQueueItem {
   lastError?: string;
 }
 
+export type PrintEngineMode = 'auto' | 'local' | 'browser';
+
 export interface AppPreferences {
   tableRowHeight: 'compact' | 'normal' | 'spacious';
   customRowHeightPx: number;
@@ -101,5 +103,6 @@ export interface AppPreferences {
   autoSyncIntervalMs: number;
   serverEndpointUrl: string;
   defaultPrinter?: string;
+  printEngineMode?: PrintEngineMode;
   columnWidths: Record<string, number>;
 }

@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { DB_URL, PRINT_URL, IS_LOCAL_HOST } from '../services/db/sqliteDb';
+import { useSettings } from '../context/SettingsContext';
+import { directPrintLedger } from '../utils/printHtmlHelper';
 import {
   Search,
   Calendar,
@@ -77,6 +79,7 @@ const PRINT_API_URL = PRINT_URL;
 
 export const LedgerTabView: React.FC<Props> = ({ onBackToBill, onLoadBillToEditor }) => {
   const { parties: contextParties, bills: contextBills } = useDatabase();
+  const { printEngineMode } = useSettings();
 
   // State
   const [partiesList, setPartiesList] = useState<string[]>([]);
@@ -713,20 +716,30 @@ export const LedgerTabView: React.FC<Props> = ({ onBackToBill, onLoadBillToEdito
   const handleDirectPrint = async () => {
     setIsDirectPrinting(true);
     setPrintStatusMsg('Printing in progress...');
+    const payload = {
+      party: selectedParty,
+      partyInfo,
+      openingBalance,
+      dateFrom,
+      dateTo,
+      entries: displayedEntries,
+      totalDebit,
+      totalCredit,
+      netBalance,
+      printerName: selectedPrinter,
+      showDialog: false
+    };
+
+    if (printEngineMode === 'browser') {
+      directPrintLedger(payload);
+      macAudio.playPop();
+      setPrintStatusMsg('Opened Chrome / Browser Print!');
+      setIsDirectPrinting(false);
+      setTimeout(() => setIsPrintModalOpen(false), 1200);
+      return;
+    }
+
     try {
-      const payload = {
-        party: selectedParty,
-        partyInfo,
-        openingBalance,
-        dateFrom,
-        dateTo,
-        entries: displayedEntries,
-        totalDebit,
-        totalCredit,
-        netBalance,
-        printerName: selectedPrinter,
-        showDialog: false
-      };
       const res = await fetch(`${PRINT_API_URL}/api/print/ledger-direct`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -741,7 +754,14 @@ export const LedgerTabView: React.FC<Props> = ({ onBackToBill, onLoadBillToEdito
         setPrintStatusMsg(`Print error: ${data.error || data.message}`);
       }
     } catch (e: any) {
-      setPrintStatusMsg(`Print server error: ${e.message}`);
+      if (printEngineMode === 'auto') {
+        directPrintLedger(payload);
+        macAudio.playPop();
+        setPrintStatusMsg('Local Print Server offline — printed via Chrome Browser!');
+        setTimeout(() => setIsPrintModalOpen(false), 1500);
+      } else {
+        setPrintStatusMsg(`Print server error: ${e.message}`);
+      }
     } finally {
       setIsDirectPrinting(false);
     }

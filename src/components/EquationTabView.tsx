@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { macAudio } from '../utils/macAudio';
 import { useDatabase } from '../context/DatabaseContext';
 import { useSettings } from '../context/SettingsContext';
+import { directPrintEquation } from '../utils/printHtmlHelper';
 import { SQLITE_CONTROL_CONVERSIONS } from '../data/sqliteControlPanel';
 import type { SqliteControlRow } from '../data/sqliteControlPanel';
 import { getConversions, PRINT_URL } from '../services/db/sqliteDb';
@@ -87,7 +88,7 @@ const PRINT_API_URL = PRINT_URL;
 
 export const EquationTabView: React.FC = () => {
   const { bills, parties } = useDatabase();
-  const { defaultPrinter } = useSettings();
+  const { defaultPrinter, printEngineMode } = useSettings();
 
   // Load conversions lookup from SQLite backend and local cache
   const [conversions, setConversions] = useState<SqliteControlRow[]>(() => {
@@ -827,6 +828,14 @@ export const EquationTabView: React.FC = () => {
         }))
       };
 
+      if (printEngineMode === 'browser') {
+        directPrintEquation(payload);
+        macAudio.playSuccess();
+        showNotification('Opened Chrome / Browser Print!', 'success');
+        setIsPrintModalOpen(false);
+        return;
+      }
+
       const res = await fetch(`${PRINT_API_URL}/api/print/equation-direct`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -844,8 +853,37 @@ export const EquationTabView: React.FC = () => {
         showNotification(data?.error || 'Native print spooling failed. Please check printer configuration in General Settings.', 'error');
       }
     } catch (err: any) {
-      macAudio.playError();
-      showNotification('Native print service (:5005) not running. Browser print is permanently disabled to maintain vector quality.', 'error');
+      if (printEngineMode === 'auto') {
+        directPrintEquation({
+          title: 'MULTI-PARTY GOODS DISTRIBUTION & EQUATION REPORT',
+          billNo: loadedBillToken || selectedBillId,
+          date: loadedBillDate,
+          party: loadedBillParty,
+          grandTotal: grandSummary.totalGstVal,
+          contributors: contributors.map((c) => ({
+            name: c.name,
+            paidAmount: c.paidAmount,
+            billTotal: partyBillTotals[c.name] || 0
+          })),
+          items: results.map((r) => ({
+            party: r.partyName,
+            sharePct: `${(r.sharePct * 100).toFixed(1)}%`,
+            item: r.itemName,
+            pcs: r.pcsQty,
+            boxes: r.boxes,
+            billQty: r.billQtyShare,
+            weight: r.weightKg,
+            price: r.price,
+            total: r.totalGst
+          }))
+        });
+        macAudio.playSuccess();
+        showNotification('Local Print Server offline — printed via Chrome Browser!', 'success');
+        setIsPrintModalOpen(false);
+      } else {
+        macAudio.playError();
+        showNotification('Native print service (:5005) not running. Browser print is disabled in Local Python mode.', 'error');
+      }
     } finally {
       setIsDirectPrinting(false);
     }

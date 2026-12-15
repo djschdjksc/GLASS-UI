@@ -1,12 +1,14 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
 import { preferencesStorage, DEFAULT_PREFERENCES } from '../services/settings/preferencesStorage';
-import type { AppPreferences } from '../services/db/schema';
+import type { AppPreferences, PrintEngineMode } from '../services/db/schema';
 
 interface SettingsContextType {
   preferences: AppPreferences;
   rowHeightPx: number;
   defaultPrinter: string;
+  printEngineMode: PrintEngineMode;
   setDefaultPrinter: (printerName: string) => void;
+  setPrintEngineMode: (mode: PrintEngineMode) => void;
   updatePreferences: (updates: Partial<AppPreferences>) => void;
   setTableRowHeight: (mode: 'compact' | 'normal' | 'spacious', customPx?: number) => void;
   setColumnWidth: (colKey: string, widthPx: number) => void;
@@ -38,6 +40,10 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     localStorage.setItem('default_printer', printerName);
   }, [updatePreferences]);
 
+  const setPrintEngineMode = useCallback((mode: PrintEngineMode) => {
+    updatePreferences({ printEngineMode: mode });
+  }, [updatePreferences]);
+
   const setTableRowHeight = useCallback((mode: 'compact' | 'normal' | 'spacious', customPx?: number) => {
     const px = customPx !== undefined ? customPx : (mode === 'compact' ? 26 : mode === 'spacious' ? 42 : 32);
     updatePreferences({
@@ -60,6 +66,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   const defaultPrinter = preferences.defaultPrinter || localStorage.getItem('default_printer') || '';
+  const printEngineMode: PrintEngineMode = preferences.printEngineMode || 'auto';
   const rowHeightPx = preferences.tableRowHeight === 'compact' ? 26 : preferences.tableRowHeight === 'spacious' ? 42 : (preferences.customRowHeightPx || 32);
 
   return (
@@ -68,7 +75,9 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         preferences,
         rowHeightPx,
         defaultPrinter,
+        printEngineMode,
         setDefaultPrinter,
+        setPrintEngineMode,
         updatePreferences,
         setTableRowHeight,
         setColumnWidth,

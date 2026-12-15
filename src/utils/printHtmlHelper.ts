@@ -519,6 +519,10 @@ export function directPrintBill(data: BillPrintPayload): void {
     </html>
   `;
 
+  printHtmlViaIframe(htmlContent);
+}
+
+function printHtmlViaIframe(htmlContent: string): void {
   // Create isolated invisible iframe for instant print
   let printFrame = document.getElementById('high-speed-print-frame') as HTMLIFrameElement | null;
   if (!printFrame) {
@@ -539,7 +543,6 @@ export function directPrintBill(data: BillPrintPayload): void {
     frameDoc.write(htmlContent);
     frameDoc.close();
 
-    // Trigger instant print as soon as rendered
     setTimeout(() => {
       try {
         printFrame?.contentWindow?.focus();
@@ -549,4 +552,182 @@ export function directPrintBill(data: BillPrintPayload): void {
       }
     }, 60);
   }
+}
+
+export function directPrintLedger(payload: {
+  party: string;
+  partyInfo?: { station?: string; district?: string; phone?: string } | null;
+  openingBalance?: number;
+  dateFrom?: string;
+  dateTo?: string;
+  entries?: Array<any>;
+  totalDebit?: number;
+  totalCredit?: number;
+  netBalance?: number;
+}): void {
+  const entries = Array.isArray(payload.entries) ? payload.entries : [];
+  const rowsHtml = entries
+    .map((e: any, idx: number) => {
+      const dateStr = e.date ? formatDisplayDate(String(e.date)) : '';
+      const desc = e.description || e.particulars || e.type || '';
+      const ref = e.billNo || e.bill_no || e.ref || '';
+      const debit = Number(e.debit || 0);
+      const credit = Number(e.credit || 0);
+      const bal = Number(e.runningBalance ?? e.balance ?? 0);
+      return `
+        <tr>
+          <td style="text-align:center;">${idx + 1}</td>
+          <td>${dateStr}</td>
+          <td>${ref}</td>
+          <td>${desc}</td>
+          <td style="text-align:right;">${debit ? formatIndianCurrency(debit) : ''}</td>
+          <td style="text-align:right;">${credit ? formatIndianCurrency(credit) : ''}</td>
+          <td style="text-align:right;font-weight:700;">${formatIndianCurrency(Math.abs(bal))} ${bal < 0 ? 'Cr' : 'Dr'}</td>
+        </tr>
+      `;
+    })
+    .join('');
+
+  const net = Number(payload.netBalance || 0);
+  const html = `<!DOCTYPE html>
+  <html>
+    <head>
+      <meta charset="utf-8" />
+      <title>Ledger - ${payload.party || ''}</title>
+      <style>
+        @page { size: A4; margin: 10mm; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; color: #111; margin: 0; font-size: 11px; }
+        .hdr { border-bottom: 2px solid #111; padding-bottom: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: flex-end; }
+        .hdr h1 { margin: 0; font-size: 17px; letter-spacing: 0.4px; }
+        .meta { font-size: 11px; color: #333; margin-bottom: 8px; display: flex; justify-content: space-between; }
+        table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+        th, td { border: 1px solid #444; padding: 5px 6px; font-size: 10.5px; }
+        th { background: #f1f5f9; font-weight: 700; text-align: left; }
+        .summary { margin-top: 12px; display: flex; justify-content: flex-end; gap: 24px; font-size: 12px; font-weight: 700; border-top: 2px solid #111; padding-top: 8px; }
+      </style>
+    </head>
+    <body>
+      <div class="hdr">
+        <div>
+          <h1>PARTY LEDGER STATEMENT</h1>
+          <div style="font-size:13px;font-weight:700;margin-top:3px;">${payload.party || ''}</div>
+          ${payload.partyInfo?.station ? `<div>Station: ${payload.partyInfo.station}</div>` : ''}
+        </div>
+        <div style="text-align:right;">
+          <div>Period: ${payload.dateFrom || 'Start'} to ${payload.dateTo || 'Today'}</div>
+          <div>Opening Balance: <b>${formatIndianCurrency(Math.abs(Number(payload.openingBalance || 0)))} ${(payload.openingBalance || 0) < 0 ? 'Cr' : 'Dr'}</b></div>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:32px;text-align:center;">#</th>
+            <th style="width:76px;">Date</th>
+            <th style="width:72px;">Bill/Ref</th>
+            <th>Particulars</th>
+            <th style="width:90px;text-align:right;">Debit (₹)</th>
+            <th style="width:90px;text-align:right;">Credit (₹)</th>
+            <th style="width:105px;text-align:right;">Balance</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+      <div class="summary">
+        <span>Total Debit: ₹${formatIndianCurrency(Number(payload.totalDebit || 0))}</span>
+        <span>Total Credit: ₹${formatIndianCurrency(Number(payload.totalCredit || 0))}</span>
+        <span>Net Balance: ₹${formatIndianCurrency(Math.abs(net))} ${net < 0 ? 'Cr' : 'Dr'}</span>
+      </div>
+    </body>
+  </html>`;
+
+  printHtmlViaIframe(html);
+}
+
+export function directPrintEquation(payload: {
+  title?: string;
+  billNo?: string;
+  date?: string;
+  party?: string;
+  grandTotal?: number;
+  contributors?: Array<{ name: string; paidAmount: number | string; billTotal: number }>;
+  items?: Array<any>;
+}): void {
+  const items = Array.isArray(payload.items) ? payload.items : [];
+  const rowsHtml = items
+    .map(
+      (r: any, idx: number) => `
+      <tr>
+        <td style="text-align:center;">${idx + 1}</td>
+        <td>${r.party || ''}</td>
+        <td style="text-align:center;">${r.sharePct || ''}</td>
+        <td>${r.item || ''}</td>
+        <td style="text-align:right;">${r.pcs ?? ''}</td>
+        <td style="text-align:right;">${r.boxes ?? ''}</td>
+        <td style="text-align:right;">${r.billQty ?? ''}</td>
+        <td style="text-align:right;">${r.weight ?? ''}</td>
+        <td style="text-align:right;">${formatIndianCurrency(Number(r.price || 0))}</td>
+        <td style="text-align:right;font-weight:700;">${formatIndianCurrency(Number(r.total || 0))}</td>
+      </tr>`
+    )
+    .join('');
+
+  const contribHtml = (payload.contributors || [])
+    .map(
+      (c) =>
+        `<span><b>${c.name}:</b> Paid ₹${formatIndianCurrency(Number(c.paidAmount || 0))} / Bill ₹${formatIndianCurrency(Number(c.billTotal || 0))}</span>`
+    )
+    .join(' &nbsp;|&nbsp; ');
+
+  const html = `<!DOCTYPE html>
+  <html>
+    <head>
+      <meta charset="utf-8" />
+      <title>Equation Report - ${payload.billNo || ''}</title>
+      <style>
+        @page { size: A4 landscape; margin: 10mm; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; color: #111; margin: 0; font-size: 11px; }
+        .hdr { border-bottom: 2px solid #111; padding-bottom: 6px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: flex-end; }
+        .hdr h1 { margin: 0; font-size: 15px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+        th, td { border: 1px solid #444; padding: 4px 6px; font-size: 10px; }
+        th { background: #f1f5f9; font-weight: 700; }
+        .footer { margin-top: 10px; display: flex; justify-content: space-between; font-size: 11.5px; border-top: 2px solid #111; padding-top: 6px; }
+      </style>
+    </head>
+    <body>
+      <div class="hdr">
+        <div>
+          <h1>${payload.title || 'MULTI-PARTY GOODS DISTRIBUTION & EQUATION REPORT'}</h1>
+          <div>Party: <b>${payload.party || ''}</b></div>
+        </div>
+        <div style="text-align:right;">
+          <div>Bill No: <b>${payload.billNo || ''}</b></div>
+          <div>Date: <b>${payload.date || ''}</b></div>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Party</th>
+            <th>Share</th>
+            <th>Item</th>
+            <th>Pcs</th>
+            <th>Boxes</th>
+            <th>Bill Qty</th>
+            <th>Weight</th>
+            <th>Price (₹)</th>
+            <th>Total (₹)</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+      <div class="footer">
+        <div>${contribHtml}</div>
+        <div style="font-weight:700;">Grand Total: ₹${formatIndianCurrency(Number(payload.grandTotal || 0))}</div>
+      </div>
+    </body>
+  </html>`;
+
+  printHtmlViaIframe(html);
 }

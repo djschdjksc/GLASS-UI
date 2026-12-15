@@ -17,6 +17,7 @@ export const DEFAULT_PREFERENCES: AppPreferences = {
   autoSyncIntervalMs: 8000,
   serverEndpointUrl: 'http://localhost:8080/api/v1/sync',
   defaultPrinter: '',
+  printEngineMode: 'auto',
   columnWidths: {
     leftTable_name: 200,
     leftTable_qty: 65,
