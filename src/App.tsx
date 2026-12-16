@@ -3154,7 +3154,6 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
             <LeftActionRail
               onSummary={calculateRightGridFromLeft}
               onLoadOldPrice={handleLoadOldPriceFromHistory}
-              onOpenCalculator={() => setIsCalculatorOpen(true)}
               onOpenAuditHistory={() => {
                 const currentBill = loadedBillSnapshotRef.current || localDb.getBills().find(b => String(b.token) === String(header.tokenNo));
                 setAuditTarget({

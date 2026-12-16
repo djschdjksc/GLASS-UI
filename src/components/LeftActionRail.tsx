@@ -15,7 +15,6 @@ import {
   ChevronLeft,
   ChevronRight,
   History,
-  Calculator,
   Clock
 } from 'lucide-react';
 import { Tooltip } from './ui/shadcn';
@@ -36,7 +35,6 @@ interface Props {
   onNextRecord: () => void;
   onSummary: () => void;
   onLoadOldPrice: () => void;
-  onOpenCalculator?: () => void;
   onOpenAuditHistory?: () => void;
   noteText?: string;
   onOpenPendingSlip?: () => void;
@@ -58,7 +56,6 @@ export const LeftActionRail: React.FC<Props> = ({
   onNextRecord,
   onSummary,
   onLoadOldPrice,
-  onOpenCalculator,
   onOpenAuditHistory,
   noteText,
   onOpenPendingSlip
@@ -66,7 +63,6 @@ export const LeftActionRail: React.FC<Props> = ({
   const BUTTONS = [
     { id: 'summary', name: 'Calculate Summary (F4)', icon: <Layers size={17} color="#10b981" />, action: onSummary },
     { id: 'oldprice', name: 'Rate History (Alt+P)', icon: <History size={17} color="#f59e0b" />, action: onLoadOldPrice },
-    { id: 'calc', name: 'Digital Calculator (F9 / Ctrl+K)', icon: <Calculator size={17} color="#38bdf8" />, action: () => onOpenCalculator?.() },
     { id: 'audit', name: 'Audit History (Alt+H)', icon: <History size={17} color="#c084fc" />, action: () => onOpenAuditHistory?.() },
     { id: 'save', name: 'Save Bill (Ctrl+S)', icon: <Save size={17} color="currentColor" />, action: onSave },
     { id: 'slip', name: 'Print Center (Ctrl+P)', icon: <Printer size={17} color="#38bdf8" />, action: onPrintSlip },

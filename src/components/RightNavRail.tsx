@@ -11,7 +11,8 @@ import {
   BookOpen, 
   Settings,
   MessageCircle,
-  LayoutDashboard
+  LayoutDashboard,
+  LogOut
 } from 'lucide-react';
 import { Tooltip } from './ui/shadcn';
 
@@ -76,6 +77,8 @@ export const RightNavRail: React.FC<Props> = ({
 
   const chatBtnIdx = TABS.length; // Index after all tabs
   const chatScale = getScale(chatBtnIdx);
+  const logoutBtnIdx = onToggleChat ? TABS.length + 1 : TABS.length;
+  const logoutScale = getScale(logoutBtnIdx);
 
   return (
     <div 
@@ -197,6 +200,36 @@ export const RightNavRail: React.FC<Props> = ({
           </button>
         </Tooltip>
       )}
+
+      {/* Logout Button */}
+      <Tooltip title="Logout" side="left" delayDuration={60}>
+        <button
+          ref={(el) => { btnRefs.current[logoutBtnIdx] = el; }}
+          type="button"
+          onMouseEnter={() => {
+            if (lastHoveredIndex !== logoutBtnIdx) {
+              macAudio.playHover();
+              setLastHoveredIndex(logoutBtnIdx);
+            }
+          }}
+          onClick={() => {
+            macAudio.playClick();
+            window.dispatchEvent(new Event('desktop_auth_logout'));
+          }}
+          className="mac-dock-btn"
+          style={{
+            transform: `scale(${logoutScale}) translateX(${logoutScale > 1.05 ? -(logoutScale - 1) * 8 : 0}px)`,
+            zIndex: logoutScale > 1.25 ? 70 : 15,
+            background: 'rgba(239, 68, 68, 0.10)',
+            borderColor: 'rgba(239, 68, 68, 0.35)',
+            transition: mouseY === null
+              ? 'transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, box-shadow 0.2s'
+              : 'transform 0.08s ease-out, background 0.2s, box-shadow 0.2s'
+          }}
+        >
+          <LogOut size={17} color="#f87171" />
+        </button>
+      </Tooltip>
     </div>
   );
 };

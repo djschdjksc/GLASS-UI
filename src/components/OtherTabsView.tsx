@@ -363,6 +363,21 @@ export const OtherTabsView: React.FC<Props> = ({
   const [isAuditModalOpen, setIsAuditModalOpen] = useState<boolean>(false);
   const [deleteConfirmBillId, setDeleteConfirmBillId] = useState<string | null>(null);
 
+  const requestDeleteBill = useCallback((bill: BillRecord | null | undefined) => {
+    if (!bill || bill.id === 'empty') return;
+    const latestBill = bills[0];
+    if (!latestBill || bill.id !== latestBill.id) {
+      macAudio.playPop();
+      const latestToken = latestBill ? formatBillNumber(latestBill.token) : '';
+      window.alert(
+        `Sirf last bill hi delete ho sakta hai!${latestToken ? ` (Last Bill: #${latestToken})` : ''}\nBeech ka bill (#${formatBillNumber(bill.token)}) delete karna allowed nahi hai.`
+      );
+      return;
+    }
+    macAudio.playPop();
+    setDeleteConfirmBillId(bill.id);
+  }, [bills]);
+
   // Throttle timer ref for smooth arrow navigation without lag
   const lastBillArrowTimeRef = useRef<number>(0);
 
@@ -599,11 +614,10 @@ export const OtherTabsView: React.FC<Props> = ({
           return;
         }
 
-        // Delete key: open delete confirmation dialog for selected bill
+        // Delete key: open delete confirmation dialog for selected bill (only last bill)
         if (e.key === 'Delete' && selectedBill && selectedBill.id !== 'empty') {
           e.preventDefault();
-          macAudio.playPop();
-          setDeleteConfirmBillId(selectedBill.id);
+          requestDeleteBill(selectedBill);
           return;
         }
       }
@@ -611,7 +625,7 @@ export const OtherTabsView: React.FC<Props> = ({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeTab, f2FocusArea, filteredBills, selectedBill, onLoadBillToEditor, onBackToBill]);
+  }, [activeTab, f2FocusArea, filteredBills, selectedBill, onLoadBillToEditor, onBackToBill, requestDeleteBill]);
 
   // Universal Alt+1..4 Subtab Switch listener for Bill History (F2)
   useEffect(() => {
@@ -639,8 +653,7 @@ export const OtherTabsView: React.FC<Props> = ({
 
     const handleUniversalDelete = () => {
       if (activeTab === 'F2' && selectedBill && selectedBill.id !== 'empty') {
-        macAudio.playPop();
-        setDeleteConfirmBillId(selectedBill.id);
+        requestDeleteBill(selectedBill);
       }
     };
 
@@ -664,7 +677,7 @@ export const OtherTabsView: React.FC<Props> = ({
       window.removeEventListener('app-delete-row', handleUniversalDelete);
       window.removeEventListener('app-home-focus', handleUniversalHome);
     };
-  }, [activeTab, selectedBill]);
+  }, [activeTab, selectedBill, requestDeleteBill]);
 
   // Discover and sort all size columns for the selected bill in Bill History (e.g. 12 FT -> 10 FT -> 9.5 FT)
   const f2AllSizeCols = useMemo(() => {
@@ -1790,8 +1803,7 @@ export const OtherTabsView: React.FC<Props> = ({
                         marginLeft: '4px'
                       }}
                       onClick={() => {
-                        macAudio.playPop();
-                        setDeleteConfirmBillId(selectedBill.id);
+                        requestDeleteBill(selectedBill);
                       }}
                       onMouseEnter={() => macAudio.playHover()}
                     >

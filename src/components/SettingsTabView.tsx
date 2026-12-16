@@ -43,6 +43,7 @@ import {
   QrCode,
   Tag as TagIcon,
   Maximize2,
+  LogOut,
   Volume2,
   Wifi,
   Cloud,
@@ -1041,33 +1042,60 @@ export const SettingsTabView: React.FC<Props> = ({
           </div>
         </div>
 
-        {/* Right: Apple Liquid Glass Segmented Tabs Navigation */}
-        <div className="apple-liquid-switcher">
-          {(
-            [
-              { value: 'GENERAL' as SettingsMainTab, label: 'General', icon: SlidersHorizontal },
-              { value: 'THEME' as SettingsMainTab, label: 'Theme & Wallpaper', icon: Palette },
-              { value: 'SHORTCUTS' as SettingsMainTab, label: 'Shortcuts & NumPad', icon: Keyboard },
-              { value: 'BARCODE' as SettingsMainTab, label: 'Barcode Designer', icon: Barcode }
-            ]
-          ).map(({ value, label, icon: Icon }) => {
-            const isActive = activeTab === value || (value === 'GENERAL' && (activeTab === 'PROFILE' || activeTab === 'BACKUP'));
-            return (
-              <button
-                key={value}
-                type="button"
-                onClick={() => {
-                  macAudio.playClick();
-                  setActiveTab(value);
-                }}
-                className={`apple-liquid-tab-btn ${isActive ? 'active' : ''}`}
-                style={{ height: '28px', padding: '0 12px', fontSize: '11.5px' }}
-              >
-                <Icon size={13} />
-                <span>{label}</span>
-              </button>
-            );
-          })}
+        {/* Right: Apple Liquid Glass Segmented Tabs Navigation + Logout */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div className="apple-liquid-switcher">
+            {(
+              [
+                { value: 'GENERAL' as SettingsMainTab, label: 'General', icon: SlidersHorizontal },
+                { value: 'THEME' as SettingsMainTab, label: 'Theme & Wallpaper', icon: Palette },
+                { value: 'SHORTCUTS' as SettingsMainTab, label: 'Shortcuts & NumPad', icon: Keyboard },
+                { value: 'BARCODE' as SettingsMainTab, label: 'Barcode Designer', icon: Barcode }
+              ]
+            ).map(({ value, label, icon: Icon }) => {
+              const isActive = activeTab === value || (value === 'GENERAL' && (activeTab === 'PROFILE' || activeTab === 'BACKUP'));
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => {
+                    macAudio.playClick();
+                    setActiveTab(value);
+                  }}
+                  className={`apple-liquid-tab-btn ${isActive ? 'active' : ''}`}
+                  style={{ height: '28px', padding: '0 12px', fontSize: '11.5px' }}
+                >
+                  <Icon size={13} />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              macAudio.playClick();
+              window.dispatchEvent(new Event('desktop_auth_logout'));
+            }}
+            className="apple-liquid-tab-btn"
+            title="Logout from Glass UI"
+            style={{
+              height: '30px',
+              padding: '0 12px',
+              fontSize: '11.5px',
+              color: '#fca5a5',
+              background: 'rgba(239, 68, 68, 0.16)',
+              border: '1px solid rgba(239, 68, 68, 0.35)',
+              borderRadius: '10px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '5px',
+              cursor: 'pointer'
+            }}
+          >
+            <LogOut size={13} />
+            <span>Logout</span>
+          </button>
         </div>
       </div>
 
