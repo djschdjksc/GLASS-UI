@@ -397,6 +397,18 @@ class SupabaseSyncService {
       if (newestIso) {
         this.updateLastSyncIso(newestIso);
       }
+
+      // If cloud DB was cleared (0 bills) and no offline bills are queued, clear stale local cache automatically
+      const hasPending = Boolean(localStorage.getItem(PENDING_CLOUD_BILLS_KEY));
+      if (!hasPending && localDb.getBills().length > 0) {
+        const { count, error: countErr } = await supabase
+          .from('bills')
+          .select('id', { count: 'exact', head: true });
+        if (!countErr && count === 0) {
+          await localDb.clearLocalBillsCache();
+        }
+      }
+
       return totalApplied;
     } catch (e) {
       console.warn('Failed cloud bill delta sync:', e);

@@ -654,6 +654,19 @@ class LocalDatabase {
     }
   }
 
+  public async clearLocalBillsCache(): Promise<void> {
+    const ids = Array.from(this.billsCache.keys());
+    this.billsCache.clear();
+    try {
+      localStorage.removeItem('modern_saved_custom_bills');
+      localStorage.removeItem('glass_desktop_bills_last_sync_iso');
+    } catch {}
+    for (const id of ids) {
+      await this.deleteFromStore('bills', id);
+    }
+    this.notify('bills', []);
+  }
+
   public async updateAllBillPrefix(newPrefix: string): Promise<number> {
     const cleanPrefix = (newPrefix || '').trim();
     if (!cleanPrefix) return 0;

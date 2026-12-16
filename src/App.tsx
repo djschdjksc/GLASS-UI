@@ -3686,6 +3686,44 @@ export default function App() {
     return () => window.removeEventListener('desktop_auth_logout', handleLogoutEvent);
   }, []);
 
+  // Auto-detect new Vercel/production deployments without needing manual Ctrl+Shift+R
+  React.useEffect(() => {
+    if (!import.meta.env.PROD) return;
+    const getCurrentEntrySrc = () => {
+      const scripts = Array.from(document.querySelectorAll('script[type="module"][src]'));
+      const entry = scripts.find((s) => (s.getAttribute('src') || '').includes('/assets/index-'));
+      return entry?.getAttribute('src') || '';
+    };
+    const currentSrc = getCurrentEntrySrc();
+    if (!currentSrc) return;
+
+    const checkUpdate = async () => {
+      try {
+        const res = await fetch(`/index.html?v=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const html = await res.text();
+        const match = html.match(/src="(\/assets\/index-[^"]+\.js)"/);
+        if (match && match[1] && match[1] !== currentSrc) {
+          const guardKey = `glass_auto_reloaded_${match[1]}`;
+          if (!sessionStorage.getItem(guardKey)) {
+            sessionStorage.setItem(guardKey, '1');
+            window.location.reload();
+          }
+        }
+      } catch {}
+    };
+
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') checkUpdate();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    const timer = window.setInterval(checkUpdate, 3 * 60 * 1000);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.clearInterval(timer);
+    };
+  }, []);
+
   const handleLogin = () => {
     setIsAuthenticated(true);
   };

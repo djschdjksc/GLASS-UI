@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import type { BillHeader } from '../types';
-import { Plus, Check, ChevronDown, Calendar, Moon, Sparkles, MessageSquare, Calculator, User, History, Building2, X } from 'lucide-react';
+import { Plus, Check, ChevronDown, Calendar, Moon, Sparkles, MessageSquare, Calculator, User, History, Building2, X, Truck } from 'lucide-react';
 import { ShadcnDatePicker } from './common/ShadcnDatePicker';
 import { PartySearchInput } from './common/PartySearchInput';
 import { macAudio } from '../utils/macAudio';
@@ -112,6 +112,7 @@ export const AppleHeader: React.FC<Props> = ({
   const [vehicleTypes, setVehicleTypes] = useState<string[]>(DEFAULT_VEHICLE_TYPES);
   const [addVehicleTypeModal, setAddVehicleTypeModal] = useState(false);
   const [newVehicleTypeInput, setNewVehicleTypeInput] = useState('');
+  const [vehicleNoFocused, setVehicleNoFocused] = useState(false);
 
   // Subscribe to live Party changes across DB
   useEffect(() => {
@@ -394,13 +395,44 @@ export const AppleHeader: React.FC<Props> = ({
           </Tooltip>
         </div>
 
-        {/* Vehicle No Input */}
-        <div style={{ width: '130px' }}>
+        {/* Vehicle No Input (Apple Liquid Glass) */}
+        <div
+          style={{
+            width: '138px',
+            height: '32px',
+            position: 'relative',
+            display: 'flex',
+            alignItems: 'center',
+            borderRadius: '10px',
+            background: vehicleNoFocused ? 'rgba(255, 255, 255, 0.10)' : 'rgba(255, 255, 255, 0.06)',
+            border: vehicleNoFocused
+              ? '1px solid rgba(56, 189, 248, 0.65)'
+              : '1px solid rgba(255, 255, 255, 0.14)',
+            backdropFilter: 'blur(14px) saturate(160%)',
+            WebkitBackdropFilter: 'blur(14px) saturate(160%)',
+            boxShadow: vehicleNoFocused
+              ? '0 0 0 2px rgba(56, 189, 248, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.14)'
+              : 'inset 0 1px 0 rgba(255, 255, 255, 0.08)',
+            transition: 'all 0.18s ease',
+            padding: '0 10px 0 28px'
+          }}
+        >
+          <Truck
+            size={13}
+            style={{
+              position: 'absolute',
+              left: '9px',
+              top: '50%',
+              transform: 'translateY(-50%)',
+              color: vehicleNoFocused ? '#38bdf8' : 'rgba(226, 232, 240, 0.6)',
+              pointerEvents: 'none',
+              transition: 'color 0.18s ease'
+            }}
+          />
           <input
             id="header-vehicle-no"
             data-np-target="1-4"
             type="text"
-            className="apple-input"
             placeholder="Vehicle No..."
             value={header.vehicleNo}
             autoComplete="off"
@@ -409,8 +441,21 @@ export const AppleHeader: React.FC<Props> = ({
             spellCheck={false}
             data-lpignore="true"
             data-form-type="other"
+            onFocus={() => setVehicleNoFocused(true)}
+            onBlur={() => setVehicleNoFocused(false)}
             onChange={(e) => onChange({ vehicleNo: e.target.value })}
-            style={{ width: '100%' }}
+            style={{
+              width: '100%',
+              height: '100%',
+              background: 'transparent',
+              border: 'none',
+              outline: 'none',
+              color: '#f8fafc',
+              fontSize: '12px',
+              fontWeight: 600,
+              letterSpacing: '0.25px',
+              fontFamily: 'inherit'
+            }}
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
                 e.preventDefault();
