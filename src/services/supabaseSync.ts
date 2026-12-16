@@ -15,6 +15,15 @@ export interface BillChangeLog {
   changed_at: string;
 }
 
+export interface OnlineUserPresence {
+  id: string;
+  name: string;
+  username?: string;
+  role?: string;
+  avatar: string;
+  onlineAt: number;
+}
+
 type SyncNotificationCallback = (msg: { title: string; body: string; type: 'bill' | 'chat' | 'info' }) => void;
 let notificationCallback: SyncNotificationCallback | null = null;
 
@@ -29,6 +38,66 @@ const PENDING_CLOUD_MASTER_KEY = 'glass_pending_cloud_master_v1';
 class SupabaseSyncService {
   private isInitialized = false;
   private channel: any = null;
+  private presenceChannel: any = null;
+  private onlineUsers: OnlineUserPresence[] = [];
+  private presenceListeners = new Set<(users: OnlineUserPresence[]) => void>();
+
+  public getOnlineUsers(): OnlineUserPresence[] {
+    return this.onlineUsers;
+  }
+
+  public subscribeOnlineUsers(cb: (users: OnlineUserPresence[]) => void): () => void {
+    this.presenceListeners.add(cb);
+    cb(this.onlineUsers);
+    return () => {
+      this.presenceListeners.delete(cb);
+    };
+  }
+
+  private notifyPresenceListeners() {
+    this.presenceListeners.forEach((cb) => {
+      try {
+        cb(this.onlineUsers);
+      } catch {}
+    });
+  }
+
+  private getCurrentPresencePayload(): OnlineUserPresence {
+    const profile = getUserProfile();
+    let authUser: any = null;
+    try {
+      const raw = localStorage.getItem('glass_desktop_auth_user_v1');
+      if (raw) authUser = JSON.parse(raw);
+    } catch {}
+    const id = String(authUser?.id || authUser?.username || profile.name || 'user');
+    return {
+      id,
+      name: authUser?.full_name || profile.name || 'User',
+      username: authUser?.username || '',
+      role: authUser?.role || profile.role || 'Staff',
+      avatar: profile.avatar || `/avatars/${profile.avatarId || 1}.webp`,
+      onlineAt: Date.now()
+    };
+  }
+
+  public async trackCurrentPresence(): Promise<void> {
+    if (!this.presenceChannel) return;
+    try {
+      if (!localStorage.getItem('glass_desktop_auth_user_v1')) return;
+      await this.presenceChannel.track(this.getCurrentPresencePayload());
+    } catch {}
+  }
+
+  private broadcastMasterChange(table: string) {
+    try {
+      if (!this.channel) return;
+      this.channel.send({
+        type: 'broadcast',
+        event: 'master_sync',
+        payload: { table, ts: Date.now() }
+      });
+    } catch {}
+  }
 
   private queuePendingBill(row: any) {
     try {
@@ -176,45 +245,109 @@ class SupabaseSyncService {
           'postgres_changes',
           { event: '*', schema: 'public', table: 'conversions' },
           () => {
-            this.pullConversions();
+            this.pullConversions(true);
           }
         )
         .on(
           'postgres_changes',
           { event: '*', schema: 'public', table: 'control_groups' },
           () => {
-            this.pullControlGroups();
+            this.pullControlGroups(true);
           }
         )
         .on(
           'postgres_changes',
           { event: '*', schema: 'public', table: 'bill_item_names' },
           () => {
-            this.pullBillItemNames();
+            this.pullBillItemNames(true);
           }
         )
         .on(
           'postgres_changes',
           { event: '*', schema: 'public', table: 'skip_main_groups' },
           () => {
-            this.pullSkipItems();
+            this.pullSkipItems(true);
           }
         )
         .on(
           'postgres_changes',
           { event: '*', schema: 'public', table: 'skip_sub_groups' },
           () => {
-            this.pullSkipItems();
+            this.pullSkipItems(true);
           }
         )
         .on(
           'postgres_changes',
           { event: '*', schema: 'public', table: 'skip_items' },
           () => {
-            this.pullSkipItems();
+            this.pullSkipItems(true);
+          }
+        )
+        .on(
+          'broadcast',
+          { event: 'master_sync' },
+          ({ payload }: any) => {
+            const tbl = payload?.table;
+            if (tbl === 'skip_items' || tbl === 'skip_sub_groups' || tbl === 'skip_main_groups') {
+              this.pullSkipItems(true);
+            } else if (tbl === 'conversions') {
+              this.pullConversions(true);
+            } else if (tbl === 'control_groups') {
+              this.pullControlGroups(true);
+            } else if (tbl === 'bill_item_names') {
+              this.pullBillItemNames(true);
+            } else if (tbl === 'parties') {
+              this.pullParties();
+            } else if (tbl === 'stock_vouchers') {
+              this.pullStockVouchers();
+            }
           }
         )
         .subscribe();
+
+      // 3. Realtime Presence for Online Users DP Strip in Bill UI
+      const currentPresence = this.getCurrentPresencePayload();
+      this.presenceChannel = supabase.channel('glass_online_users_presence', {
+        config: { presence: { key: currentPresence.id } }
+      });
+
+      this.presenceChannel
+        .on('presence', { event: 'sync' }, () => {
+          try {
+            const state = this.presenceChannel.presenceState() as Record<string, any[]>;
+            const list: OnlineUserPresence[] = [];
+            Object.entries(state || {}).forEach(([key, metas]) => {
+              if (Array.isArray(metas) && metas.length > 0) {
+                const latest = metas[metas.length - 1];
+                list.push({
+                  id: String(latest?.id || key),
+                  name: String(latest?.name || 'User'),
+                  username: latest?.username ? String(latest.username) : '',
+                  role: latest?.role ? String(latest.role) : '',
+                  avatar: String(latest?.avatar || '/avatars/1.webp'),
+                  onlineAt: Number(latest?.onlineAt || Date.now())
+                });
+              }
+            });
+            list.sort((a, b) => a.name.localeCompare(b.name));
+            this.onlineUsers = list;
+            this.notifyPresenceListeners();
+          } catch {}
+        })
+        .subscribe(async (status: string) => {
+          if (status === 'SUBSCRIBED') {
+            await this.trackCurrentPresence();
+          }
+        });
+
+      window.addEventListener('storage', () => {
+        this.trackCurrentPresence();
+      });
+      window.addEventListener('desktop_auth_logout', () => {
+        try {
+          this.presenceChannel?.untrack();
+        } catch {}
+      });
     } catch (err) {
       console.warn('Supabase realtime init notice:', err);
     }
@@ -804,10 +937,10 @@ class SupabaseSyncService {
     } catch {}
   }
 
-  public async pullConversions(): Promise<void> {
+  public async pullConversions(allowEmpty = false): Promise<void> {
     try {
       const { data, error } = await supabase.from('conversions').select('*').limit(5000);
-      if (!error && Array.isArray(data) && data.length > 0) {
+      if (!error && Array.isArray(data) && (data.length > 0 || allowEmpty)) {
         const mapped = data.map((c: any) => ({
           id: c.id,
           shortcut: c.shortcut,
@@ -825,23 +958,24 @@ class SupabaseSyncService {
           groupName: c.group_name || ''
         }));
         localStorage.setItem('billapp_conversions', JSON.stringify(mapped));
-        import('./db/sqliteDb').then(({ syncMasterCacheToLocalSqlite }) => {
-          syncMasterCacheToLocalSqlite('conversions', mapped);
-        }).catch(() => {});
+        try {
+          const { syncMasterCacheToLocalSqlite } = await import('./db/sqliteDb');
+          await syncMasterCacheToLocalSqlite('conversions', mapped);
+        } catch {}
         window.dispatchEvent(new CustomEvent('cloud_conversions_updated', { detail: mapped }));
         window.dispatchEvent(new CustomEvent('billapp_conversions_updated', { detail: mapped }));
       }
     } catch {}
   }
 
-  public async pullControlGroups(): Promise<void> {
+  public async pullControlGroups(allowEmpty = false): Promise<void> {
     try {
       const { data, error } = await supabase
         .from('control_groups')
         .select('*')
         .order('sort_order', { ascending: true })
         .limit(5000);
-      if (!error && Array.isArray(data) && data.length > 0) {
+      if (!error && Array.isArray(data) && (data.length > 0 || allowEmpty)) {
         const mapped = data.map((g: any) => ({
           id: String(g.id),
           groupName: g.group_name || '',
@@ -855,18 +989,19 @@ class SupabaseSyncService {
           sortOrder: Number(g.sort_order ?? 0)
         }));
         localStorage.setItem('billapp_control_groups', JSON.stringify(mapped));
-        import('./db/sqliteDb').then(({ syncMasterCacheToLocalSqlite }) => {
-          syncMasterCacheToLocalSqlite('control_groups', mapped);
-        }).catch(() => {});
+        try {
+          const { syncMasterCacheToLocalSqlite } = await import('./db/sqliteDb');
+          await syncMasterCacheToLocalSqlite('control_groups', mapped);
+        } catch {}
         window.dispatchEvent(new CustomEvent('billapp_control_groups_updated', { detail: mapped }));
       }
     } catch {}
   }
 
-  public async pullBillItemNames(): Promise<void> {
+  public async pullBillItemNames(allowEmpty = false): Promise<void> {
     try {
       const { data, error } = await supabase.from('bill_item_names').select('*').limit(5000);
-      if (!error && Array.isArray(data) && data.length > 0) {
+      if (!error && Array.isArray(data) && (data.length > 0 || allowEmpty)) {
         const mapped = data.map((b: any) => ({
           id: String(b.id),
           groupName: b.group_name || '',
@@ -878,24 +1013,25 @@ class SupabaseSyncService {
           category: b.group_name || 'GENERAL'
         }));
         localStorage.setItem('billapp_bill_maps', JSON.stringify(mapped));
-        import('./db/sqliteDb').then(({ syncMasterCacheToLocalSqlite }) => {
-          syncMasterCacheToLocalSqlite('bill_item_names', mapped);
-        }).catch(() => {});
+        try {
+          const { syncMasterCacheToLocalSqlite } = await import('./db/sqliteDb');
+          await syncMasterCacheToLocalSqlite('bill_item_names', mapped);
+        } catch {}
         window.dispatchEvent(new CustomEvent('billapp_bill_maps_updated', { detail: mapped }));
       }
     } catch {}
   }
 
-  public async pullSkipItems(): Promise<void> {
+  public async pullSkipItems(allowEmpty = false): Promise<void> {
     try {
       const [mainRes, subRes, itemRes] = await Promise.all([
         supabase.from('skip_main_groups').select('*').limit(1000),
         supabase.from('skip_sub_groups').select('*').limit(2000),
         supabase.from('skip_items').select('*').limit(5000)
       ]);
-      const hasMain = !mainRes.error && Array.isArray(mainRes.data) && mainRes.data.length > 0;
-      const hasSub = !subRes.error && Array.isArray(subRes.data) && subRes.data.length > 0;
-      const hasItems = !itemRes.error && Array.isArray(itemRes.data) && itemRes.data.length > 0;
+      const hasMain = !mainRes.error && Array.isArray(mainRes.data) && (mainRes.data.length > 0 || allowEmpty);
+      const hasSub = !subRes.error && Array.isArray(subRes.data) && (subRes.data.length > 0 || allowEmpty);
+      const hasItems = !itemRes.error && Array.isArray(itemRes.data) && (itemRes.data.length > 0 || allowEmpty);
 
       if (hasMain) {
         const mappedMain = mainRes.data!.map((m: any) => ({
@@ -903,9 +1039,10 @@ class SupabaseSyncService {
           name: m.name || ''
         }));
         localStorage.setItem('billapp_skip_main_groups', JSON.stringify(mappedMain));
-        import('./db/sqliteDb').then(({ syncMasterCacheToLocalSqlite }) => {
-          syncMasterCacheToLocalSqlite('skip_main_groups', mappedMain);
-        }).catch(() => {});
+        try {
+          const { syncMasterCacheToLocalSqlite } = await import('./db/sqliteDb');
+          await syncMasterCacheToLocalSqlite('skip_main_groups', mappedMain);
+        } catch {}
       }
 
       if (hasSub) {
@@ -917,9 +1054,10 @@ class SupabaseSyncService {
           sumColumn: s.sum_column || 'QTY'
         }));
         localStorage.setItem('billapp_skip_sub_groups', JSON.stringify(mappedSub));
-        import('./db/sqliteDb').then(({ syncMasterCacheToLocalSqlite }) => {
-          syncMasterCacheToLocalSqlite('skip_sub_groups', mappedSub);
-        }).catch(() => {});
+        try {
+          const { syncMasterCacheToLocalSqlite } = await import('./db/sqliteDb');
+          await syncMasterCacheToLocalSqlite('skip_sub_groups', mappedSub);
+        } catch {}
       }
 
       if (hasItems) {
@@ -931,9 +1069,10 @@ class SupabaseSyncService {
           itemPrefix: it.item_prefix || ''
         }));
         localStorage.setItem('billapp_skip_items', JSON.stringify(mappedItems));
-        import('./db/sqliteDb').then(({ syncMasterCacheToLocalSqlite }) => {
-          syncMasterCacheToLocalSqlite('skip_items', mappedItems);
-        }).catch(() => {});
+        try {
+          const { syncMasterCacheToLocalSqlite } = await import('./db/sqliteDb');
+          await syncMasterCacheToLocalSqlite('skip_items', mappedItems);
+        } catch {}
       }
 
       if (hasMain || hasSub || hasItems) {
@@ -991,6 +1130,7 @@ class SupabaseSyncService {
     try {
       const { error } = await supabase.from(table).upsert(row);
       if (error) throw error;
+      this.broadcastMasterChange(table);
     } catch {
       this.queueMasterOp({ type: 'upsert', table, payload: row });
     }
@@ -1003,6 +1143,7 @@ class SupabaseSyncService {
         const { error } = await supabase.from(table).upsert(rows.slice(i, i + 100));
         if (error) throw error;
       }
+      this.broadcastMasterChange(table);
     } catch {
       this.queueMasterOp({ type: 'bulk', table, payload: rows });
     }
@@ -1012,6 +1153,7 @@ class SupabaseSyncService {
     try {
       const { error } = await supabase.from(table).delete().eq(idCol, id);
       if (error) throw error;
+      this.broadcastMasterChange(table);
     } catch {
       this.queueMasterOp({ type: 'delete', table, payload: { id, idCol } });
     }
@@ -1034,6 +1176,8 @@ class SupabaseSyncService {
       }
       if (rows.length > 0) {
         await this.pushTableBulk(table, rows);
+      } else {
+        this.broadcastMasterChange(table);
       }
     } catch {
       if (filterCol && filterValues && filterValues.length > 0) {

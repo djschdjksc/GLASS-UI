@@ -1,5 +1,5 @@
 import { macAudio } from '../utils/macAudio';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   ArrowRightLeft, 
   PackagePlus, 
@@ -16,6 +16,7 @@ import { localDb } from '../services/db/localDb';
 import type { RawItem, FinishedItem, BillItemGroup } from '../types';
 import { normalizeDocType, getBillCategory } from '../utils/billDocTypes';
 import { Tooltip } from './ui/shadcn';
+import { supabaseSyncService, type OnlineUserPresence } from '../services/supabaseSync';
 
 export type AppMode = 'ENTRY' | 'SEARCH_LOAD' | 'SUMMARY';
 
@@ -165,6 +166,11 @@ export const BottomModeBar: React.FC<Props> = ({
   onOpenActivityHistory
 }) => {
   const [searchSlipQuery, setSearchSlipQuery] = useState('');
+  const [onlineUsers, setOnlineUsers] = useState<OnlineUserPresence[]>(() => supabaseSyncService.getOnlineUsers());
+
+  useEffect(() => {
+    return supabaseSyncService.subscribeOnlineUsers(setOnlineUsers);
+  }, []);
 
   const executeSlipSearchAndLoad = () => {
     const rawQ = searchSlipQuery.trim();
@@ -309,6 +315,94 @@ export const BottomModeBar: React.FC<Props> = ({
             <SlidersHorizontal size={16} color={simpleMode ? '#38bdf8' : 'currentColor'} />
           </button>
         </Tooltip>
+
+        {/* Online Users DPs (Left side, only DP + blue online dot, hover for Name) */}
+        {onlineUsers.length > 0 && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginLeft: '6px', overflow: 'visible' }}>
+            {onlineUsers.map((u) => {
+              const initials = (u.name || 'U')
+                .split(' ')
+                .map((p) => p[0])
+                .join('')
+                .slice(0, 2)
+                .toUpperCase();
+              return (
+                <Tooltip
+                  key={u.id}
+                  title={`${u.name}${u.role ? ` • ${u.role}` : ''}`}
+                  placement="top"
+                >
+                  <div
+                    style={{
+                      position: 'relative',
+                      width: '28px',
+                      height: '28px',
+                      cursor: 'pointer',
+                      flexShrink: 0
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        borderRadius: '50%',
+                        border: '1.5px solid rgba(56, 189, 248, 0.75)',
+                        background: 'linear-gradient(135deg, #0ea5e9, #6366f1)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        overflow: 'hidden',
+                        boxShadow: '0 2px 6px rgba(0,0,0,0.4)'
+                      }}
+                    >
+                      {u.avatar ? (
+                        <img
+                          src={u.avatar}
+                          alt={u.name}
+                          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                          onError={(e) => {
+                            (e.currentTarget as HTMLImageElement).style.display = 'none';
+                          }}
+                        />
+                      ) : null}
+                      <span
+                        style={{
+                          position: 'absolute',
+                          inset: 0,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: '10px',
+                          fontWeight: 800,
+                          color: '#ffffff',
+                          pointerEvents: 'none',
+                          zIndex: u.avatar ? -1 : 1
+                        }}
+                      >
+                        {initials}
+                      </span>
+                    </div>
+                    {/* Blue online status dot */}
+                    <span
+                      style={{
+                        position: 'absolute',
+                        bottom: '-1px',
+                        right: '-1px',
+                        width: '8px',
+                        height: '8px',
+                        borderRadius: '50%',
+                        background: '#38bdf8',
+                        border: '1.5px solid #090d16',
+                        boxShadow: '0 0 6px #38bdf8',
+                        pointerEvents: 'none'
+                      }}
+                    />
+                  </div>
+                </Tooltip>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* RIGHT: Tools (Calculator, Chat, Theme Mode) + Bill Search */}

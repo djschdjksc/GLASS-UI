@@ -30,20 +30,40 @@ import { getUserProfile, getNextUserToken } from './services/supabaseClient';
 import { speakVoiceSummaryHindi } from './utils/hindiVoiceSummary';
 import { toast, Toaster } from './components/ui/shadcn';
 
+// Auto-reload once if a lazy chunk fails after a new Vercel/production deployment
+const lazyWithRetry = <T extends React.ComponentType<any>>(
+  factory: () => Promise<{ default: T }>
+) =>
+  React.lazy(async () => {
+    const reloadKey = 'glass_chunk_reload_attempted';
+    try {
+      const mod = await factory();
+      sessionStorage.removeItem(reloadKey);
+      return mod;
+    } catch (err) {
+      if (!sessionStorage.getItem(reloadKey)) {
+        sessionStorage.setItem(reloadKey, '1');
+        window.location.reload();
+        return new Promise<{ default: T }>(() => {});
+      }
+      throw err;
+    }
+  });
+
 // Lightweight on-demand code splitting for secondary tabs and modals
-const BillItemGroupsModal = React.lazy(() => import('./components/BillItemGroupsModal').then(m => ({ default: m.BillItemGroupsModal })));
-const SlipModal = React.lazy(() => import('./components/SlipModal').then(m => ({ default: m.SlipModal })));
-const GoodsDistributionModal = React.lazy(() => import('./components/GoodsDistributionModal').then(m => ({ default: m.GoodsDistributionModal })));
-const OcrModal = React.lazy(() => import('./components/OcrModal').then(m => ({ default: m.OcrModal })));
-const NoteModal = React.lazy(() => import('./components/NoteModal').then(m => ({ default: m.NoteModal })));
-const PendingSlipModal = React.lazy(() => import('./components/PendingSlipModal').then(m => ({ default: m.PendingSlipModal })));
-const JsonModal = React.lazy(() => import('./components/JsonModal').then(m => ({ default: m.JsonModal })));
-const OtherTabsView = React.lazy(() => import('./components/OtherTabsView').then(m => ({ default: m.OtherTabsView })));
-const LoginPanel = React.lazy(() => import('./components/LoginPanel').then(m => ({ default: m.LoginPanel })));
-const ChattingPanel = React.lazy(() => import('./components/ChattingPanel').then(m => ({ default: m.ChattingPanel })));
-const DigitalCalculatorModal = React.lazy(() => import('./components/DigitalCalculatorModal').then(m => ({ default: m.DigitalCalculatorModal })));
-const BillAuditHistoryModal = React.lazy(() => import('./components/BillAuditHistoryModal').then(m => ({ default: m.BillAuditHistoryModal })));
-const RateHistoryModal = React.lazy(() => import('./components/RateHistoryModal').then(m => ({ default: m.RateHistoryModal })));
+const BillItemGroupsModal = lazyWithRetry(() => import('./components/BillItemGroupsModal').then(m => ({ default: m.BillItemGroupsModal })));
+const SlipModal = lazyWithRetry(() => import('./components/SlipModal').then(m => ({ default: m.SlipModal })));
+const GoodsDistributionModal = lazyWithRetry(() => import('./components/GoodsDistributionModal').then(m => ({ default: m.GoodsDistributionModal })));
+const OcrModal = lazyWithRetry(() => import('./components/OcrModal').then(m => ({ default: m.OcrModal })));
+const NoteModal = lazyWithRetry(() => import('./components/NoteModal').then(m => ({ default: m.NoteModal })));
+const PendingSlipModal = lazyWithRetry(() => import('./components/PendingSlipModal').then(m => ({ default: m.PendingSlipModal })));
+const JsonModal = lazyWithRetry(() => import('./components/JsonModal').then(m => ({ default: m.JsonModal })));
+const OtherTabsView = lazyWithRetry(() => import('./components/OtherTabsView').then(m => ({ default: m.OtherTabsView })));
+const LoginPanel = lazyWithRetry(() => import('./components/LoginPanel').then(m => ({ default: m.LoginPanel })));
+const ChattingPanel = lazyWithRetry(() => import('./components/ChattingPanel').then(m => ({ default: m.ChattingPanel })));
+const DigitalCalculatorModal = lazyWithRetry(() => import('./components/DigitalCalculatorModal').then(m => ({ default: m.DigitalCalculatorModal })));
+const BillAuditHistoryModal = lazyWithRetry(() => import('./components/BillAuditHistoryModal').then(m => ({ default: m.BillAuditHistoryModal })));
+const RateHistoryModal = lazyWithRetry(() => import('./components/RateHistoryModal').then(m => ({ default: m.RateHistoryModal })));
 
 let sharedAudioCtx: AudioContext | null = null;
 const getSharedAudioCtx = (): AudioContext | null => {
