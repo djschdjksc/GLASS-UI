@@ -1956,90 +1956,38 @@ function AppContent({ themeMode, onChangeThemeMode }: AppContentProps) {
 
   voiceSummaryRef.current = handleVoiceSummary;
 
-  // Intelligent Excel Paste for Raw Items: Dynamically maps all columns (Name, PartyCode, all dynamic size columns, U Cap, L Cap)
+  // Paste for Raw Items: Maps pasted cells into existing table columns without auto-inserting new columns
   const handleBulkPasteRaw = (rows: string[][], startRow?: number, startCol: number = 0) => {
     if (!rows || rows.length === 0) return;
 
     let workingRows = rows.map(r => r.map(c => (c !== undefined && c !== null ? String(c).trim() : '')));
-    let updatedDynCols = [...dynamicCols];
-    let updatedHasPartyCode = hasPartyCodeCol;
 
-    // 1. Inspect first row to see if it is a header row from Excel
+    // 1. Skip first row only if it is clearly an Excel header row (never auto-insert columns)
     const firstRow = workingRows[0];
     const isHeader = firstRow.some(col =>
-      /item|name|qty|cap|spec|mould|price|total|party|code|\bft\b|\bfeet\b/i.test(col) ||
-      /\b(?:12|14|16|18|20|9\.5)\b/i.test(col)
+      /^(item(\s*name)?|name|party\s*code|qty|u\s*cap|l\s*cap|spec|mould|price|total|\d+(?:\.\d+)?\s*(?:ft|feet))$/i.test(col.trim())
     );
 
     if (isHeader) {
-      // Parse header row to extract column definitions (e.g. "12 FT", "14 FT", "PARTY CODE")
-      firstRow.forEach((headerText) => {
-        const text = headerText.toLowerCase().trim();
-        if (/party|code/i.test(text)) {
-          updatedHasPartyCode = true;
-        } else if (/u\s*cap/i.test(text) || /l\s*cap/i.test(text) || /item|name/i.test(text)) {
-          // Standard fixed columns
-        } else {
-          // Check for size column (e.g. 12 FT, 14 FT, 9.5 FT)
-          const match = text.match(/([\d]+(?:\.[\d]+)?)\s*(?:ft|feet)?/i);
-          if (match) {
-            const size = parseFloat(match[1]);
-            if (!isNaN(size) && size > 0 && size !== 10) {
-              const field = `qty_${String(size).replace('.', '_')}`;
-              if (!updatedDynCols.some(dc => dc.field === field)) {
-                updatedDynCols.push({ field, label: `(${size} FT)` });
-              }
-            }
-          }
-        }
-      });
-      // Remove header row so only data rows are pasted
       workingRows = workingRows.slice(1);
     }
 
     if (workingRows.length === 0) return;
 
-    // 2. Check if data rows have MORE columns than current table columns, auto-insert size columns if needed
-    const fixedColCount = 1 + (updatedHasPartyCode ? 1 : 0) + 2; // name, [partyCode], uCap, lCap
-    const maxColsInData = Math.max(...workingRows.map(r => r.length));
-
-    // If starting at col 0 and data has more columns than fixedColCount + updatedDynCols.length + 1:
-    const expectedSizeColsInData = maxColsInData - fixedColCount;
-    if (startCol === 0 && expectedSizeColsInData > (updatedDynCols.length + 1)) {
-      const commonSizes = [12, 14, 16, 18, 20, 9.5];
-      for (const sz of commonSizes) {
-        if (updatedDynCols.length >= expectedSizeColsInData - 1) break;
-        const field = `qty_${String(sz).replace('.', '_')}`;
-        if (!updatedDynCols.some(dc => dc.field === field)) {
-          updatedDynCols.push({ field, label: `(${sz} FT)` });
-        }
-      }
-    }
-
-    // 3. Update dynamicCols and partyCode state if changed
-    if (updatedDynCols.length !== dynamicCols.length || updatedHasPartyCode !== hasPartyCodeCol) {
-      setDynamicCols(updatedDynCols);
-      setHasPartyCodeCol(updatedHasPartyCode);
-      try {
-        localStorage.setItem('modern_left_dyncols', JSON.stringify(updatedDynCols));
-        localStorage.setItem('modern_has_party_code_col', String(updatedHasPartyCode));
-      } catch { }
-    }
-
-    // 4. Compute allSizeCols sorted descending by size (same order as displayed on screen)
+    // 2. Compute allSizeCols sorted descending by size using only existing table columns
     const currentSizeCols = [
       { field: 'qty', label: '(10 FT)', size: 10 },
-      ...updatedDynCols.map(c => ({
+      ...dynamicCols.map(c => ({
         field: c.field,
         label: c.label,
         size: extractSizeFromColLabel(c.label || c.field)
       }))
     ].sort((a, b) => b.size - a.size);
 
-    // 5. Ordered list of grid column fields
+    // 3. Ordered list of existing grid column fields
     const colFields = [
       'name',
-      ...(updatedHasPartyCode ? ['partyCode'] : []),
+      ...(hasPartyCodeCol ? ['partyCode'] : []),
       ...currentSizeCols.map(sc => sc.field),
       'uCap',
       'lCap'
